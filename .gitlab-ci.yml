@@ -23,8 +23,8 @@ php-fixture:
   variables:
     COMPOSER_CACHE_DIR: "$CI_PROJECT_DIR/.composer-cache"
   before_script:
-    - apt-get update && apt-get install -y git unzip libzip-dev
-    - docker-php-ext-install zip
+    - apt-get update && apt-get install -y git unzip libzip-dev libicu-dev
+    - docker-php-ext-install zip intl
     - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
   script:
     - mkdir -p /tmp/php-fixture

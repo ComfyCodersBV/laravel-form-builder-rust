@@ -36,6 +36,12 @@ use TranquilTools\FormBuilder\FormConfig;
 
 require getcwd() . '/vendor/autoload.php';
 
+if (! extension_loaded('intl')) {
+    fwrite(STDERR, "The intl extension is required: without it PHP formats money and locale names differently.\n");
+
+    exit(1);
+}
+
 $fixtures = __DIR__;
 $outputFile = $argv[1] ?? "{$fixtures}/php-props.json";
 $validationOutputFile = $argv[2] ?? "{$fixtures}/php-validation.json";

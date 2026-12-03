@@ -234,7 +234,7 @@ The GitLab pipeline generates the fixtures from `tranquil-tools/laravel-form-bui
 
 ### Regenerating the PHP fixture
 
-`tests/fixtures/dump-php-props.php` builds the same forms with the PHP package. It writes the props of every scenario and the validation of every posted input. Run it from an empty directory with the PHP package and Testbench installed:
+`tests/fixtures/dump-php-props.php` builds the same forms with the PHP package. It writes the props of every scenario and the validation of every posted input. Run it from an empty directory with the PHP package and Testbench installed, on a PHP with the `intl` extension. Without `intl` PHP formats money bounds and locale names differently, so the script refuses to run. The committed fixtures come from ICU 74.2 and the pipeline uses ICU 76.1. Both give the same output for every scenario:
 
 ```shell
 mkdir /tmp/php-fixture && cd /tmp/php-fixture
