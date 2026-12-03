@@ -15,3 +15,10 @@ All notable changes to `tranquil-tools-form-builder` will be documented in this 
 * `FormBuilderServiceProvider::labels_as_attributes` sets the default for every form.
 * `min_value`, `max_value` and `unsigned` on a number field add `nullable` and `numeric`, as PHP 1.26.2 does, so the bounds compare numbers.
 * The demo profile form saves through its validation and shows the messages under its fields.
+* The date, date time and time fields, with every option the PHP fields send, the `AvailableDate` and `DateBounds` rules and their English and Dutch messages.
+* The `date_format`, `after`, `after_or_equal`, `before`, `before_or_equal` and `date_equals` rules, compared as Laravel compares them, also with a literal date.
+* A date time field with a timezone returns its values in the application timezone, as PHP's `normalizeValues()` does.
+  A timezone that is not an IANA name is a definition error.
+* `FormBuilderServiceProvider` sets the application timezone and the `form-builder.dates` config: `date_display_format`, `date_timezone`, `validate_date_bounds`, `week_starts_on`, `week_numbers` and `marked_dates_url`.
+* `get_rules` takes the settings, as `get_attributes` does.
+* The demo profile form has a birthday, a call time and a next call date time.
