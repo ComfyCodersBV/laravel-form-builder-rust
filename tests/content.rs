@@ -501,3 +501,25 @@ async fn a_translatable_field_posted_as_a_list_is_left_out_as_laravel_leaves_out
         Ok(json!({ "title": null }))
     );
 }
+
+#[test]
+fn a_money_bound_that_does_not_fit_in_minor_units_is_a_definition_error() {
+    let settings = FormSettings::default();
+
+    for field in [
+        Money::make("price").max_value(1e30),
+        Money::make("price").min_value(-1e17),
+        Money::make("price").max_value(f64::NAN),
+    ] {
+        let form = FormConfig::make([field]);
+
+        assert!(form.props(&settings, "").is_err());
+        assert!(form.get_rules(&settings).is_err());
+    }
+
+    assert!(
+        FormConfig::make([Money::make("price").max_value(9e16)])
+            .props(&settings, "")
+            .is_ok()
+    );
+}

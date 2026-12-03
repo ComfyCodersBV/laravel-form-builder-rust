@@ -112,13 +112,33 @@ impl MoneyOptions {
             .unwrap_or_else(|| currency_decimals(settings.money_currency()))
     }
 
-    fn minor_units(amount: Option<Amount>, settings: &FormSettings) -> Option<i64> {
-        let amount = amount?;
+    fn exact_minor_units(
+        amount: Option<Amount>,
+        settings: &FormSettings,
+    ) -> Result<Option<i64>, String> {
+        let Some(amount) = amount else {
+            return Ok(None);
+        };
+
         let decimals = amount
             .decimals
             .unwrap_or_else(|| currency_decimals(settings.money_currency()));
 
-        Some((amount.major_units * 10f64.powi(decimals as i32)).round() as i64)
+        whole_number(amount.major_units * 10f64.powi(decimals as i32)).map(Some)
+    }
+
+    fn minor_units(amount: Option<Amount>, settings: &FormSettings) -> Option<i64> {
+        Self::exact_minor_units(amount, settings).ok().flatten()
+    }
+
+    pub(crate) fn problem(&self, name: &str, settings: &FormSettings) -> Option<String> {
+        [("minimum", self.min), ("maximum", self.max)]
+            .into_iter()
+            .find_map(|(bound, amount)| {
+                Self::exact_minor_units(amount, settings)
+                    .err()
+                    .map(|problem| format!("the {bound} of money field \"{name}\": {problem}"))
+            })
     }
 
     pub(crate) fn rules(&self, rules: &[FieldRule], settings: &FormSettings) -> Vec<FieldRule> {

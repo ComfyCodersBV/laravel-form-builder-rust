@@ -583,6 +583,7 @@ impl FieldState {
 
         match &self.variant {
             Variant::Wysiwyg(wysiwyg) => wysiwyg.problem(&self.name, settings),
+            Variant::Money(money) => money.problem(&self.name, settings),
             Variant::Translatable(translatable) => translatable
                 .inner()
                 .and_then(|inner| inner.definition_problem(settings)),
