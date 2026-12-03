@@ -1,4 +1,5 @@
 mod condition;
+mod data;
 mod error;
 mod field;
 mod form;
@@ -9,6 +10,7 @@ mod provider;
 mod query;
 mod rule;
 mod translations;
+mod validation;
 
 pub use error::Error;
 pub use field::{

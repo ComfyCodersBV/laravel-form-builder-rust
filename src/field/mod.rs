@@ -415,6 +415,10 @@ impl FieldState {
             .collect()
     }
 
+    pub(crate) fn uppercases(&self) -> bool {
+        self.attributes.get("uppercase") == Some(&Value::Bool(true))
+    }
+
     fn schema_attributes(&self, settings: &FormSettings) -> Map<String, Value> {
         let mut attributes = self.attributes.clone();
 

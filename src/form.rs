@@ -1,16 +1,19 @@
 use std::future::Future;
 
 use laravel::http::Request;
+use laravel::validation::ValidationError;
 use serde::Serialize;
 use serde_json::{Map, Value};
 
 use crate::condition::inherited_visibility;
+use crate::data;
 use crate::field::{FieldState, FormField, MAX_COLUMNS};
 use crate::naming::{snake_case, type_basename};
 use crate::php::empty_objects_as_lists;
 use crate::provider::FormSettings;
 use crate::query::parse_query;
 use crate::rule::FieldRule;
+use crate::validation::{definition, validated_values};
 use crate::{Error, Result, SCHEMA_VERSION};
 
 const MAX_COLUMNS_BEFORE_FULL_GRID: u32 = 6;
@@ -303,6 +306,35 @@ impl FormConfig {
         attributes
     }
 
+    pub async fn validate_input(
+        &self,
+        input: &Map<String, Value>,
+        settings: &FormSettings,
+    ) -> std::result::Result<Map<String, Value>, ValidationError> {
+        let rules = definition(self.get_rules())?;
+
+        validated_values(
+            rules,
+            &self.get_attributes(settings),
+            self.prepared_input(input),
+        )
+        .await
+    }
+
+    fn prepared_input(&self, input: &Map<String, Value>) -> Map<String, Value> {
+        let mut prepared = input.clone();
+
+        for field in self.field_states().filter(|field| field.uppercases()) {
+            if let Some(Value::String(text)) = data::get(&prepared, &field.name) {
+                let uppercased = text.to_uppercase();
+
+                data::set(&mut prepared, &field.name, Value::String(uppercased));
+            }
+        }
+
+        prepared
+    }
+
     pub async fn render(&self, request: &Request) -> Result<Value> {
         let settings = FormSettings::current().await;
 
@@ -427,7 +459,7 @@ impl FormConfig {
             .map(|field| field.name.as_str())
             .filter(|name| name.contains('.') && !self.data.contains_key(*name))
             .filter_map(|name| {
-                nested_value(&self.data, name).map(|value| (name.to_owned(), value.clone()))
+                data::get(&self.data, name).map(|value| (name.to_owned(), value.clone()))
             })
             .collect()
     }
@@ -458,21 +490,6 @@ fn upsert<T>(entries: &mut Vec<(String, T)>, name: String, value: T) {
         Some(entry) => entry.1 = value,
         None => entries.push((name, value)),
     }
-}
-
-fn nested_value<'a>(data: &'a Map<String, Value>, path: &str) -> Option<&'a Value> {
-    let mut segments = path.split('.');
-    let mut current = data.get(segments.next()?)?;
-
-    for segment in segments {
-        current = match current {
-            Value::Object(object) => object.get(segment)?,
-            Value::Array(items) => items.get(segment.parse::<usize>().ok()?)?,
-            _ => return None,
-        };
-    }
-
-    Some(current)
 }
 
 fn normalize_columns(columns: u32) -> u32 {
