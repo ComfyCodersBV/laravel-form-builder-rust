@@ -3,6 +3,7 @@ use laravel::validation::{Number, Rule, Rules};
 use laravel::time::tz::TimeZone;
 
 use super::dates::{Availability, Bounds, Comparison, DateComparison, DateFormat};
+use super::options::{Dependent, Disabled};
 use super::types::{Boolean, Integer, Limit, List, Numeric, Size, SizeType};
 use crate::moment::{check_format, timezone};
 use crate::php::numeric_string;
@@ -103,6 +104,8 @@ fn translate(rule: &FieldRule, context: &Context<'_>) -> std::result::Result<Rul
                 max_message: validation_translation(locale, "date-max"),
             }));
         }
+        FieldRule::DependentOption(rule) => return Ok(Rule::custom(Dependent(rule.clone()))),
+        FieldRule::DisabledOption(rule) => return Ok(Rule::custom(Disabled(rule.clone()))),
         FieldRule::Named(_) => {}
     }
 

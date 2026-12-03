@@ -7,6 +7,7 @@ mod form;
 mod html;
 mod moment;
 mod naming;
+mod option;
 mod php;
 mod provider;
 mod query;
@@ -20,6 +21,7 @@ pub use field::{
     Autocomplete, Checkable, DatePicker, Field, FormField, NumberValue, TextInput, Textfield, kind,
 };
 pub use form::{FormConfig, FormDefinition, RESERVED_FIELD_NAMES};
+pub use option::{DependentOption, DisabledOption};
 pub use provider::{FormBuilderServiceProvider, FormSettings};
 pub use rule::FieldRule;
 

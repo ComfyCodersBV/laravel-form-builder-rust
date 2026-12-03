@@ -215,7 +215,7 @@ impl Comparison {
     }
 }
 
-fn items(value: Option<&InputValue>) -> Vec<&InputValue> {
+pub(crate) fn items(value: Option<&InputValue>) -> Vec<&InputValue> {
     match value {
         Some(InputValue::Array(items)) => items.iter().collect(),
         Some(InputValue::Object(items)) => items.values().collect(),

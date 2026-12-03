@@ -96,6 +96,27 @@ pub(crate) fn loosely_equal(value: &Value, other: &Value) -> bool {
     }
 }
 
+pub(crate) fn keys_form_a_list<'a>(keys: impl IntoIterator<Item = &'a str>) -> bool {
+    keys.into_iter()
+        .enumerate()
+        .all(|(index, key)| integer_key(key) == i64::try_from(index).ok())
+}
+
+fn integer_key(key: &str) -> Option<i64> {
+    let digits = key.strip_prefix('-').unwrap_or(key);
+    let canonical = match digits.as_bytes() {
+        [b'0'] => digits.len() == key.len(),
+        [first, rest @ ..] => (b'1'..=b'9').contains(first) && rest.iter().all(u8::is_ascii_digit),
+        [] => false,
+    };
+
+    if !canonical {
+        return None;
+    }
+
+    key.parse::<i64>().ok()
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::json;
