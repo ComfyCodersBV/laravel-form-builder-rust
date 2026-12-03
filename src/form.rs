@@ -10,6 +10,7 @@ use crate::naming::{snake_case, type_basename};
 use crate::php::empty_objects_as_lists;
 use crate::provider::FormSettings;
 use crate::query::parse_query;
+use crate::rule::FieldRule;
 use crate::{Error, Result, SCHEMA_VERSION};
 
 const MAX_COLUMNS_BEFORE_FULL_GRID: u32 = 6;
@@ -262,6 +263,46 @@ impl FormConfig {
         &self.fields
     }
 
+    pub fn get_rules(&self) -> Result<Vec<(String, Vec<FieldRule>)>> {
+        self.guard_against_field_problems()?;
+
+        let fields: Vec<&FieldState> = self.field_states().collect();
+        let inherited = inherited_visibility(&fields);
+        let mut rules = Vec::new();
+
+        for (field, inherited) in fields.iter().zip(&inherited) {
+            for (name, field_rules) in field.validation_rules(inherited) {
+                upsert(&mut rules, name, field_rules);
+            }
+        }
+
+        Ok(rules)
+    }
+
+    pub fn get_attributes(&self, settings: &FormSettings) -> Vec<(String, String)> {
+        let uses_labels = self
+            .labels_as_attributes
+            .unwrap_or_else(|| settings.labels_as_attributes());
+
+        if !uses_labels {
+            return Vec::new();
+        }
+
+        let mut attributes = Vec::new();
+
+        for field in self.field_states() {
+            let Some(label) = field.label.as_ref().filter(|label| !label.is_empty()) else {
+                continue;
+            };
+
+            if !field.name.is_empty() {
+                upsert(&mut attributes, field.name.clone(), label.clone());
+            }
+        }
+
+        attributes
+    }
+
     pub async fn render(&self, request: &Request) -> Result<Value> {
         let settings = FormSettings::current().await;
 
@@ -330,12 +371,17 @@ impl FormConfig {
         self.fields.iter().map(|field| &field.state)
     }
 
-    fn guard_against_problems(&self) -> Result<()> {
-        for field in self.field_states() {
-            if let Some(problem) = field.problems.first() {
-                return Err(Error::Definition(problem.clone()));
-            }
+    fn guard_against_field_problems(&self) -> Result<()> {
+        match self.field_states().find_map(|field| field.problems.first()) {
+            Some(problem) => Err(Error::Definition(problem.clone())),
+            None => Ok(()),
+        }
+    }
 
+    fn guard_against_problems(&self) -> Result<()> {
+        self.guard_against_field_problems()?;
+
+        for field in self.field_states() {
             let name = field.name.as_str();
 
             if RESERVED_FIELD_NAMES.contains(&name) {
@@ -404,6 +450,13 @@ impl FormConfig {
                     .map(|value| (field.name.clone(), value.clone()))
             })
             .collect()
+    }
+}
+
+fn upsert<T>(entries: &mut Vec<(String, T)>, name: String, value: T) {
+    match entries.iter_mut().find(|(existing, _)| *existing == name) {
+        Some(entry) => entry.1 = value,
+        None => entries.push((name, value)),
     }
 }
 

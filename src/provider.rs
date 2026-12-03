@@ -9,6 +9,7 @@ pub struct FormSettings {
     theme: Map<String, Value>,
     required_indicator: bool,
     locale: String,
+    labels_as_attributes: bool,
 }
 
 impl Default for FormSettings {
@@ -17,6 +18,7 @@ impl Default for FormSettings {
             theme: Map::new(),
             required_indicator: true,
             locale: DEFAULT_LOCALE.to_owned(),
+            labels_as_attributes: false,
         }
     }
 }
@@ -32,6 +34,10 @@ impl FormSettings {
 
     pub fn locale(&self) -> &str {
         &self.locale
+    }
+
+    pub fn labels_as_attributes(&self) -> bool {
+        self.labels_as_attributes
     }
 
     pub async fn current() -> Self {
@@ -73,6 +79,11 @@ impl FormBuilderServiceProvider {
 
     pub fn locale(mut self, locale: impl Into<String>) -> Self {
         self.settings.locale = locale.into();
+        self
+    }
+
+    pub fn labels_as_attributes(mut self, labels: bool) -> Self {
+        self.settings.labels_as_attributes = labels;
         self
     }
 }

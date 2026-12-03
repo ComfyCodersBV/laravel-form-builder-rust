@@ -378,6 +378,43 @@ impl FieldState {
 }
 
 impl FieldState {
+    pub(crate) fn validation_rules(
+        &self,
+        inherited: &[Visibility],
+    ) -> Vec<(String, Vec<FieldRule>)> {
+        let mut rules = Vec::new();
+
+        if !self.name.is_empty() {
+            rules.push((self.name.clone(), self.rules.clone()));
+        }
+
+        if let Some(flag) = &self.remove_flag {
+            rules.push((
+                flag.clone(),
+                vec![FieldRule::from("nullable"), FieldRule::from("boolean")],
+            ));
+        }
+
+        let exclusions: Vec<FieldRule> = self
+            .visible_when
+            .iter()
+            .chain(inherited)
+            .map(|visibility| FieldRule::exclude_unless(&visibility.field, &visibility.values))
+            .collect();
+
+        rules
+            .into_iter()
+            .map(|(name, rules)| {
+                let combined: Vec<FieldRule> = exclusions.iter().cloned().chain(rules).collect();
+
+                (
+                    name,
+                    presence_first(&combined).into_iter().cloned().collect(),
+                )
+            })
+            .collect()
+    }
+
     fn schema_attributes(&self, settings: &FormSettings) -> Map<String, Value> {
         let mut attributes = self.attributes.clone();
 
