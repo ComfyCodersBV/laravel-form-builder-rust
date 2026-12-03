@@ -1,6 +1,6 @@
 use serde_json::json;
 use tranquil_tools_form_builder::{
-    Error, FieldRule, FormConfig, FormSettings, Password, Text, Toggle,
+    Error, FieldRule, FormConfig, FormSettings, Number, Password, Text, Toggle,
 };
 
 fn rules(form: &FormConfig) -> Vec<(String, Vec<String>)> {
@@ -122,5 +122,21 @@ fn labels_become_attributes_only_when_turned_on() {
     assert_eq!(
         form().labels_as_attributes(true).get_attributes(&settings),
         [("name".to_owned(), "Full name".to_owned())]
+    );
+}
+
+#[test]
+fn a_bounded_number_gets_the_numeric_rules_once() {
+    let form = FormConfig::make([
+        Number::make("age").min_value(0).max_value(150),
+        Number::make("count").rules(["numeric"]).unsigned(),
+    ]);
+
+    assert_eq!(
+        rules(&form),
+        rule_list(&[
+            ("age", &["nullable", "numeric", "min:0", "max:150"]),
+            ("count", &["nullable", "numeric", "min:0"]),
+        ])
     );
 }

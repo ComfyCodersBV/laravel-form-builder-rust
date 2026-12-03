@@ -178,6 +178,8 @@
                 "label": null,
                 "name": "age",
                 "rules": [
+                    "nullable",
+                    "numeric",
                     "min:18",
                     "max:120.5"
                 ],
@@ -198,6 +200,8 @@
                 "label": null,
                 "name": "stock",
                 "rules": [
+                    "nullable",
+                    "numeric",
                     "min:0"
                 ],
                 "type": "number",
@@ -575,6 +579,8 @@
                 "label": "Age",
                 "name": "age",
                 "rules": [
+                    "nullable",
+                    "numeric",
                     "min:0",
                     "max:150"
                 ],
@@ -999,6 +1005,8 @@
                 "label": "Age",
                 "name": "age",
                 "rules": [
+                    "nullable",
+                    "numeric",
                     "min:0",
                     "max:150"
                 ],
@@ -1246,6 +1254,8 @@
                 "label": null,
                 "name": "age",
                 "rules": [
+                    "nullable",
+                    "numeric",
                     "min:18",
                     "max:120.5"
                 ],
@@ -1266,6 +1276,8 @@
                 "label": null,
                 "name": "stock",
                 "rules": [
+                    "nullable",
+                    "numeric",
                     "min:0"
                 ],
                 "type": "number",

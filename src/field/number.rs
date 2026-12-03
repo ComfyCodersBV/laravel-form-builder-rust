@@ -66,6 +66,7 @@ impl Field<kind::Number> {
     pub fn min_value(mut self, value: impl Into<NumberValue>) -> Self {
         let value = value.into();
 
+        self.add_numeric_rules();
         self.state
             .rules
             .push(FieldRule::from(format!("min:{value}")));
@@ -75,6 +76,7 @@ impl Field<kind::Number> {
     pub fn max_value(mut self, value: impl Into<NumberValue>) -> Self {
         let value = value.into();
 
+        self.add_numeric_rules();
         self.state
             .rules
             .push(FieldRule::from(format!("max:{value}")));
@@ -91,5 +93,15 @@ impl Field<kind::Number> {
 
     pub fn unsigned(self) -> Self {
         self.min_value(0)
+    }
+
+    fn add_numeric_rules(&mut self) {
+        for rule in ["nullable", "numeric"] {
+            let rule = FieldRule::from(rule);
+
+            if !self.state.rules.contains(&rule) {
+                self.state.rules.push(rule);
+            }
+        }
     }
 }
