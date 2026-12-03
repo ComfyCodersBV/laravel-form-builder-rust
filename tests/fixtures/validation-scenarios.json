@@ -79,7 +79,13 @@
             "timezone": "Europe/Amsterdam",
             "birthday": "1990-05-17",
             "call_from": "09:30",
-            "next_call_at": "2026-12-07 10:00"
+            "next_call_at": "2026-12-07 10:00",
+            "country": "be",
+            "city": "bru",
+            "contact_by": [
+                "email"
+            ],
+            "interests": "rust, laravel; rust"
         },
         {
             "name": "Augusta Ada King, Countess of Lovelace, daughter of Lord Byron, who wrote the first published algorithm",
@@ -88,7 +94,23 @@
             "remove_password": "maybe",
             "birthday": "1850-01-01",
             "call_from": "07:00",
-            "next_call_at": "2026-12-05 10:00"
+            "next_call_at": "2026-12-05 10:00",
+            "country": "nl",
+            "city": "bru",
+            "interests": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "e",
+                "f"
+            ]
+        },
+        {
+            "name": "Ada",
+            "email": "ada@example.com",
+            "country": "be",
+            "city": "lie"
         }
     ],
     "themed_definition": [

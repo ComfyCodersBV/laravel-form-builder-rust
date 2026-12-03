@@ -214,9 +214,38 @@
             ],
             "next_call_at": [
                 "available_date"
+            ],
+            "country": [
+                "required"
+            ],
+            "city": [
+                "required",
+                {
+                    "dependsOn": "country",
+                    "allowedValues": {
+                        "nl": [
+                            "ams",
+                            "rtm"
+                        ],
+                        "be": [
+                            "bru"
+                        ]
+                    }
+                }
+            ],
+            "contact_by": [],
+            "interests": [
+                "nullable",
+                "array",
+                "max:5"
+            ],
+            "interests.*": [
+                "string"
             ]
         },
-        "attributes": {},
+        "attributes": {
+            "interests.*": "Interests"
+        },
         "results": [
             {
                 "bag": "default",
@@ -226,6 +255,12 @@
                     ],
                     "email": [
                         "The email field is required."
+                    ],
+                    "country": [
+                        "The country field is required."
+                    ],
+                    "city": [
+                        "The city field is required."
                     ]
                 }
             },
@@ -243,7 +278,16 @@
                     "timezone": "Europe/Amsterdam",
                     "birthday": "1990-05-17",
                     "call_from": "09:30",
-                    "next_call_at": "2026-12-07 10:00"
+                    "next_call_at": "2026-12-07 10:00",
+                    "country": "be",
+                    "city": "bru",
+                    "contact_by": [
+                        "email"
+                    ],
+                    "interests": [
+                        "rust",
+                        "laravel"
+                    ]
                 }
             },
             {
@@ -266,6 +310,20 @@
                     ],
                     "next_call_at": [
                         "The next call at cannot be on that date."
+                    ],
+                    "city": [
+                        "The selected city is invalid."
+                    ],
+                    "interests": [
+                        "The interests field must not have more than 5 items."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "city": [
+                        "The selected city is invalid."
                     ]
                 }
             }
@@ -307,6 +365,33 @@
             ],
             "next_call_at": [
                 "available_date"
+            ],
+            "country": [
+                "required"
+            ],
+            "city": [
+                "required",
+                {
+                    "dependsOn": "country",
+                    "allowedValues": {
+                        "nl": [
+                            "ams",
+                            "rtm"
+                        ],
+                        "be": [
+                            "bru"
+                        ]
+                    }
+                }
+            ],
+            "contact_by": [],
+            "interests": [
+                "nullable",
+                "array",
+                "max:5"
+            ],
+            "interests.*": [
+                "string"
             ]
         },
         "attributes": {
@@ -319,7 +404,12 @@
             "favourite_colour": "Favourite colour",
             "birthday": "Birthday",
             "call_from": "Call me from",
-            "next_call_at": "Next call"
+            "next_call_at": "Next call",
+            "country": "Country",
+            "city": "City",
+            "contact_by": "Contact me by",
+            "interests": "Interests",
+            "interests.*": "Interests"
         },
         "results": [
             {
@@ -330,6 +420,12 @@
                     ],
                     "email": [
                         "The Email field is required."
+                    ],
+                    "country": [
+                        "The Country field is required."
+                    ],
+                    "city": [
+                        "The City field is required."
                     ]
                 }
             }

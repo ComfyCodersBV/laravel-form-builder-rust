@@ -677,6 +677,95 @@
                     0,
                     6
                 ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Country",
+                "name": "country",
+                "rules": [
+                    "required"
+                ],
+                "type": "select",
+                "markRequired": true,
+                "options": {
+                    "nl": "Netherlands",
+                    "be": "Belgium"
+                },
+                "searchPlaceholder": "Search...",
+                "noResultsLabel": "No results",
+                "choosePlaceholder": "Choose an option",
+                "optionOrder": [
+                    "nl",
+                    "be"
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "City",
+                "name": "city",
+                "rules": [
+                    "required"
+                ],
+                "type": "select",
+                "markRequired": true,
+                "searchPlaceholder": "Search...",
+                "noResultsLabel": "No results",
+                "choosePlaceholder": "Choose an option",
+                "dependentOptions": {
+                    "field": "country",
+                    "options": {
+                        "nl": [
+                            {
+                                "id": "ams",
+                                "name": "Amsterdam"
+                            },
+                            {
+                                "id": "rtm",
+                                "name": "Rotterdam"
+                            }
+                        ],
+                        "be": [
+                            {
+                                "id": "bru",
+                                "name": "Brussels"
+                            },
+                            {
+                                "id": "lie",
+                                "name": "Liège",
+                                "disabled": true
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Contact me by",
+                "name": "contact_by",
+                "rules": [],
+                "type": "checkboxes",
+                "options": {
+                    "email": "Email",
+                    "phone": "Phone"
+                },
+                "inline": true
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Interests",
+                "name": "interests",
+                "rules": [
+                    "nullable",
+                    "array",
+                    "max:5"
+                ],
+                "type": "tags",
+                "max": 5,
+                "columnSpan": "full"
             }
         ],
         "formClass": [],
@@ -1154,6 +1243,93 @@
                 "weekStartsOn": 0,
                 "timezone": "browser",
                 "serverTimezone": "Europe/Amsterdam"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Country",
+                "name": "country",
+                "rules": [
+                    "required"
+                ],
+                "type": "select",
+                "options": {
+                    "nl": "Netherlands",
+                    "be": "Belgium"
+                },
+                "searchPlaceholder": "Zoeken...",
+                "noResultsLabel": "Geen resultaten",
+                "choosePlaceholder": "Kies een optie",
+                "optionOrder": [
+                    "nl",
+                    "be"
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "City",
+                "name": "city",
+                "rules": [
+                    "required"
+                ],
+                "type": "select",
+                "searchPlaceholder": "Zoeken...",
+                "noResultsLabel": "Geen resultaten",
+                "choosePlaceholder": "Kies een optie",
+                "dependentOptions": {
+                    "field": "country",
+                    "options": {
+                        "nl": [
+                            {
+                                "id": "ams",
+                                "name": "Amsterdam"
+                            },
+                            {
+                                "id": "rtm",
+                                "name": "Rotterdam"
+                            }
+                        ],
+                        "be": [
+                            {
+                                "id": "bru",
+                                "name": "Brussels"
+                            },
+                            {
+                                "id": "lie",
+                                "name": "Liège",
+                                "disabled": true
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Contact me by",
+                "name": "contact_by",
+                "rules": [],
+                "type": "checkboxes",
+                "options": {
+                    "email": "Email",
+                    "phone": "Phone"
+                },
+                "inline": true
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Interests",
+                "name": "interests",
+                "rules": [
+                    "nullable",
+                    "array",
+                    "max:5"
+                ],
+                "type": "tags",
+                "max": 5,
+                "columnSpan": "full"
             }
         ],
         "formClass": [],

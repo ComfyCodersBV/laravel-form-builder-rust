@@ -73,6 +73,19 @@ final class ProfileForm extends AbstractForm
             Date::make('birthday')->label('Birthday')->minDate('1900-01-01')->maxDate('2026-12-31')->validateBounds(),
             Time::make('call_from')->label('Call me from')->min('08:00')->max('18:00'),
             DateTime::make('next_call_at')->label('Next call')->disabledWeekdays([0, 6]),
+            Select::make('country')->label('Country')->options(['nl' => 'Netherlands', 'be' => 'Belgium'])->required(),
+            Select::make('city')
+                ->label('City')
+                ->optionsFor('country', [
+                    'nl' => ['ams' => 'Amsterdam', 'rtm' => 'Rotterdam'],
+                    'be' => [
+                        ['id' => 'bru', 'name' => 'Brussels'],
+                        ['id' => 'lie', 'name' => 'Liège', 'disabled' => true],
+                    ],
+                ])
+                ->required(),
+            Checkboxes::make('contact_by')->label('Contact me by')->options(['email' => 'Email', 'phone' => 'Phone'])->inline(),
+            Tags::make('interests')->label('Interests')->max(5)->columnSpanFull(),
         ];
     }
 
