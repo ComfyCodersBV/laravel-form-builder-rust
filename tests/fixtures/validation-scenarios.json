@@ -657,6 +657,32 @@
                 "nl": "Lijf",
                 "fy": "Liif"
             }
+        },
+        {
+            "price_cents": "50",
+            "fee_cents": 1250,
+            "yen": "5000",
+            "dinar": -2500,
+            "precise": "100",
+            "pounds": 500,
+            "title": {
+                "en": "Hello",
+                "nl": "Hallo",
+                "fr": "Bonjour"
+            },
+            "slug": {
+                "en": "hello",
+                "nl": "hallo"
+            },
+            "amounts": [
+                "1000",
+                "5"
+            ],
+            "message": "<p>Hi <b>there</b></p><script>alert(1)</script>",
+            "notes": "<p>Note</p>",
+            "total": "sent anyway",
+            "data": "sent anyway",
+            "summary": null
         }
     ],
     "themed_content": [
@@ -765,6 +791,32 @@
                 "nl": "Lijf",
                 "fy": "Liif"
             }
+        },
+        {
+            "price_cents": "50",
+            "fee_cents": 1250,
+            "yen": "5000",
+            "dinar": -2500,
+            "precise": "100",
+            "pounds": 500,
+            "title": {
+                "en": "Hello",
+                "nl": "Hallo",
+                "fr": "Bonjour"
+            },
+            "slug": {
+                "en": "hello",
+                "nl": "hallo"
+            },
+            "amounts": [
+                "1000",
+                "5"
+            ],
+            "message": "<p>Hi <b>there</b></p><script>alert(1)</script>",
+            "notes": "<p>Note</p>",
+            "total": "sent anyway",
+            "data": "sent anyway",
+            "summary": null
         }
     ]
 }

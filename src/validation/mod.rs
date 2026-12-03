@@ -59,9 +59,24 @@ pub(crate) async fn validated_values(
 
     with_entries.sort_by_key(|name| lists.iter().position(|list| list == name));
 
+    let has_nested_rules = |name: &str, rules: &[FieldRule]| {
+        !lists.contains(&name)
+            && rules.iter().any(|rule| rule.as_named() == Some("array"))
+            && exclusion.kept.iter().any(|(other, _)| {
+                other
+                    .strip_prefix(name)
+                    .is_some_and(|rest| rest.len() > 1 && rest.starts_with('.'))
+            })
+            && data::get(&input, name).is_some_and(|value| !value.is_null())
+    };
+    let plain: Vec<&String> = plain
+        .into_iter()
+        .filter(|(name, rules)| !has_nested_rules(name, rules))
+        .map(|(name, _)| name)
+        .collect();
     let mut validated = Map::new();
 
-    for name in plain.into_iter().map(|(name, _)| name).chain(with_entries) {
+    for name in plain.into_iter().chain(with_entries) {
         if let Some(value) = data::get(&input, name) {
             data::set(&mut validated, name, value.clone());
         }

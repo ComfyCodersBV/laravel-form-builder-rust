@@ -1794,6 +1794,26 @@
                         "The Title (Dutch) field is required."
                     ]
                 }
+            },
+            {
+                "values": {
+                    "price_cents": 50,
+                    "fee_cents": 1250,
+                    "yen": 5000,
+                    "dinar": -2500,
+                    "precise": 100,
+                    "pounds": 500,
+                    "title": {
+                        "en": "Hello",
+                        "nl": "Hallo"
+                    },
+                    "slug": {
+                        "en": "hello",
+                        "nl": "hallo"
+                    },
+                    "message": "<p>Hi <b>there</b></p><script>alert(1)</script>",
+                    "notes": "<p>Note</p>"
+                }
             }
         ]
     },
@@ -2053,6 +2073,26 @@
                     "title.nl": [
                         "The Title (Dutch) field is required."
                     ]
+                }
+            },
+            {
+                "values": {
+                    "price_cents": 50,
+                    "fee_cents": 1250,
+                    "yen": 5000,
+                    "dinar": -2500,
+                    "precise": 100,
+                    "pounds": 500,
+                    "title": {
+                        "en": "Hello",
+                        "nl": "Hallo"
+                    },
+                    "slug": {
+                        "en": "hello",
+                        "nl": "hallo"
+                    },
+                    "message": "<p>Hi <b>there</b></p><script>alert(1)</script>",
+                    "notes": "<p>Note</p>"
                 }
             }
         ]

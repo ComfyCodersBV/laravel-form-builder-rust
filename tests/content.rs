@@ -483,3 +483,21 @@ async fn a_translatable_field_names_every_locale_after_its_label_and_locale() {
         json!({ "title.nl": "Title (Vlaams)", "title.de": "Title (Duits)" })
     );
 }
+
+#[laravel::test]
+async fn a_translatable_field_posted_as_a_list_is_left_out_as_laravel_leaves_out_unvalidated_keys()
+{
+    let form = FormConfig::make([
+        FormField::from(Translatable::make("title").locales(["en", "nl"])),
+        FormField::from(Text::make("slug")),
+    ]);
+
+    assert_eq!(
+        validate(&form, json!({ "title": ["x", "y"], "slug": "s" })).await,
+        Ok(json!({ "slug": "s" }))
+    );
+    assert_eq!(
+        validate(&form, json!({ "title": null })).await,
+        Ok(json!({ "title": null }))
+    );
+}

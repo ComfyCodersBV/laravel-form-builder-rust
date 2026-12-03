@@ -261,14 +261,24 @@ impl TranslatableOptions {
     }
 
     pub(crate) fn normalize(&self, value: Value, settings: &FormSettings) -> Result<Value, String> {
-        let Value::Object(mut translations) = value else {
-            return Ok(value);
+        let translation = |locale: &str| match &value {
+            Value::Object(translations) => translations.get(locale).cloned(),
+            Value::Array(items) => locale
+                .parse::<usize>()
+                .ok()
+                .filter(|index| index.to_string() == locale)
+                .and_then(|index| items.get(index).cloned()),
+            _ => None,
         };
+
+        if !value.is_object() && !value.is_array() {
+            return Ok(value);
+        }
 
         let mut normalized = Map::new();
 
         for locale in self.locales(settings) {
-            let value = translations.remove(&locale).unwrap_or(Value::Null);
+            let value = translation(&locale).unwrap_or(Value::Null);
             let value = match &self.inner {
                 Some(inner) => inner.normalize_value(value, settings)?,
                 None => value,
