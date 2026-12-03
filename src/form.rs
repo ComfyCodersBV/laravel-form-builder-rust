@@ -10,6 +10,7 @@ use crate::data;
 use crate::field::{FieldState, FormField, group_radios, normalize_columns};
 use crate::naming::{snake_case, type_basename};
 use crate::php::empty_objects_as_lists;
+use crate::precognition::Precognition;
 use crate::provider::FormSettings;
 use crate::query::parse_query;
 use crate::rule::FieldRule;
@@ -318,15 +319,21 @@ impl FormConfig {
     ) -> std::result::Result<Map<String, Value>, ValidationError> {
         let input: Map<String, Value> = request.parse().map_err(ValidationError::Failed)?;
         let settings = FormSettings::current().await;
+        let precognition = Precognition::of(request);
+        let result = self
+            .validate_only(&input, &settings, |name| {
+                precognition
+                    .as_ref()
+                    .is_none_or(|precognition| precognition.validates(name))
+            })
+            .await;
 
-        match (
-            self.validate_input(&input, &settings).await,
-            &self.error_bag,
-        ) {
-            (Err(ValidationError::Invalid(errors)), Some(bag)) => {
+        match (result, &self.error_bag, precognition) {
+            (Err(ValidationError::Invalid(errors)), Some(bag), _) => {
                 Err(ValidationError::Invalid(errors.for_form(bag.clone())))
             }
-            (result, _) => result,
+            (Ok(_), _, Some(_)) => Err(ValidationError::Failed(Precognition::success())),
+            (result, _, _) => result,
         }
     }
 
@@ -342,11 +349,23 @@ impl FormConfig {
         input: &Map<String, Value>,
         settings: &FormSettings,
     ) -> std::result::Result<Map<String, Value>, ValidationError> {
+        self.validate_only(input, settings, |_| true).await
+    }
+
+    async fn validate_only(
+        &self,
+        input: &Map<String, Value>,
+        settings: &FormSettings,
+        validates: impl Fn(&str) -> bool,
+    ) -> std::result::Result<Map<String, Value>, ValidationError> {
         if self.has_date_fields() {
             definition(settings.check())?;
         }
 
-        let rules = definition(self.get_rules(settings))?;
+        let rules = definition(self.get_rules(settings))?
+            .into_iter()
+            .filter(|(name, _)| validates(name))
+            .collect();
         let mut values = validated_values(
             rules,
             &self.get_attributes(settings),

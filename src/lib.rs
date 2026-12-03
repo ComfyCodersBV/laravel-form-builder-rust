@@ -10,6 +10,7 @@ mod money;
 mod naming;
 mod option;
 mod php;
+mod precognition;
 mod provider;
 mod query;
 mod rule;
