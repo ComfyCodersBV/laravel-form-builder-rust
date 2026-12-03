@@ -4,7 +4,7 @@ All notable changes to `tranquil-tools-form-builder` will be documented in this 
 
 ## 0.1.0 - 2026-12-03
 * First release: a Laravel Rust port of the form options and simple fields of `tranquil-tools/laravel-form-builder`.
-  It renders the same props as the PHP package 1.26.3, so the Vue renderer `laravel-vue-form-builder` displays them unchanged.
+  It renders the same props as the PHP package 1.26.4, so the Vue renderer `laravel-vue-form-builder` displays them unchanged.
 * `FormConfig` with `id`, `action`, `method`, `class`, `fill`, `locale`, `reset_on_success`, `submit_on_change`, `validate_steps`, `fill_from_query`, `labels_as_attributes`, `columns`, `step_param` and `error_bag`, and schema version `1.20`.
 * `FormDefinition` derives the form id from its type name, as PHP does from the class name.
 * The text, textarea, email, password, hidden, number, checkbox, toggle and color fields, with every option the PHP fields send.
