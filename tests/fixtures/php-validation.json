@@ -1530,5 +1530,512 @@
                 }
             }
         ]
+    },
+    "content": {
+        "rules": {
+            "price_cents": [
+                "required",
+                "integer",
+                "money_bounds:50,100000"
+            ],
+            "fee_cents": [
+                "nullable",
+                "integer",
+                "money_bounds:,1250"
+            ],
+            "yen": [
+                "nullable",
+                "integer",
+                "money_bounds:,5000"
+            ],
+            "dinar": [
+                "nullable",
+                "integer",
+                "money_bounds:-2500,"
+            ],
+            "precise": [
+                "nullable",
+                "integer",
+                "money_bounds:0,123"
+            ],
+            "pounds": [
+                "nullable",
+                "integer",
+                "money_bounds:,500"
+            ],
+            "translated": [],
+            "title": [
+                "required",
+                "array"
+            ],
+            "title.en": [
+                "nullable",
+                "max:80"
+            ],
+            "title.nl": [
+                "required",
+                "max:80"
+            ],
+            "summary": [
+                "exclude_unless:translated,true,1",
+                "required",
+                "array"
+            ],
+            "summary.en": [
+                "exclude_unless:translated,true,1",
+                "nullable"
+            ],
+            "summary.nl": [
+                "exclude_unless:translated,true,1",
+                "required"
+            ],
+            "summary.de": [
+                "exclude_unless:translated,true,1",
+                "required"
+            ],
+            "summary.pt_BR": [
+                "exclude_unless:translated,true,1",
+                "nullable"
+            ],
+            "summary.xx": [
+                "exclude_unless:translated,true,1",
+                "nullable"
+            ],
+            "slug": [
+                "nullable",
+                "array"
+            ],
+            "slug.en": [
+                "required"
+            ],
+            "slug.nl": [
+                "required"
+            ],
+            "amounts": [
+                "nullable",
+                "array"
+            ],
+            "amounts.en": [
+                "nullable",
+                "integer",
+                "money_bounds:,1000"
+            ],
+            "amounts.nl": [
+                "nullable",
+                "integer",
+                "money_bounds:,1000"
+            ],
+            "body": [
+                "nullable",
+                "array"
+            ],
+            "body.en": [
+                "nullable"
+            ],
+            "message": [
+                "required"
+            ],
+            "notes": [],
+            "styled": [],
+            "mail": [],
+            "mail_styled": []
+        },
+        "attributes": {
+            "title.en": "Title (English)",
+            "title.nl": "Title (Dutch)",
+            "summary.en": "summary (English)",
+            "summary.nl": "summary (Dutch)",
+            "summary.de": "summary (German)",
+            "summary.pt_BR": "summary (Portuguese)",
+            "summary.xx": "summary (XX)",
+            "slug.en": "Slug (English)",
+            "slug.nl": "Slug (Dutch)",
+            "amounts.en": "amounts (English)",
+            "amounts.nl": "amounts (Dutch)",
+            "body.en": "Body (English)"
+        },
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "price_cents": [
+                        "The price cents field is required."
+                    ],
+                    "title": [
+                        "The title field is required."
+                    ],
+                    "title.nl": [
+                        "The Title (Dutch) field is required."
+                    ],
+                    "slug.en": [
+                        "The Slug (English) field is required."
+                    ],
+                    "slug.nl": [
+                        "The Slug (Dutch) field is required."
+                    ],
+                    "message": [
+                        "The message field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "precise": [
+                        "The precise must not be greater than €0.0123."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "price_cents": 50,
+                    "fee_cents": 1250,
+                    "yen": 5000,
+                    "dinar": -2500,
+                    "precise": 100,
+                    "pounds": 500,
+                    "title": {
+                        "en": "Hello",
+                        "nl": "Hallo"
+                    },
+                    "slug": {
+                        "en": "hello",
+                        "nl": "hallo"
+                    },
+                    "amounts": {
+                        "en": 1000,
+                        "nl": null
+                    },
+                    "message": "<p>Hi <b>there</b></p><script>alert(1)</script>",
+                    "notes": "<p>Note</p>"
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "price_cents": [
+                        "The price cents must not be greater than $1,000.00."
+                    ],
+                    "fee_cents": [
+                        "The fee cents must not be greater than €12.50."
+                    ],
+                    "yen": [
+                        "The yen must not be greater than ¥5,000."
+                    ],
+                    "dinar": [
+                        "The dinar must be at least KWD -2,500."
+                    ],
+                    "precise": [
+                        "The precise must be at least €0.0000."
+                    ],
+                    "pounds": [
+                        "The pounds must not be greater than £5.00."
+                    ],
+                    "title.nl": [
+                        "The Title (Dutch) field is required."
+                    ],
+                    "slug.nl": [
+                        "The Slug (Dutch) field is required."
+                    ],
+                    "amounts.en": [
+                        "The amounts (English) must not be greater than €10.00."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "price_cents": [
+                        "The price cents must be at least $0.50."
+                    ],
+                    "fee_cents": [
+                        "The fee cents field must be an integer."
+                    ],
+                    "yen": [
+                        "The yen field must be an integer."
+                    ],
+                    "summary.nl": [
+                        "The summary (Dutch) field is required."
+                    ],
+                    "summary.de": [
+                        "The summary (German) field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "price_cents": [
+                        "The price cents must be at least $0.50."
+                    ],
+                    "title": [
+                        "The title field must be an array."
+                    ],
+                    "title.nl": [
+                        "The Title (Dutch) field is required."
+                    ]
+                }
+            }
+        ]
+    },
+    "themed_content": {
+        "rules": {
+            "price_cents": [
+                "required",
+                "integer",
+                "money_bounds:50,100000"
+            ],
+            "fee_cents": [
+                "nullable",
+                "integer",
+                "money_bounds:,1250"
+            ],
+            "yen": [
+                "nullable",
+                "integer",
+                "money_bounds:,5000"
+            ],
+            "dinar": [
+                "nullable",
+                "integer",
+                "money_bounds:-2500,"
+            ],
+            "precise": [
+                "nullable",
+                "integer",
+                "money_bounds:0,123"
+            ],
+            "pounds": [
+                "nullable",
+                "integer",
+                "money_bounds:,500"
+            ],
+            "translated": [],
+            "title": [
+                "required",
+                "array"
+            ],
+            "title.en": [
+                "nullable",
+                "max:80"
+            ],
+            "title.nl": [
+                "required",
+                "max:80"
+            ],
+            "summary": [
+                "exclude_unless:translated,true,1",
+                "required",
+                "array"
+            ],
+            "summary.en": [
+                "exclude_unless:translated,true,1",
+                "nullable"
+            ],
+            "summary.nl": [
+                "exclude_unless:translated,true,1",
+                "required"
+            ],
+            "summary.de": [
+                "exclude_unless:translated,true,1",
+                "required"
+            ],
+            "summary.pt_BR": [
+                "exclude_unless:translated,true,1",
+                "nullable"
+            ],
+            "summary.xx": [
+                "exclude_unless:translated,true,1",
+                "nullable"
+            ],
+            "slug": [
+                "nullable",
+                "array"
+            ],
+            "slug.en": [
+                "required"
+            ],
+            "slug.nl": [
+                "required"
+            ],
+            "amounts": [
+                "nullable",
+                "array"
+            ],
+            "amounts.en": [
+                "nullable",
+                "integer",
+                "money_bounds:,1000"
+            ],
+            "amounts.nl": [
+                "nullable",
+                "integer",
+                "money_bounds:,1000"
+            ],
+            "body": [
+                "nullable",
+                "array"
+            ],
+            "body.nl": [
+                "nullable"
+            ],
+            "body.fy": [
+                "nullable"
+            ],
+            "message": [
+                "required"
+            ],
+            "notes": [],
+            "styled": [],
+            "mail": [],
+            "mail_styled": []
+        },
+        "attributes": {
+            "price_cents": "Price",
+            "fee_cents": "Fee",
+            "dinar": "Dinar",
+            "pounds": "Pounds",
+            "translated": "Translated",
+            "title": "Title",
+            "title.en": "Title (English)",
+            "title.nl": "Title (Dutch)",
+            "summary.en": "summary (Engels)",
+            "summary.nl": "summary (Nederlands)",
+            "summary.de": "summary (Duits)",
+            "summary.pt_BR": "summary (Portugees)",
+            "summary.xx": "summary (XX)",
+            "slug": "Slug",
+            "slug.en": "Slug (Engels)",
+            "slug.nl": "Slug (Nederlands)",
+            "amounts.en": "amounts (Engels)",
+            "amounts.nl": "amounts (Nederlands)",
+            "body": "Body",
+            "body.nl": "Body (Nederlands)",
+            "body.fy": "Body (Frysk)",
+            "message": "Message"
+        },
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "price_cents": [
+                        "The Price field is required."
+                    ],
+                    "title": [
+                        "The Title field is required."
+                    ],
+                    "title.nl": [
+                        "The Title (Dutch) field is required."
+                    ],
+                    "slug.en": [
+                        "The Slug (Engels) field is required."
+                    ],
+                    "slug.nl": [
+                        "The Slug (Nederlands) field is required."
+                    ],
+                    "message": [
+                        "The Message field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "precise": [
+                        "Precise mag niet groter zijn dan € 0,0123."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "price_cents": 50,
+                    "fee_cents": 1250,
+                    "yen": 5000,
+                    "dinar": -2500,
+                    "precise": 100,
+                    "pounds": 500,
+                    "title": {
+                        "en": "Hello",
+                        "nl": "Hallo"
+                    },
+                    "slug": {
+                        "en": "hello",
+                        "nl": "hallo"
+                    },
+                    "amounts": {
+                        "en": 1000,
+                        "nl": null
+                    },
+                    "message": "<p>Hi <b>there</b></p><script>alert(1)</script>",
+                    "notes": "<p>Note</p>"
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "price_cents": [
+                        "Price mag niet groter zijn dan $1,000.00."
+                    ],
+                    "fee_cents": [
+                        "Fee mag niet groter zijn dan £ 12,50."
+                    ],
+                    "yen": [
+                        "Yen mag niet groter zijn dan JP¥ 5.000."
+                    ],
+                    "dinar": [
+                        "Dinar moet minimaal KWD -2,500 zijn."
+                    ],
+                    "precise": [
+                        "Precise moet minimaal € 0,0000 zijn."
+                    ],
+                    "pounds": [
+                        "Pounds mag niet groter zijn dan £5.00."
+                    ],
+                    "title.nl": [
+                        "The Title (Dutch) field is required."
+                    ],
+                    "slug.nl": [
+                        "The Slug (Nederlands) field is required."
+                    ],
+                    "amounts.en": [
+                        "Amounts (Engels) mag niet groter zijn dan £ 10,00."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "price_cents": [
+                        "Price moet minimaal $0.50 zijn."
+                    ],
+                    "fee_cents": [
+                        "The Fee field must be an integer."
+                    ],
+                    "yen": [
+                        "The yen field must be an integer."
+                    ],
+                    "summary.nl": [
+                        "The summary (Nederlands) field is required."
+                    ],
+                    "summary.de": [
+                        "The summary (Duits) field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "price_cents": [
+                        "Price moet minimaal $0.50 zijn."
+                    ],
+                    "title": [
+                        "The Title field must be an array."
+                    ],
+                    "title.nl": [
+                        "The Title (Dutch) field is required."
+                    ]
+                }
+            }
+        ]
     }
 }
