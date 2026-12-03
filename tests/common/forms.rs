@@ -649,6 +649,7 @@ pub fn content() -> FormConfig {
                 .locale("en_GB")
                 .max_value(5),
         ),
+        FormField::from(Money::make("blank_locale").locale("nl").locale("")),
         FormField::from(Checkbox::make("translated").label("Translated")),
         FormField::from(
             Translatable::make("title")

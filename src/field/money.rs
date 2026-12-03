@@ -46,9 +46,9 @@ impl Field<kind::Money> {
     }
 
     pub fn locale(self, locale: impl Into<String>) -> Self {
-        let locale = Some(locale.into()).filter(|locale| !locale.is_empty());
+        let locale = locale.into();
 
-        self.with_money(|money| money.locale = locale)
+        self.with_money(|money| money.locale = Some(locale))
     }
 
     pub fn decimals(self, decimals: u32) -> Self {

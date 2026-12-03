@@ -1582,6 +1582,10 @@
                 "integer",
                 "money_bounds:,500"
             ],
+            "blank_locale": [
+                "nullable",
+                "integer"
+            ],
             "translated": [],
             "title": [
                 "required",
@@ -1887,6 +1891,10 @@
                 "nullable",
                 "integer",
                 "money_bounds:,500"
+            ],
+            "blank_locale": [
+                "nullable",
+                "integer"
             ],
             "translated": [],
             "title": [

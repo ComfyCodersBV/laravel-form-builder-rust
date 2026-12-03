@@ -115,6 +115,10 @@ fn a_money_field_sends_its_currency_decimals_locale_and_bounds_in_minor_units() 
         4
     );
     assert_eq!(schema(Money::make("a"))["locale"], Value::Null);
+    assert_eq!(
+        schema(Money::make("a").locale("nl").locale(""))["locale"],
+        ""
+    );
 }
 
 #[test]

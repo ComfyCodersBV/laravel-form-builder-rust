@@ -548,6 +548,7 @@ function contentForm(): FormConfig
         Money::make('dinar')->label('Dinar')->currency('KWD')->locale('nl')->minValue(-2.5),
         Money::make('precise')->maxValue(1.23456)->decimals(4)->currency('EUR')->unsigned(),
         Money::make('pounds')->label('Pounds')->currency('GBP')->locale('en_GB')->maxValue(5),
+        Money::make('blank_locale')->locale('nl')->locale(''),
         Checkbox::make('translated')->label('Translated'),
         Translatable::make('title')
             ->label('Title')

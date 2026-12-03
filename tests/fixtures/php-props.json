@@ -3911,6 +3911,20 @@
             {
                 "condition": null,
                 "default": null,
+                "label": null,
+                "name": "blank_locale",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "EUR",
+                "decimals": 2,
+                "locale": ""
+            },
+            {
+                "condition": null,
+                "default": null,
                 "label": "Translated",
                 "name": "translated",
                 "rules": [],
@@ -4467,6 +4481,20 @@
                 "decimals": 2,
                 "locale": "en_GB",
                 "max": 500
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "blank_locale",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "GBP",
+                "decimals": 2,
+                "locale": ""
             },
             {
                 "condition": null,
