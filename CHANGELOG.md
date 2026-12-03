@@ -40,6 +40,6 @@ All notable changes to `tranquil-tools-form-builder` will be documented in this 
 * A money amount or bound that does not fit a 64-bit integer is a definition error. PHP 8.5 warns "not representable as an int" when it casts one, and Laravel's error handler turns that warning into an `ErrorException`.
 * The section and step fields, with their title, description, columns and the fields inside, also nested sections.
   The fields inside are filled, validated and returned as fields of the form, a hidden section excludes them from validation, and the condition chain follows sections as in PHP.
-* `validate` answers the step check of a form with `validate_steps`, as Laravel's `HandlePrecognitiveRequests` middleware does: it validates only the fields of the step and returns a `204` when they are valid, so the handler does not save the form.
+* `validate` answers a precognitive request, such as the step check of a form with `validate_steps`, as Laravel's `HandlePrecognitiveRequests` middleware does: it validates only the fields in `Precognition-Validate-Only` and returns a `204` when they are valid, so a handler that calls `validate` before it saves does not save the form.
 * A tags field with a label that its condition hides is left out of validation, instead of failing with a `500`.
 * The demo profile form shows its fields in sections, with a public profile section that hides while the profile is private, and the demo has a booking wizard in steps that checks each step on the server.

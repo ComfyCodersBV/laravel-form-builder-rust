@@ -3,6 +3,9 @@ use laravel::http::Request;
 const PRECOGNITION: &str = "Precognition";
 const PRECOGNITION_SUCCESS: &str = "Precognition-Success";
 const VALIDATE_ONLY: &str = "Precognition-Validate-Only";
+const VARY: &str = "Vary";
+const MAX_VALIDATE_ONLY_LENGTH: usize = 8192;
+const MAX_VALIDATE_ONLY_FIELDS: usize = 1000;
 
 #[derive(Debug)]
 pub(crate) struct Precognition {
@@ -17,7 +20,9 @@ impl Precognition {
 
         let only = request
             .header(VALIDATE_ONLY)
-            .map(|only| only.split(',').map(str::to_owned).collect());
+            .filter(|only| only.len() <= MAX_VALIDATE_ONLY_LENGTH)
+            .map(|only| only.split(',').map(str::to_owned).collect::<Vec<_>>())
+            .filter(|only| only.len() <= MAX_VALIDATE_ONLY_FIELDS);
 
         Some(Self { only })
     }
@@ -35,29 +40,47 @@ impl Precognition {
         laravel::abort(204)
             .with_header(PRECOGNITION, "true")
             .with_header(PRECOGNITION_SUCCESS, "true")
-            .with_header("Vary", PRECOGNITION)
+            .with_header(VARY, PRECOGNITION)
     }
 }
 
 fn matches_pattern(pattern: &str, attribute: &str) -> bool {
-    let Some((prefix, rest)) = pattern.split_once('*') else {
-        return pattern == attribute;
-    };
+    let pattern_segments: Vec<&str> = pattern.split('.').collect();
+    let attribute_segments: Vec<&str> = attribute.split('.').collect();
 
-    let Some(remaining) = attribute.strip_prefix(prefix) else {
-        return false;
-    };
+    pattern_segments.len() == attribute_segments.len()
+        && pattern_segments
+            .iter()
+            .zip(&attribute_segments)
+            .all(|(pattern, segment)| matches_segment(pattern, segment))
+}
 
-    let segment = &remaining[..remaining.find('.').unwrap_or(remaining.len())];
+fn matches_segment(pattern: &str, segment: &str) -> bool {
+    let segment: Vec<char> = segment.chars().collect();
+    let mut matched = vec![false; segment.len() + 1];
 
-    segment
-        .char_indices()
-        .map(|(index, character)| index + character.len_utf8())
-        .any(|end| matches_pattern(rest, &remaining[end..]))
+    matched[0] = true;
+
+    for character in pattern.chars() {
+        let mut next = vec![false; segment.len() + 1];
+
+        for end in 1..=segment.len() {
+            next[end] = match character {
+                '*' => matched[end - 1] || next[end - 1],
+                literal => matched[end - 1] && segment[end - 1] == literal,
+            };
+        }
+
+        matched = next;
+    }
+
+    matched[segment.len()]
 }
 
 #[cfg(test)]
 mod tests {
+    use std::time::{Duration, Instant};
+
     use super::matches_pattern;
 
     #[test]
@@ -67,7 +90,9 @@ mod tests {
             ("lines.*", "lines.0"),
             ("lines.*.name", "lines.12.name"),
             ("a*c", "abbc"),
+            ("a*b*c", "aXbYc"),
             ("*", "name"),
+            ("**", "ab"),
         ] {
             assert!(
                 matches_pattern(pattern, attribute),
@@ -82,11 +107,23 @@ mod tests {
             ("lines.*", "lines.0.name"),
             ("*", "a.b"),
             ("a*c", "ac"),
+            ("**", "a"),
+            ("", "name"),
         ] {
             assert!(
                 !matches_pattern(pattern, attribute),
                 "{pattern} should not match {attribute}"
             );
         }
+    }
+
+    #[test]
+    fn a_pattern_full_of_wildcards_does_not_backtrack() {
+        let pattern = format!("{}z", "*".repeat(4000));
+        let attribute = "a".repeat(4000);
+        let started = Instant::now();
+
+        assert!(!matches_pattern(&pattern, &attribute));
+        assert!(started.elapsed() < Duration::from_secs(5));
     }
 }
