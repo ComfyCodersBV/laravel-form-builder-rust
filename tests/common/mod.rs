@@ -90,6 +90,7 @@ fn validation_form(name: &str) -> laravel::Result<FormConfig> {
         "everything" => Ok(forms::everything()),
         "conditions" => Ok(forms::conditions()),
         "definition" => Ok(demo_forms::ProfileForm.form()),
+        "booking" => Ok(demo_forms::BookingForm.form()),
         "checkout" => Ok(forms::checkout()),
         "dates" => Ok(forms::dates()),
         "times" => Ok(forms::times()),
@@ -125,6 +126,7 @@ async fn validate(request: Request) -> laravel::Result<Json<Value>> {
     let unthemed = name.strip_prefix(THEMED_PREFIX).unwrap_or(&name);
     let result = match unthemed {
         "definition" => demo_forms::ProfileForm.validate(&request).await,
+        "booking" => demo_forms::BookingForm.validate(&request).await,
         _ => validation_form(&name)?.validate(&request).await,
     };
 
@@ -144,6 +146,7 @@ async fn scenario(request: Request) -> laravel::Result<Json<Value>> {
 
     let props = match unthemed {
         "definition" => demo_forms::ProfileForm.render(&request).await?,
+        "booking" => demo_forms::BookingForm.render(&request).await?,
         other => {
             let form = forms::scenario(other).ok_or_else(|| laravel::abort(404))?;
 

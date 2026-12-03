@@ -227,7 +227,7 @@ The string rules map onto the rules of Laravel Rust: `accepted`, `alpha`, `alpha
 
 It also posts every input in `tests/fixtures/validation-scenarios.json` as JSON. It compares the rules, the attributes, the error bag, the errors and the validated values with `tests/fixtures/php-validation.json`, from the same PHP release. There are no differences there either.
 
-The scenarios cover a form with every form and field option, the money, translatable, wysiwyg and display fields with every option, a bare form, conditions and their chains, the profile form of the demo, the query fill of `GET` and `POST` forms with and without `fill_from_query`, date, date time and time fields with every option, and the select, radio, checkboxes, tags and key value fields with every option: options as a list, a map, rows and groups, dependent and disabled options, separate radios grouped into one, multiple values, tags as text and as a list, and key value maps. They also cover sections with and without a condition, nested sections, a section that hides fields with conditions of their own, fields that depend on a field inside a hidden section, radios, tags and a display field inside a section, and steps with `validate_steps`, `step_param` and a step in the query. The validation inputs post valid choices, unknown and disabled choices, choices that do not belong to the value of the field they depend on, empty and missing values, lists and maps, money amounts below, above and between their bounds in several currencies and locales, missing and extra translations, HTML, and sections and steps whose condition hides fields that are required. The scenarios whose name starts with `themed_` run with a theme, without the required indicator, with the `nl` locale, the `Europe/Amsterdam` timezone, every date option of the provider and the money, translatable and wysiwyg options of the provider. The date fixtures use fixed dates, so they do not depend on the day the fixture is made.
+The scenarios cover a form with every form and field option, the money, translatable, wysiwyg and display fields with every option, a bare form, conditions and their chains, the profile and booking forms of the demo, the query fill of `GET` and `POST` forms with and without `fill_from_query`, date, date time and time fields with every option, and the select, radio, checkboxes, tags and key value fields with every option: options as a list, a map, rows and groups, dependent and disabled options, separate radios grouped into one, multiple values, tags as text and as a list, and key value maps. They also cover sections with and without a condition, nested sections, a section that hides fields with conditions of their own, fields that depend on a field inside a hidden section, radios, tags and a display field inside a section, and steps with `validate_steps`, `step_param` and a step in the query. The validation inputs post valid choices, unknown and disabled choices, choices that do not belong to the value of the field they depend on, empty and missing values, lists and maps, money amounts below, above and between their bounds in several currencies and locales, missing and extra translations, HTML, and sections and steps whose condition hides fields that are required. The scenarios whose name starts with `themed_` run with a theme, without the required indicator, with the `nl` locale, the `Europe/Amsterdam` timezone, every date option of the provider and the money, translatable and wysiwyg options of the provider. The date fixtures use fixed dates, so they do not depend on the day the fixture is made.
 
 ```shell
 cargo test
@@ -251,7 +251,10 @@ Without arguments it overwrites `tests/fixtures/php-props.json` and `tests/fixtu
 
 ## Demo
 
-`demo/` is a Laravel Rust + Inertia + Vue app. It shows the profile form from `demo/src/forms.rs`, with a city select that depends on the country, a tags field, an hourly rate as a money field and an email signature as a wysiwyg field, the same definition the parity test uses.
+`demo/` is a Laravel Rust + Inertia + Vue app. It shows two forms from `demo/src/forms.rs`, the same definitions the parity test uses:
+
+- The profile form at `/profile`, in sections, with a city select that depends on the country, a tags field, and a public profile section that only shows while the profile is public, with a required website, an hourly rate as a money field and an email signature as a wysiwyg field.
+- The booking form at `/booking`, a wizard in steps that checks each step on the server with `validate_steps`. The page passes `remember` to `<Form>`, so the values and the step, kept in the url as `?step=who`, survive a refresh. The extras step only shows for a stay of a week or more.
 
 The demo needs `laravel-vue-form-builder` as a sibling checkout of this repository:
 
@@ -267,7 +270,7 @@ npx vite build
 cargo run -- serve
 ```
 
-Then open `http://127.0.0.1:8000/profile`. Save validates the form: invalid values come back with their messages under the fields, valid values redirect back to the form.
+Then open `http://127.0.0.1:8000/profile` or `http://127.0.0.1:8000/booking`. Save validates the form: invalid values come back with their messages under the fields, valid values redirect back to the form.
 
 ## Releasing
 

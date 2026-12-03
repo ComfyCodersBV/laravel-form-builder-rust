@@ -1,7 +1,7 @@
 use serde_json::json;
 use tranquil_tools_form_builder::{
     Checkbox, Checkboxes, Color, Date, DateTime, Email, FormConfig, FormDefinition, Hidden, Money,
-    Number, Password, Select, Tags, Text, Textarea, Time, Toggle, Wysiwyg,
+    Number, Password, Radio, Section, Select, Step, Tags, Text, Textarea, Time, Toggle, Wysiwyg,
 };
 
 pub struct ProfileForm;
@@ -10,97 +10,125 @@ impl FormDefinition for ProfileForm {
     fn form(&self) -> FormConfig {
         FormConfig::new()
             .field(
-                Text::make("name")
-                    .label("Name")
-                    .required(true)
-                    .max_length(100),
+                Section::make("account")
+                    .title("Account")
+                    .columns(2)
+                    .field(
+                        Text::make("name")
+                            .label("Name")
+                            .required(true)
+                            .max_length(100),
+                    )
+                    .field(Email::make("email").label("Email").required(true))
+                    .field(
+                        Password::make("password")
+                            .label("New password")
+                            .stored(true)
+                            .removable(true),
+                    ),
             )
-            .field(Email::make("email").label("Email").required(true))
             .field(
-                Textarea::make("bio")
-                    .label("About you")
-                    .rows(4)
-                    .help("Shown on your public profile.")
-                    .column_span_full(),
+                Section::make("about")
+                    .title("About you")
+                    .columns(2)
+                    .field(
+                        Textarea::make("bio")
+                            .label("About you")
+                            .rows(4)
+                            .help("Shown on your public profile.")
+                            .column_span_full(),
+                    )
+                    .field(Number::make("age").label("Age").min_value(0).max_value(150))
+                    .field(
+                        Date::make("birthday")
+                            .label("Birthday")
+                            .min_date("1900-01-01")
+                            .max_date("2026-12-31")
+                            .validate_bounds(true),
+                    )
+                    .field(
+                        Color::make("favourite_colour")
+                            .label("Favourite colour")
+                            .default("#4f46e5"),
+                    )
+                    .field(
+                        Tags::make("interests")
+                            .label("Interests")
+                            .max(5)
+                            .column_span_full(),
+                    ),
             )
-            .field(Number::make("age").label("Age").min_value(0).max_value(150))
             .field(
-                Password::make("password")
-                    .label("New password")
-                    .stored(true)
-                    .removable(true),
+                Section::make("contact")
+                    .title("Contact")
+                    .description("How and when we may reach you.")
+                    .columns(2)
+                    .field(Checkbox::make("newsletter").checkbox_label("Send me the newsletter"))
+                    .field(
+                        Checkboxes::make("contact_by")
+                            .label("Contact me by")
+                            .options(json!({ "email": "Email", "phone": "Phone" }))
+                            .inline(true),
+                    )
+                    .field(
+                        Select::make("country")
+                            .label("Country")
+                            .options(json!({ "nl": "Netherlands", "be": "Belgium" }))
+                            .required(true),
+                    )
+                    .field(
+                        Select::make("city")
+                            .label("City")
+                            .options_for(
+                                "country",
+                                json!({
+                                    "nl": { "ams": "Amsterdam", "rtm": "Rotterdam" },
+                                    "be": [
+                                        { "id": "bru", "name": "Brussels" },
+                                        { "id": "lie", "name": "Liège", "disabled": true },
+                                    ],
+                                }),
+                            )
+                            .required(true),
+                    )
+                    .field(
+                        Time::make("call_from")
+                            .label("Call me from")
+                            .min("08:00")
+                            .max("18:00"),
+                    )
+                    .field(
+                        DateTime::make("next_call_at")
+                            .label("Next call")
+                            .disabled_weekdays([0, 6]),
+                    ),
             )
-            .field(Checkbox::make("newsletter").checkbox_label("Send me the newsletter"))
             .field(Toggle::make("public").label("Public profile").on(true))
             .field(
-                Color::make("favourite_colour")
-                    .label("Favourite colour")
-                    .default("#4f46e5"),
+                Section::make("public_profile")
+                    .title("Public profile")
+                    .when("public", true)
+                    .columns(2)
+                    .field(
+                        Text::make("website")
+                            .label("Website")
+                            .required(true)
+                            .max_length(100),
+                    )
+                    .field(
+                        Money::make("hourly_rate_cents")
+                            .label("Hourly rate")
+                            .min_value(10)
+                            .max_value(500),
+                    )
+                    .field(
+                        Wysiwyg::make("signature")
+                            .label("Email signature")
+                            .profile("email")
+                            .column_span_full(),
+                    ),
             )
             .field(Hidden::make("timezone").default("Europe/Amsterdam"))
-            .field(
-                Date::make("birthday")
-                    .label("Birthday")
-                    .min_date("1900-01-01")
-                    .max_date("2026-12-31")
-                    .validate_bounds(true),
-            )
-            .field(
-                Time::make("call_from")
-                    .label("Call me from")
-                    .min("08:00")
-                    .max("18:00"),
-            )
-            .field(
-                DateTime::make("next_call_at")
-                    .label("Next call")
-                    .disabled_weekdays([0, 6]),
-            )
-            .field(
-                Select::make("country")
-                    .label("Country")
-                    .options(json!({ "nl": "Netherlands", "be": "Belgium" }))
-                    .required(true),
-            )
-            .field(
-                Select::make("city")
-                    .label("City")
-                    .options_for(
-                        "country",
-                        json!({
-                            "nl": { "ams": "Amsterdam", "rtm": "Rotterdam" },
-                            "be": [
-                                { "id": "bru", "name": "Brussels" },
-                                { "id": "lie", "name": "Liège", "disabled": true },
-                            ],
-                        }),
-                    )
-                    .required(true),
-            )
-            .field(
-                Checkboxes::make("contact_by")
-                    .label("Contact me by")
-                    .options(json!({ "email": "Email", "phone": "Phone" }))
-                    .inline(true),
-            )
-            .field(
-                Tags::make("interests")
-                    .label("Interests")
-                    .max(5)
-                    .column_span_full(),
-            )
-            .field(
-                Money::make("hourly_rate_cents")
-                    .label("Hourly rate")
-                    .min_value(10)
-                    .max_value(500),
-            )
-            .field(
-                Wysiwyg::make("signature")
-                    .label("Email signature")
-                    .profile("email")
-                    .column_span_full(),
-            )
             .action("/profile")
             .method("PUT")
             .columns(2)
@@ -108,5 +136,61 @@ impl FormDefinition for ProfileForm {
                 "name": "Ada Lovelace",
                 "email": "ada@example.com",
             }))
+    }
+}
+
+pub struct BookingForm;
+
+impl FormDefinition for BookingForm {
+    fn form(&self) -> FormConfig {
+        FormConfig::new()
+            .field(
+                Step::make("when")
+                    .title("When")
+                    .description("The day you arrive and how long you stay.")
+                    .field(Date::make("arrival").label("Arrival").required(true))
+                    .field(
+                        Radio::make("stay")
+                            .label("Stay")
+                            .options(json!({ "night": "One night", "week": "A week or more" }))
+                            .required(true),
+                    ),
+            )
+            .field(
+                Step::make("who")
+                    .title("Who")
+                    .columns(2)
+                    .field(Text::make("guest").label("Name").required(true))
+                    .field(
+                        Email::make("guest_email")
+                            .label("Email")
+                            .rules(["required", "email"]),
+                    ),
+            )
+            .field(
+                Step::make("extras")
+                    .title("Extras")
+                    .when("stay", "week")
+                    .field(
+                        Number::make("nights")
+                            .label("Nights")
+                            .required(true)
+                            .min_value(7),
+                    ),
+            )
+            .field(
+                Step::make("confirm")
+                    .title("Confirm")
+                    .field(Textarea::make("notes").label("Notes").rows(3))
+                    .field(
+                        Checkbox::make("terms")
+                            .checkbox_label("I accept the house rules")
+                            .rules(["accepted"]),
+                    ),
+            )
+            .action("/booking")
+            .method("POST")
+            .validate_steps(true)
+            .step_param("step")
     }
 }

@@ -2,7 +2,7 @@ use laravel::inertia::{self, Page, Props, props};
 use laravel::prelude::*;
 use tranquil_tools_form_builder::FormDefinition;
 
-use crate::forms::ProfileForm;
+use crate::forms::{BookingForm, ProfileForm};
 
 pub struct HandleInertiaRequests;
 
@@ -22,4 +22,16 @@ pub async fn update_profile(request: Request) -> laravel::Result<Redirect> {
     ProfileForm.validate(&request).await?;
 
     Ok(Redirect::to("/profile"))
+}
+
+pub async fn booking(request: Request) -> laravel::Result<Page> {
+    let form = BookingForm.render(&request).await?;
+
+    Ok(inertia::render("Booking", props! { form => form }))
+}
+
+pub async fn store_booking(request: Request) -> laravel::Result<Redirect> {
+    BookingForm.validate(&request).await?;
+
+    Ok(Redirect::to("/booking"))
 }

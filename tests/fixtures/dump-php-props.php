@@ -73,33 +73,42 @@ final class ProfileForm extends AbstractForm
     public function fields(): array
     {
         return [
-            Text::make('name')->label('Name')->required()->maxLength(100),
-            Email::make('email')->label('Email')->required(),
-            Textarea::make('bio')->label('About you')->rows(4)->help('Shown on your public profile.')->columnSpanFull(),
-            Number::make('age')->label('Age')->minValue(0)->maxValue(150),
-            Password::make('password')->label('New password')->stored()->removable(),
-            Checkbox::make('newsletter')->checkboxLabel('Send me the newsletter'),
+            Section::make('account')->title('Account')->columns(2)->fields([
+                Text::make('name')->label('Name')->required()->maxLength(100),
+                Email::make('email')->label('Email')->required(),
+                Password::make('password')->label('New password')->stored()->removable(),
+            ]),
+            Section::make('about')->title('About you')->columns(2)->fields([
+                Textarea::make('bio')->label('About you')->rows(4)->help('Shown on your public profile.')->columnSpanFull(),
+                Number::make('age')->label('Age')->minValue(0)->maxValue(150),
+                Date::make('birthday')->label('Birthday')->minDate('1900-01-01')->maxDate('2026-12-31')->validateBounds(),
+                Color::make('favourite_colour')->label('Favourite colour')->default('#4f46e5'),
+                Tags::make('interests')->label('Interests')->max(5)->columnSpanFull(),
+            ]),
+            Section::make('contact')->title('Contact')->description('How and when we may reach you.')->columns(2)->fields([
+                Checkbox::make('newsletter')->checkboxLabel('Send me the newsletter'),
+                Checkboxes::make('contact_by')->label('Contact me by')->options(['email' => 'Email', 'phone' => 'Phone'])->inline(),
+                Select::make('country')->label('Country')->options(['nl' => 'Netherlands', 'be' => 'Belgium'])->required(),
+                Select::make('city')
+                    ->label('City')
+                    ->optionsFor('country', [
+                        'nl' => ['ams' => 'Amsterdam', 'rtm' => 'Rotterdam'],
+                        'be' => [
+                            ['id' => 'bru', 'name' => 'Brussels'],
+                            ['id' => 'lie', 'name' => 'Liège', 'disabled' => true],
+                        ],
+                    ])
+                    ->required(),
+                Time::make('call_from')->label('Call me from')->min('08:00')->max('18:00'),
+                DateTime::make('next_call_at')->label('Next call')->disabledWeekdays([0, 6]),
+            ]),
             Toggle::make('public')->label('Public profile')->on(),
-            Color::make('favourite_colour')->label('Favourite colour')->default('#4f46e5'),
+            Section::make('public_profile')->title('Public profile')->if('public', true)->columns(2)->fields([
+                Text::make('website')->label('Website')->required()->maxLength(100),
+                Money::make('hourly_rate_cents')->label('Hourly rate')->minValue(10)->maxValue(500),
+                Wysiwyg::make('signature')->label('Email signature')->profile('email')->columnSpanFull(),
+            ]),
             Hidden::make('timezone')->default('Europe/Amsterdam'),
-            Date::make('birthday')->label('Birthday')->minDate('1900-01-01')->maxDate('2026-12-31')->validateBounds(),
-            Time::make('call_from')->label('Call me from')->min('08:00')->max('18:00'),
-            DateTime::make('next_call_at')->label('Next call')->disabledWeekdays([0, 6]),
-            Select::make('country')->label('Country')->options(['nl' => 'Netherlands', 'be' => 'Belgium'])->required(),
-            Select::make('city')
-                ->label('City')
-                ->optionsFor('country', [
-                    'nl' => ['ams' => 'Amsterdam', 'rtm' => 'Rotterdam'],
-                    'be' => [
-                        ['id' => 'bru', 'name' => 'Brussels'],
-                        ['id' => 'lie', 'name' => 'Liège', 'disabled' => true],
-                    ],
-                ])
-                ->required(),
-            Checkboxes::make('contact_by')->label('Contact me by')->options(['email' => 'Email', 'phone' => 'Phone'])->inline(),
-            Tags::make('interests')->label('Interests')->max(5)->columnSpanFull(),
-            Money::make('hourly_rate_cents')->label('Hourly rate')->minValue(10)->maxValue(500),
-            Wysiwyg::make('signature')->label('Email signature')->profile('email')->columnSpanFull(),
         ];
     }
 
@@ -113,6 +122,39 @@ final class ProfileForm extends AbstractForm
                 'name' => 'Ada Lovelace',
                 'email' => 'ada@example.com',
             ]);
+    }
+}
+
+final class BookingForm extends AbstractForm
+{
+    public function fields(): array
+    {
+        return [
+            Step::make('when')->title('When')->description('The day you arrive and how long you stay.')->fields([
+                Date::make('arrival')->label('Arrival')->required(),
+                Radio::make('stay')->label('Stay')->options(['night' => 'One night', 'week' => 'A week or more'])->required(),
+            ]),
+            Step::make('who')->title('Who')->columns(2)->fields([
+                Text::make('guest')->label('Name')->required(),
+                Email::make('guest_email')->label('Email')->rules(['required', 'email']),
+            ]),
+            Step::make('extras')->title('Extras')->if('stay', 'week')->fields([
+                Number::make('nights')->label('Nights')->required()->minValue(7),
+            ]),
+            Step::make('confirm')->title('Confirm')->fields([
+                Textarea::make('notes')->label('Notes')->rows(3),
+                Checkbox::make('terms')->checkboxLabel('I accept the house rules')->rules(['accepted']),
+            ]),
+        ];
+    }
+
+    public function configure(FormConfig $form): void
+    {
+        $form
+            ->action('/booking')
+            ->method('POST')
+            ->validateSteps()
+            ->stepParam('step');
     }
 }
 
@@ -674,6 +716,7 @@ function validationForm(string $scenario): FormConfig
         'everything' => everythingForm(),
         'conditions' => conditionsForm(),
         'definition', 'themed_definition' => ProfileForm::make(),
+        'booking' => BookingForm::make(),
         'checkout' => checkoutForm(),
         'dates', 'themed_dates' => datesForm(),
         'times', 'themed_times' => timesForm(),
@@ -707,6 +750,7 @@ function scenarioForm(string $scenario): array
         'bare' => FormConfig::make([Text::make('title')])->jsonSerialize(),
         'conditions' => conditionsForm()->jsonSerialize(),
         'definition', 'themed_definition' => ProfileForm::make()->jsonSerialize(),
+        'booking' => BookingForm::make()->jsonSerialize(),
         'get_query' => queryForm('get', null)->jsonSerialize(),
         'get_query_opted_out' => queryForm('GET', false)->jsonSerialize(),
         'post_query_ignored' => queryForm('POST', null)->jsonSerialize(),

@@ -114,6 +114,24 @@
             "email": "ada@example.com",
             "country": "be",
             "city": "lie"
+        },
+        {
+            "name": "Ada",
+            "email": "ada@example.com",
+            "country": "nl",
+            "city": "ams",
+            "public": "1",
+            "hourly_rate_cents": 900,
+            "signature": "<p>Ada</p>"
+        },
+        {
+            "name": "Ada",
+            "email": "ada@example.com",
+            "country": "nl",
+            "city": "ams",
+            "public": true,
+            "website": "https://ada.example",
+            "signature": "<p>Ada</p>"
         }
     ],
     "themed_definition": [
@@ -1005,6 +1023,25 @@
             "email": "ada@example.com",
             "nights": "3",
             "notes": "Late arrival"
+        }
+    ],
+    "booking": [
+        {},
+        {
+            "arrival": "2026-12-24",
+            "stay": "night",
+            "guest": "Ada",
+            "guest_email": "ada@example.com",
+            "nights": "2",
+            "terms": "1"
+        },
+        {
+            "arrival": "2026-12-24",
+            "stay": "week",
+            "guest": "Ada",
+            "guest_email": "nope",
+            "nights": "2",
+            "terms": "0"
         }
     ]
 }

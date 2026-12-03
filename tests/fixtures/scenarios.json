@@ -23,5 +23,6 @@
     "themed_content": "",
     "sections": "",
     "themed_sections": "",
-    "steps": "step=who&name=Ada&nights=2&unknown=x"
+    "steps": "step=who&name=Ada&nights=2&unknown=x",
+    "booking": "step=who"
 }
