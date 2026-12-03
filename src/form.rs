@@ -89,6 +89,16 @@ pub trait FormDefinition: Send + Sync {
             form.render(request).await
         }
     }
+
+    fn validate(
+        &self,
+        request: &Request,
+    ) -> impl Future<Output = std::result::Result<Map<String, Value>, ValidationError>> + Send
+    where
+        Self: Sized,
+    {
+        async move { self.form().validate(request).await }
+    }
 }
 
 #[must_use]
@@ -306,6 +316,31 @@ impl FormConfig {
         attributes
     }
 
+    pub async fn validate(
+        &self,
+        request: &Request,
+    ) -> std::result::Result<Map<String, Value>, ValidationError> {
+        let input: Map<String, Value> = request.parse().map_err(ValidationError::Failed)?;
+        let settings = FormSettings::current().await;
+
+        match (
+            self.validate_input(&input, &settings).await,
+            &self.error_bag,
+        ) {
+            (Err(ValidationError::Invalid(errors)), Some(bag)) => {
+                Err(ValidationError::Invalid(errors.for_form(bag.clone())))
+            }
+            (result, _) => result,
+        }
+    }
+
+    pub fn removal_requested(&self, field: &str, input: &Map<String, Value>) -> bool {
+        self.field_states()
+            .filter(|state| state.name == field)
+            .filter_map(|state| state.remove_flag.as_deref())
+            .any(|flag| data::get(input, flag).is_some_and(requests_removal))
+    }
+
     pub async fn validate_input(
         &self,
         input: &Map<String, Value>,
@@ -482,6 +517,17 @@ impl FormConfig {
                     .map(|value| (field.name.clone(), value.clone()))
             })
             .collect()
+    }
+}
+
+fn requests_removal(value: &Value) -> bool {
+    match value {
+        Value::Bool(flag) => *flag,
+        Value::Number(number) => number.as_i64() == Some(1),
+        Value::String(text) => ["1", "true", "on", "yes"]
+            .iter()
+            .any(|accepted| text.trim().eq_ignore_ascii_case(accepted)),
+        _ => false,
     }
 }
 

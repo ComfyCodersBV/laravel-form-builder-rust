@@ -1,7 +1,10 @@
+use laravel::Application;
+use laravel::http::{Json, Request};
+use laravel::testing::prelude::*;
 use laravel::validation::ValidationError;
 use serde_json::{Map, Value, json};
 use tranquil_tools_form_builder::{
-    Checkbox, Email, FormConfig, FormSettings, Number, Password, Text, Toggle,
+    Checkbox, Email, FormConfig, FormDefinition, FormSettings, Number, Password, Text, Toggle,
 };
 
 fn input(value: Value) -> Map<String, Value> {
@@ -152,4 +155,91 @@ async fn a_rule_without_a_laravel_rust_counterpart_fails_validation() {
     };
 
     assert!(error.to_string().contains("regex"), "{error}");
+}
+
+fn newsletter_form() -> FormConfig {
+    FormConfig::make([Email::make("email").rules(["required", "email"])])
+}
+
+struct NewsletterForm;
+
+impl FormDefinition for NewsletterForm {
+    fn form(&self) -> FormConfig {
+        newsletter_form().error_bag("newsletter")
+    }
+}
+
+async fn newsletter(request: Request) -> laravel::Result<Json<Value>> {
+    let values = NewsletterForm.validate(&request).await?;
+
+    Ok(Json(Value::Object(values)))
+}
+
+async fn contact(request: Request) -> laravel::Result<Json<Value>> {
+    let values = newsletter_form().validate(&request).await?;
+
+    Ok(Json(Value::Object(values)))
+}
+
+fn app() -> Application {
+    Application::configure()
+        .for_testing("./")
+        .with_routing(|routing, _| {
+            routing.web(|route| {
+                route.post("/newsletter", newsletter);
+                route.post("/contact", contact);
+            });
+        })
+        .create()
+}
+
+#[laravel::test(app = app)]
+async fn the_errors_of_a_form_with_an_error_bag_go_to_that_bag(app: Application) {
+    app.post("/newsletter")
+        .from("/")
+        .form([("email", "nope")])
+        .await
+        .assert_redirect_back()
+        .assert_invalid_in("newsletter", &["email"])
+        .assert_valid(&["email"]);
+
+    app.post("/contact")
+        .from("/")
+        .form([("email", "nope")])
+        .await
+        .assert_redirect_back_with_errors(&["email"]);
+}
+
+#[laravel::test(app = app)]
+async fn a_valid_request_returns_the_validated_values(app: Application) {
+    app.post("/newsletter")
+        .json(json!({ "email": "jane@example.com", "other": 1 }))
+        .await
+        .assert_ok()
+        .assert_exact_json(json!({ "email": "jane@example.com" }));
+}
+
+#[laravel::test]
+fn a_remove_flag_is_read_like_laravels_boolean_input() {
+    let form = FormConfig::make([Password::make("api_key").remove_flag("forget_key")]);
+
+    for (sent, removes) in [
+        (json!("1"), true),
+        (json!(" Yes "), true),
+        (json!("on"), true),
+        (json!(true), true),
+        (json!(1), true),
+        (json!("0"), false),
+        (json!("no"), false),
+        (json!(false), false),
+    ] {
+        assert_eq!(
+            form.removal_requested("api_key", &input(json!({ "forget_key": sent }))),
+            removes,
+            "forget_key = {sent}"
+        );
+    }
+
+    assert!(!form.removal_requested("api_key", &Map::new()));
+    assert!(!form.removal_requested("other", &input(json!({ "forget_key": "1" }))));
 }
