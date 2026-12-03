@@ -9,7 +9,7 @@ use serde_json::{Map, Value};
 
 use crate::condition::Visibility;
 use crate::html::escape;
-use crate::php::empty_objects_as_lists;
+use crate::php::{empty_objects_as_lists, truthy};
 use crate::provider::FormSettings;
 use crate::rule::{FieldRule, presence_first};
 use crate::translations::field_translation;
@@ -416,7 +416,7 @@ impl FieldState {
     }
 
     pub(crate) fn uppercases(&self) -> bool {
-        self.attributes.get("uppercase") == Some(&Value::Bool(true))
+        self.attributes.get("uppercase").is_some_and(truthy)
     }
 
     fn schema_attributes(&self, settings: &FormSettings) -> Map<String, Value> {

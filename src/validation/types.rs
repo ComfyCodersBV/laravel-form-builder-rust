@@ -49,7 +49,9 @@ impl ValidationRule for Integer {
         let integer = match field.value {
             Some(InputValue::Number(number)) => {
                 number.as_i64().is_some()
-                    || number.as_f64().is_some_and(|float| float.fract() == 0.0)
+                    || number.as_f64().is_some_and(|float| {
+                        float.fract() == 0.0 && float >= i64::MIN as f64 && float < i64::MAX as f64
+                    })
             }
             Some(InputValue::String(text)) => is_integer_text(text),
             Some(InputValue::Bool(boolean)) => *boolean,
