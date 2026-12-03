@@ -25,6 +25,7 @@ All notable changes to `tranquil-tools-form-builder` will be documented in this 
 * The select, radio, radios, checkboxes, tags and key value fields, with every option the PHP fields send.
 * The `DependentOption` and `DisabledOption` rules, so a select accepts only an option of the value the field it depends on holds, and no disabled option.
 * Separate radios with a value and the same name become one `radios` group, as PHP's `Radio::normalize()` does.
+* `SafeHref::is_safe()` checks radio links as PHP 1.26.4 does: it drops control characters and spaces around a link and tabs and newlines inside it before it checks the scheme, so `"java\tscript:alert(1)"` is not safe. `SafeHref::is_safe_file_url()` also allows `data:image/` urls, for the file fields.
 * A tags field splits a text into entries before validation, validates every entry and returns its entries trimmed, without blanks and duplicates.
 * `FormBuilderServiceProvider::masked_key_pattern` sets the default masked key pattern of the key value fields.
 * The demo profile form has a country, a city that depends on it, contact checkboxes and interests as tags.

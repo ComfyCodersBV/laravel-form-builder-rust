@@ -12,6 +12,7 @@ mod php;
 mod provider;
 mod query;
 mod rule;
+mod safe_href;
 mod translations;
 mod validation;
 
@@ -25,6 +26,7 @@ pub use form::{FormConfig, FormDefinition, RESERVED_FIELD_NAMES};
 pub use option::{DependentOption, DisabledOption};
 pub use provider::{FormBuilderServiceProvider, FormSettings};
 pub use rule::FieldRule;
+pub use safe_href::SafeHref;
 
 pub const SCHEMA_VERSION: &str = "1.20";
 

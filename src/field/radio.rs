@@ -3,6 +3,7 @@ use serde_json::{Map, Value, json};
 use super::date::is_set;
 use super::{Field, Variant, kind};
 use crate::php::{array_key, is_array, php_string, truthy};
+use crate::safe_href::SafeHref;
 
 const OPTION_KEYS: [&str; 6] = [
     "help",
@@ -12,10 +13,6 @@ const OPTION_KEYS: [&str; 6] = [
     "linkLabel",
     "target",
 ];
-
-const SAFE_SCHEMES: [&str; 4] = ["http", "https", "mailto", "tel"];
-
-const PHP_TRIMMED: &[char] = &[' ', '\t', '\n', '\r', '\0', '\x0B'];
 
 impl Field<kind::Radio> {
     pub const NEW_TAB: &'static str = "_blank";
@@ -48,17 +45,7 @@ impl Field<kind::Radio> {
     }
 
     pub fn is_safe_href(href: &str) -> bool {
-        let href = href.trim_matches(PHP_TRIMMED);
-
-        if href.is_empty() {
-            return false;
-        }
-
-        let Some(scheme) = scheme_of(href) else {
-            return true;
-        };
-
-        SAFE_SCHEMES.contains(&scheme.to_ascii_lowercase().as_str())
+        SafeHref::is_safe(href)
     }
 }
 
@@ -333,16 +320,4 @@ fn open_in_new_tab(option: &mut Value) {
 fn is_safe(href: Option<&Value>) -> bool {
     href.and_then(Value::as_str)
         .is_some_and(Field::<kind::Radio>::is_safe_href)
-}
-
-fn scheme_of(href: &str) -> Option<&str> {
-    let (scheme, _) = href.split_once(':')?;
-    let mut characters = scheme.chars();
-    let starts_with_letter = characters
-        .next()
-        .is_some_and(|first| first.is_ascii_alphabetic());
-    let rest_is_scheme =
-        characters.all(|character| character.is_ascii_alphanumeric() || "+.-".contains(character));
-
-    (starts_with_letter && rest_is_scheme).then_some(scheme)
 }
