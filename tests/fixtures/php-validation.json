@@ -1814,6 +1814,45 @@
                     "message": "<p>Hi <b>there</b></p><script>alert(1)</script>",
                     "notes": "<p>Note</p>"
                 }
+            },
+            {
+                "values": {
+                    "price_cents": 50,
+                    "fee_cents": 0,
+                    "yen": 0,
+                    "dinar": 12,
+                    "precise": 100,
+                    "pounds": 500,
+                    "title": {
+                        "en": "Hello",
+                        "nl": "Hallo"
+                    },
+                    "slug": {
+                        "en": "hello",
+                        "nl": "hallo"
+                    },
+                    "amounts": {
+                        "en": 1000,
+                        "nl": null
+                    },
+                    "message": "<p>Hi <b>there</b></p><script>alert(1)</script>",
+                    "notes": "<p>Note</p>"
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "price_cents": [
+                        "The price cents field must be an integer.",
+                        "The price cents must not be greater than $1,000.00."
+                    ],
+                    "fee_cents": [
+                        "The fee cents field must be an integer."
+                    ],
+                    "dinar": [
+                        "The dinar must be at least KWD -2,500."
+                    ]
+                }
             }
         ]
     },
@@ -2093,6 +2132,45 @@
                     },
                     "message": "<p>Hi <b>there</b></p><script>alert(1)</script>",
                     "notes": "<p>Note</p>"
+                }
+            },
+            {
+                "values": {
+                    "price_cents": 50,
+                    "fee_cents": 0,
+                    "yen": 0,
+                    "dinar": 12,
+                    "precise": 100,
+                    "pounds": 500,
+                    "title": {
+                        "en": "Hello",
+                        "nl": "Hallo"
+                    },
+                    "slug": {
+                        "en": "hello",
+                        "nl": "hallo"
+                    },
+                    "amounts": {
+                        "en": 1000,
+                        "nl": null
+                    },
+                    "message": "<p>Hi <b>there</b></p><script>alert(1)</script>",
+                    "notes": "<p>Note</p>"
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "price_cents": [
+                        "The Price field must be an integer.",
+                        "Price mag niet groter zijn dan $1,000.00."
+                    ],
+                    "fee_cents": [
+                        "The Fee field must be an integer."
+                    ],
+                    "dinar": [
+                        "Dinar moet minimaal KWD -2,500 zijn."
+                    ]
                 }
             }
         ]
