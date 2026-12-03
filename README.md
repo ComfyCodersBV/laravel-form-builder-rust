@@ -22,7 +22,8 @@ Application::configure().with_providers(|providers| {
         FormBuilderServiceProvider::new()
             .theme("label", "text-sm font-medium")
             .required_indicator(true)
-            .locale("nl"),
+            .locale("nl")
+            .labels_as_attributes(false),
     );
 });
 ```
@@ -30,6 +31,7 @@ Application::configure().with_providers(|providers| {
 - `theme(key, classes)` sets a key of `form-builder.theme`. An empty text leaves the key out, so the renderer keeps its own default. The keys are sent in the order you set them.
 - `required_indicator(bool)` is `form-builder.required_indicator`, `true` by default.
 - `locale` is the application locale, `en` by default. A form sends it as `locale` unless it sets its own, and the number field translates its step labels to it.
+- `labels_as_attributes(bool)` is `form-builder.validation.label_attributes`, `false` by default. A form's own `labels_as_attributes` wins.
 
 A form rendered without the provider uses these defaults.
 
@@ -78,6 +80,16 @@ defineProps<{ form: FormSchema }>();
 </template>
 ```
 
+Validate the request with the same definition. The handler gets the validated values, or the error sends the browser back to the form with the messages, as PHP's `validate()` does:
+
+```rust
+pub async fn update_profile(request: Request) -> laravel::Result<Redirect> {
+    let values = ProfileForm.validate(&request).await?;
+
+    Ok(Redirect::to("/profile"))
+}
+```
+
 `FormConfig::render(&request)` works without a definition too. A `FormDefinition` gives the form an `id` from its type name, as PHP derives it from the class name: `ProfileForm` becomes `profile_form`. `FormConfig::props(&settings, query)` renders without a request, for tests.
 
 ### What is ported
@@ -86,7 +98,7 @@ The form options of `FormConfig`, with the props of `jsonSerialize()` in the sam
 
 - `id`, `action`, `method`, `class` or `classes`, `locale`, `reset_on_success`, `submit_on_change`, `validate_steps`, `step_param`, `error_bag` and `columns`, which is limited to 1 to 6 or a 12 column grid as in PHP.
 - `fill` with any value that serializes to a map. A field with a dotted name, such as `user.name`, gets its value from the nested data.
-- `labels_as_attributes`, which PHP does not send in the props. It is kept for validation.
+- `labels_as_attributes`, which PHP does not send in the props. Validation uses it.
 - `fill_from_query`: a `GET` form fills its fields from the query string, other methods when they opt in.
 - The theme of the provider and schema version `1.20`.
 
@@ -101,10 +113,23 @@ The fields `Text`, `Textarea`, `Email`, `Password`, `Hidden`, `Number`, `Checkbo
 
 Reserved field names, reserved remove flags, Vue directives as attributes and column widths that are not a CSS length are errors, as in PHP.
 
+### Validation
+
+- `get_rules()` is `getRules()`: every field's rules by name, with `bail` and `exclude_*` first, then the presence rules, as in PHP. A field with `when()` gets `exclude_unless` for its own condition and for the chain of fields it depends on. A remove flag gets `nullable` and `boolean`. A later field with the same name replaces the rules of an earlier one.
+- `get_attributes(&settings)` is `getAttributes()`: the labels by field name when labels are attributes.
+- `validate(&request)` is `validate()`: it reads the request input, uppercases the value of an `uppercase` field first, leaves out every field hidden by its condition and returns the validated values in the order of the fields. The simple fields return their values as posted, as PHP's `normalizeValues()` does for them. A form with an `error_bag` puts its errors in that bag, so the Inertia `errors` prop and the renderer's `errorBag` work as in PHP.
+- `validate_input(&input, &settings)` validates a map without a request, for tests and jobs.
+- `removal_requested(field, &values)` is `removalRequested()`: whether the remove flag of a password field is on, read as Laravel's `boolean()` reads it.
+- `FormDefinition::validate(&request)` builds the form and validates the request.
+
+The string rules map onto the rules of Laravel Rust: `accepted`, `alpha`, `alpha_dash`, `alpha_num`, `array`, `ascii`, `bail`, `between`, `boolean`, `confirmed`, `date`, `decimal`, `declined`, `different`, `digits`, `digits_between`, `distinct`, `doesnt_end_with`, `doesnt_start_with`, `email`, `ends_with`, `exclude`, `exclude_if`, `exclude_unless`, `exclude_with`, `exclude_without`, `filled`, `gt`, `gte`, `hex_color`, `in`, `integer`, `ip`, `ipv4`, `ipv6`, `json`, `list`, `lowercase`, `lt`, `lte`, `mac_address`, `max`, `max_digits`, `min`, `min_digits`, `missing`, `multiple_of`, `not_in`, `nullable`, `numeric`, `present`, `prohibited`, `required`, `required_with`, `required_with_all`, `required_without`, `required_without_all`, `same`, `sometimes`, `starts_with`, `string`, `timezone`, `ulid`, `uppercase` and `uuid`. Another rule makes `validate` fail with `Error::Definition`, a `500`, instead of skipping the rule.
+
 ### Not ported yet
 
-- Validation: `getRules`, `validate`, `getAttributes`, the use of `labelsAsAttributes`, `normalizeValues` and the server side of `uppercase`. The fields keep their rules, so validation can build on them.
-- `charset` on text fields, because it needs a rule object.
+- `charset` on text fields, and other rule objects.
+- The rules that have no Laravel Rust counterpart yet, such as `regex`, `url`, `required_if`, `required_unless` and `size`.
+- PHP's extra `validate()` arguments for messages and attributes.
+- `UsesForm` and `make:form-request`, because Laravel Rust has no form requests. Validate in the handler instead.
 - Sections, steps, buttons, the select, radio, date, file, money, tags, repeater, translatable, key value, wysiwyg, display and recaptcha fields.
 - The `make:form` commands and the legacy `vue-form-builder` config.
 
@@ -115,7 +140,10 @@ Reserved field names, reserved remove flags, Vue directives as attributes and co
 - **`if()` is split:** `when(field, value)` takes a value or a list of values, `condition(expression)` takes a JavaScript expression. A list or map inside the values is an error.
 - **Help text is split:** `help` escapes its text, `help_html` sends HTML as it is, as PHP does for an `HtmlString`, and `help_text` is `helpText`.
 - **Other renames:** `type()` is `input_type`, `removable(true, 'flag')` is `remove_flag("flag")`, `class(array)` on a form is `classes`.
-- **Rules are texts:** `rules(["required", "max:5"])` takes a list. PHP splits a single `'required|max:5'` text on `|`, Rust does not. Rule objects come with validation.
+- **Rules are texts:** `rules(["required", "max:5"])` takes a list. PHP splits a single `'required|max:5'` text on `|`, Rust does not. Rule objects are not ported.
+- **Validation returns a result:** `validate` returns the validated values or a `ValidationError`, instead of throwing a `ValidationException`. Propagate it with `?` for the redirect back with the errors, or match `ValidationError::Invalid` to handle the errors yourself. The errors of a form with an error bag belong to the form of that name.
+- **Lists instead of arrays:** `get_rules` returns a list of `(name, rules)` pairs and `get_attributes` a list of `(name, label)` pairs, in the order of PHP's arrays.
+- **The remove flag reads values:** `removal_requested(field, &values)` takes the field name and the validated values or input, instead of a request.
 - **Data is serialized:** `fill` takes any `Serialize` value that serializes to a map, instead of an array or a model. An empty map is sent as `[]`, as PHP sends an empty array.
 - **Numbers are typed:** `min_value` and `max_value` take an integer or a float. A float in a rule, such as `min:1.5`, is written with 14 significant digits as PHP does, but without PHP's exponent notation for very large or small numbers.
 - **The definition replaces the form class:** a `FormDefinition` with a `form(&self)` method replaces `AbstractForm` with `fields()` and `configure()`. Pass what PHP's `make(...$arguments)` gets as fields of the definition.
@@ -131,11 +159,18 @@ Reserved field names, reserved remove flags, Vue directives as attributes and co
 - **`database` alone does not compile:** `laravel-rust` with only the `database` feature fails to build until a driver feature is enabled. That is why this crate has the `sqlite`, `mysql` and `postgres` features.
 - **No application locale or translator:** the provider sets the locale, and the crate bundles the English and Dutch field translations of the PHP package. Other locales fall back to English, as Laravel falls back to `en`.
 - **No class names:** Rust has no reflection, so the form id comes from `std::any::type_name` of the definition.
+- **No string rules:** Laravel Rust's validator takes typed rules, such as `Rule::required()`. The crate translates each string rule and its parameters, read as Laravel's `str_getcsv` reads them.
+- **No exclusion rules:** Laravel Rust has no `exclude_*` rules, so the crate evaluates them against the posted values as Laravel does, with its loose comparison, before Laravel Rust validates the rest.
+- **No type rules for untyped input:** Laravel Rust checks numbers, integers and booleans through the type of a field. The crate brings its own `numeric`, `integer`, `boolean` and `array` rules with Laravel's messages.
+- **Sizes need a type:** Laravel Rust's `min_length` rejects a number and its `min_value` rejects text. The crate measures `min`, `max` and `between` as Laravel does: the value with a `numeric`, `integer` or `decimal` rule, the count with an `array` or `list` rule, and otherwise the length of the text, also for a number. A number field without a `numeric` rule is measured by its length, as in PHP.
+- **No form requests:** see [Not ported yet](#not-ported-yet).
 - **No Vue option:** `laravel new --rust` scaffolds React only. The Vue setup in `demo/` is hand-made.
 
 ## Tests and parity
 
 `tests/parity.rs` renders every scenario in `tests/fixtures/scenarios.json` through the Laravel Rust router. It compares the props with `tests/fixtures/php-props.json`, which `tranquil-tools/laravel-form-builder` 1.26.1 produced. The comparison includes object key order. There are no differences.
+
+It also posts every input in `tests/fixtures/validation-scenarios.json` as JSON. It compares the rules, the attributes, the error bag, the errors and the validated values with `tests/fixtures/php-validation.json`, from the same PHP release. There are no differences there either.
 
 The scenarios cover a form with every form and field option, a bare form, conditions and their chains, the profile form of the demo, and the query fill of `GET` and `POST` forms with and without `fill_from_query`. The scenarios whose name starts with `themed_` run with a theme, without the required indicator and with the `nl` locale.
 
@@ -143,13 +178,13 @@ The scenarios cover a form with every form and field option, a bare form, condit
 cargo test
 ```
 
-Set `PHP_PROPS_FILE` to compare with a second PHP fixture as well, such as the one the pipeline just generated. The forms do not use the database yet. Set `TEST_DATABASE_URL` to run the tests with a MySQL, MariaDB or PostgreSQL connection, as the pipeline does.
+Set `PHP_PROPS_FILE` and `PHP_VALIDATION_FILE` to compare with a second pair of PHP fixtures as well, such as the ones the pipeline just generated. The forms do not use the database yet. Set `TEST_DATABASE_URL` to run the tests with a MySQL, MariaDB or PostgreSQL connection, as the pipeline does.
 
-The GitLab pipeline generates the fixture from `tranquil-tools/laravel-form-builder` 1.26.1 first. It then runs `cargo fmt`, `cargo clippy` and the tests on SQLite, MySQL 8.4 and PostgreSQL 17. Each test job compares with both the committed and the generated fixture.
+The GitLab pipeline generates the fixtures from `tranquil-tools/laravel-form-builder` 1.26.1 first. It then runs `cargo fmt`, `cargo clippy` and the tests on SQLite, MySQL 8.4 and PostgreSQL 17. Each test job compares with both the committed and the generated fixture.
 
 ### Regenerating the PHP fixture
 
-`tests/fixtures/dump-php-props.php` builds the same forms with the PHP package and writes the props of every scenario. Run it from an empty directory with the PHP package and Testbench installed:
+`tests/fixtures/dump-php-props.php` builds the same forms with the PHP package. It writes the props of every scenario and the validation of every posted input. Run it from an empty directory with the PHP package and Testbench installed:
 
 ```shell
 mkdir /tmp/php-fixture && cd /tmp/php-fixture
@@ -157,7 +192,7 @@ composer require orchestra/testbench tranquil-tools/laravel-form-builder:1.26.1
 php /path/to/laravel-form-builder-rust/tests/fixtures/dump-php-props.php
 ```
 
-Without an argument it overwrites `tests/fixtures/php-props.json`. Pass a path to write the props somewhere else.
+Without arguments it overwrites `tests/fixtures/php-props.json` and `tests/fixtures/php-validation.json`. Pass one or two paths to write them somewhere else.
 
 ## Demo
 
@@ -177,7 +212,7 @@ npx vite build
 cargo run -- serve
 ```
 
-Then open `http://127.0.0.1:8000/profile`. Saving redirects back to the form, because validation is not ported yet.
+Then open `http://127.0.0.1:8000/profile`. Save validates the form: invalid values come back with their messages under the fields, valid values redirect back to the form.
 
 ## Releasing
 
