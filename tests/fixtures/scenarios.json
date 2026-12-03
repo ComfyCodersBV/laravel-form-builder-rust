@@ -1,0 +1,12 @@
+{
+    "everything": "",
+    "bare": "",
+    "conditions": "",
+    "definition": "",
+    "get_query": "title=Asked&tags[]=a&tags[]=b&user.name=Mangled&user[name]=Nested&unknown=x&count=",
+    "get_query_opted_out": "title=Asked&tags[]=a&tags[]=b",
+    "post_query_ignored": "title=Asked&tags[]=a&tags[]=b",
+    "post_query_opted_in": "title=Asked&tags[]=a&tags[]=b",
+    "themed_definition": "",
+    "themed_everything": ""
+}

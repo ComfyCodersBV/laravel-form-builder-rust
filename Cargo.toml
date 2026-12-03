@@ -1,0 +1,44 @@
+[package]
+name = "tranquil-tools-form-builder"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Forms for Laravel Rust, rendered by the tranquil-tools Vue form builder"
+license = "MIT"
+repository = "https://gitlab.comfycoders.nl/tranquil-tools/laravel-form-builder-rust"
+readme = "README.md"
+keywords = ["laravel", "form", "inertia", "vue", "schema"]
+categories = ["web-programming"]
+include = [
+    "/src/**/*.rs",
+    "/resources/lang/**/*.json",
+    "/Cargo.toml",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE.md",
+]
+
+[lib]
+name = "tranquil_tools_form_builder"
+
+[features]
+mysql = ["laravel-rust/database-mysql"]
+postgres = ["laravel-rust/database-postgres"]
+sqlite = ["laravel-rust/database-sqlite"]
+
+[package.metadata.docs.rs]
+features = ["sqlite"]
+
+[dependencies]
+form_urlencoded = "1"
+laravel-rust = { version = "0.1.4", default-features = false, features = ["database"] }
+serde = "1.0.229"
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
+
+[dev-dependencies]
+laravel-rust = { version = "0.1.4", default-features = false, features = [
+    "database",
+    "database-mysql",
+    "database-postgres",
+    "database-sqlite",
+] }

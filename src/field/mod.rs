@@ -1,0 +1,448 @@
+mod check;
+mod number;
+mod plain;
+mod text;
+
+use std::marker::PhantomData;
+
+use serde_json::{Map, Value};
+
+use crate::condition::Visibility;
+use crate::html::escape;
+use crate::php::empty_objects_as_lists;
+use crate::provider::FormSettings;
+use crate::rule::{FieldRule, presence_first};
+use crate::translations::field_translation;
+
+pub use check::Checkable;
+pub use number::NumberValue;
+pub use text::{Autocomplete, TextInput, Textfield};
+
+pub(crate) const MAX_COLUMNS: u32 = 12;
+
+const VUE_DIRECTIVE_PREFIXES: [&str; 4] = ["@", ":", "v-on:", "v-bind:"];
+const COLUMN_WIDTH_UNITS: [&str; 5] = ["px", "rem", "em", "ch", "%"];
+
+pub mod kind {
+    pub struct Checkbox;
+    pub struct Color;
+    pub struct Email;
+    pub struct Hidden;
+    pub struct Number;
+    pub struct Password;
+    pub struct Text;
+    pub struct Textarea;
+    pub struct Toggle;
+}
+
+#[must_use]
+#[derive(Debug, Clone)]
+pub struct Field<K> {
+    pub(crate) state: FieldState,
+    kind: PhantomData<fn() -> K>,
+}
+
+#[derive(Debug, Clone)]
+pub struct FormField {
+    pub(crate) state: FieldState,
+}
+
+impl<K> From<Field<K>> for FormField {
+    fn from(field: Field<K>) -> Self {
+        Self { state: field.state }
+    }
+}
+
+impl FormField {
+    pub fn name(&self) -> &str {
+        &self.state.name
+    }
+
+    pub fn to_schema(&self, settings: &FormSettings) -> Map<String, Value> {
+        self.state.schema(settings, &[])
+    }
+}
+
+#[derive(Debug, Clone)]
+pub(crate) struct FieldState {
+    pub(crate) field_type: &'static str,
+    pub(crate) name: String,
+    pub(crate) label: Option<String>,
+    pub(crate) condition: Option<String>,
+    pub(crate) visible_when: Option<Visibility>,
+    pub(crate) rules: Vec<FieldRule>,
+    pub(crate) attributes: Map<String, Value>,
+    pub(crate) default: Value,
+    pub(crate) mark_required: Option<bool>,
+    pub(crate) remove_flag: Option<String>,
+    pub(crate) step_labels: bool,
+    pub(crate) problems: Vec<String>,
+}
+
+impl<K> Field<K> {
+    pub(crate) fn of_type(field_type: &'static str, name: impl Into<String>) -> Self {
+        Self {
+            state: FieldState {
+                field_type,
+                name: name.into(),
+                label: None,
+                condition: None,
+                visible_when: None,
+                rules: Vec::new(),
+                attributes: Map::new(),
+                default: Value::Null,
+                mark_required: None,
+                remove_flag: None,
+                step_labels: false,
+                problems: Vec::new(),
+            },
+            kind: PhantomData,
+        }
+    }
+
+    pub fn name(&self) -> &str {
+        &self.state.name
+    }
+
+    pub fn label(mut self, label: impl Into<String>) -> Self {
+        self.state.label = Some(label.into());
+        self
+    }
+
+    pub fn hide_label(mut self, hidden: bool) -> Self {
+        if hidden {
+            return self.attribute("hideLabel", true);
+        }
+
+        self.state.attributes.shift_remove("hideLabel");
+        self
+    }
+
+    pub fn placeholder(self, placeholder: impl Into<String>) -> Self {
+        self.attribute("placeholder", placeholder.into())
+    }
+
+    pub fn help(mut self, text: impl AsRef<str>) -> Self {
+        self.state.attributes.shift_remove("helpText");
+        self.attribute("help", escape(text.as_ref()))
+    }
+
+    pub fn help_html(mut self, html: impl Into<String>) -> Self {
+        self.state.attributes.shift_remove("helpText");
+        self.attribute("help", html.into())
+    }
+
+    pub fn help_text(self, text: impl Into<String>) -> Self {
+        let text = text.into();
+
+        self.attribute("help", escape(&text))
+            .attribute("helpText", text)
+    }
+
+    pub fn condition(mut self, expression: impl Into<String>) -> Self {
+        self.state.condition = Some(expression.into());
+        self.state.visible_when = None;
+        self
+    }
+
+    pub fn when(mut self, field: impl Into<String>, value: impl Into<Value>) -> Self {
+        let field = field.into();
+
+        if field.trim().is_empty() {
+            let problem = format!(
+                "the field \"{}\" depends on a field without a name. Pass the name of the field it depends on, for example .when(\"action\", \"rebook\")",
+                self.state.name
+            );
+            self.state.problems.push(problem);
+
+            return self;
+        }
+
+        match Visibility::new(field, value.into()) {
+            Ok(visibility) => {
+                self.state.visible_when = Some(visibility);
+                self.state.condition = None;
+            }
+            Err(problem) => self.state.problems.push(problem),
+        }
+
+        self
+    }
+
+    pub fn default(mut self, value: impl Into<Value>) -> Self {
+        self.state.default = match value.into() {
+            Value::Null => Value::String(String::new()),
+            value => value,
+        };
+        self
+    }
+
+    pub fn disabled(self, disabled: bool) -> Self {
+        if !disabled {
+            return self;
+        }
+
+        self.attribute("disabled", true)
+    }
+
+    pub fn readonly(self, readonly: bool) -> Self {
+        if !readonly {
+            return self;
+        }
+
+        self.attribute("readonly", true)
+    }
+
+    pub fn required(mut self, required: bool) -> Self {
+        if required {
+            self.state.rules.push(FieldRule::from("required"));
+        }
+
+        self
+    }
+
+    pub fn rules(mut self, rules: impl IntoIterator<Item = impl Into<FieldRule>>) -> Self {
+        let mut merged: Vec<FieldRule> = Vec::new();
+
+        for rule in rules
+            .into_iter()
+            .map(Into::into)
+            .chain(std::mem::take(&mut self.state.rules))
+        {
+            if !merged.contains(&rule) {
+                merged.push(rule);
+            }
+        }
+
+        self.state.rules = merged;
+        self
+    }
+
+    pub fn mark_required(mut self, mark: impl Into<Option<bool>>) -> Self {
+        self.state.mark_required = mark.into();
+        self
+    }
+
+    pub fn class(self, class_name: impl Into<String>) -> Self {
+        self.wrapper_class(class_name)
+    }
+
+    pub fn wrapper_class(self, class_name: impl Into<String>) -> Self {
+        self.attribute("className", class_name.into())
+    }
+
+    pub fn input_class(self, class_name: impl Into<String>) -> Self {
+        self.attribute("inputClassName", class_name.into())
+    }
+
+    pub fn column_span(self, span: u32) -> Self {
+        self.attribute("columnSpan", span.clamp(1, MAX_COLUMNS))
+    }
+
+    pub fn column_span_full(self) -> Self {
+        self.attribute("columnSpan", "full")
+    }
+
+    pub fn column_width(mut self, width: impl Into<String>) -> Self {
+        let width = width.into();
+
+        if !is_css_length(&width) {
+            let problem = format!(
+                "the column width \"{width}\" on field \"{}\" is not a CSS length. Use a number with px, rem, em, ch or %, for example \"8rem\"",
+                self.state.name
+            );
+            self.state.problems.push(problem);
+
+            return self;
+        }
+
+        self.attribute("columnWidth", width)
+    }
+
+    pub fn theme(
+        mut self,
+        classes: impl IntoIterator<Item = (impl Into<String>, impl Into<String>)>,
+    ) -> Self {
+        let mut theme = match self.state.attributes.get("theme") {
+            Some(Value::Object(theme)) => theme.clone(),
+            _ => Map::new(),
+        };
+
+        for (key, value) in classes {
+            theme.insert(key.into(), Value::String(value.into()));
+        }
+
+        self.state
+            .attributes
+            .insert("theme".to_owned(), Value::Object(theme));
+        self
+    }
+
+    pub fn attributes(
+        mut self,
+        attributes: impl IntoIterator<Item = (impl Into<String>, impl Into<Value>)>,
+    ) -> Self {
+        for (key, value) in attributes {
+            let key = key.into();
+
+            if VUE_DIRECTIVE_PREFIXES
+                .iter()
+                .any(|prefix| key.starts_with(prefix))
+            {
+                let name = &self.state.name;
+                self.state.problems.push(format!(
+                    "the attribute \"{key}\" on field \"{name}\" is a Vue directive. Event listeners and bindings cannot come from the server: the schema is JSON and the renderer would set it as a plain HTML attribute. Attach them in Vue through fieldOverrides instead, for example :field-overrides=\"{{ '{name}': {{ onClick: () => preview() }} }}\""
+                ));
+                continue;
+            }
+
+            self.state.attributes.insert(key, value.into());
+        }
+
+        self
+    }
+
+    pub(crate) fn attribute(mut self, key: &str, value: impl Into<Value>) -> Self {
+        self.state.attributes.insert(key.to_owned(), value.into());
+        self
+    }
+}
+
+impl FieldState {
+    fn marks_required(&self, settings: &FormSettings) -> bool {
+        if let Some(mark) = self.mark_required {
+            return mark;
+        }
+
+        settings.required_indicator()
+            && self
+                .rules
+                .iter()
+                .any(|rule| rule.as_named() == Some("required"))
+    }
+
+    pub(crate) fn schema(
+        &self,
+        settings: &FormSettings,
+        inherited: &[Visibility],
+    ) -> Map<String, Value> {
+        let mut schema = Map::new();
+
+        schema.insert("condition".to_owned(), self.schema_condition(inherited));
+
+        if let Some(visibility) = &self.visible_when {
+            let mut when = visibility.to_value();
+
+            if !inherited.is_empty() {
+                when.insert(
+                    "also".to_owned(),
+                    Value::Array(
+                        inherited
+                            .iter()
+                            .map(|condition| Value::Object(condition.to_value()))
+                            .collect(),
+                    ),
+                );
+            }
+
+            schema.insert("when".to_owned(), Value::Object(when));
+        }
+
+        schema.insert("default".to_owned(), empty_objects_as_lists(&self.default));
+        schema.insert("label".to_owned(), self.label.clone().into());
+        schema.insert("name".to_owned(), Value::String(self.name.clone()));
+        schema.insert(
+            "rules".to_owned(),
+            presence_first(&self.rules)
+                .into_iter()
+                .filter_map(FieldRule::as_named)
+                .collect::<Vec<_>>()
+                .into(),
+        );
+        schema.insert("type".to_owned(), Value::String(self.field_type.to_owned()));
+
+        if self.marks_required(settings) {
+            schema.insert("markRequired".to_owned(), Value::Bool(true));
+        }
+
+        for (key, value) in &self.schema_attributes(settings) {
+            schema.insert(key.clone(), empty_objects_as_lists(value));
+        }
+
+        if let Some(flag) = &self.remove_flag {
+            schema.insert("removeFlag".to_owned(), Value::String(flag.clone()));
+        }
+
+        schema
+    }
+}
+
+impl FieldState {
+    fn schema_attributes(&self, settings: &FormSettings) -> Map<String, Value> {
+        let mut attributes = self.attributes.clone();
+
+        if !self.step_labels {
+            return attributes;
+        }
+
+        for (attribute, key) in [
+            ("decrementLabel", "decrement"),
+            ("incrementLabel", "increment"),
+        ] {
+            if !attributes.contains_key(attribute) {
+                attributes.insert(
+                    attribute.to_owned(),
+                    Value::String(field_translation(settings.locale(), key)),
+                );
+            }
+        }
+
+        attributes
+    }
+
+    fn schema_condition(&self, inherited: &[Visibility]) -> Value {
+        let Some(own) = &self.visible_when else {
+            return self.condition.clone().into();
+        };
+
+        let expressions: Vec<String> = std::iter::once(own)
+            .chain(inherited)
+            .map(Visibility::expression)
+            .collect();
+
+        Value::String(expressions.join(" && "))
+    }
+}
+
+fn is_css_length(width: &str) -> bool {
+    let Some(number) = COLUMN_WIDTH_UNITS
+        .iter()
+        .find_map(|unit| width.strip_suffix(unit))
+    else {
+        return false;
+    };
+
+    let (whole, fraction) = number.split_once('.').unwrap_or((number, "0"));
+
+    let digits = |part: &str| !part.is_empty() && part.bytes().all(|byte| byte.is_ascii_digit());
+
+    digits(whole) && digits(fraction)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_css_length;
+
+    #[test]
+    fn it_accepts_only_css_lengths_as_column_width() {
+        for width in ["8rem", "120px", "12.5%", "40ch", "1.25em"] {
+            assert!(is_css_length(width), "{width} should be a CSS length");
+        }
+
+        for width in [
+            "8", "rem", "8 rem", ".5rem", "8.rem", "-8px", "8vw", "1e3px",
+        ] {
+            assert!(!is_css_length(width), "{width} should not be a CSS length");
+        }
+    }
+}

@@ -1,0 +1,1348 @@
+{
+    "everything": {
+        "schemaVersion": "1.20",
+        "id": "everything",
+        "action": "/everything",
+        "defaults": {
+            "title": "Hello",
+            "settings": [],
+            "user": {
+                "name": "Ada",
+                "roles": [
+                    "admin"
+                ]
+            },
+            "user.name": "Ada"
+        },
+        "fields": [
+            {
+                "condition": null,
+                "default": "Untitled",
+                "label": "Title",
+                "name": "title",
+                "rules": [
+                    "nullable",
+                    "required",
+                    "string",
+                    "max:120",
+                    "min:3"
+                ],
+                "type": "text",
+                "markRequired": true,
+                "placeholder": "Your title",
+                "help": "Use &lt;b&gt;bold&lt;/b&gt; &amp; &quot;quotes&quot;",
+                "className": "col-a",
+                "inputClassName": "input-a",
+                "columnSpan": 2,
+                "maxlength": 120,
+                "minlength": 3,
+                "prepend": "@",
+                "append": ".nl",
+                "tooltip": "Shown on the page",
+                "autocomplete": "on",
+                "uppercase": true,
+                "suggestions": [
+                    "alpha",
+                    "beta",
+                    "3"
+                ],
+                "theme": {
+                    "label": "font-black",
+                    "help": "italic"
+                },
+                "data-test": "title",
+                "spellcheck": false
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "kind",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "secret_text",
+                "rules": [],
+                "type": "password"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "contact",
+                "rules": [],
+                "type": "email",
+                "className": "wrapper-b"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "nickname",
+                "rules": [],
+                "type": "text",
+                "help": "a &lt; b",
+                "helpText": "a < b",
+                "disabled": true,
+                "readonly": true,
+                "columnSpan": "full",
+                "columnWidth": "8rem",
+                "autocomplete": "nickname",
+                "tooltip": {
+                    "text": "Tip",
+                    "icon": "info"
+                },
+                "theme": []
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "handle",
+                "rules": [],
+                "type": "text",
+                "markRequired": true,
+                "hideLabel": true,
+                "help": "&lt;i&gt;html&lt;/i&gt;"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "User name",
+                "name": "user.name",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "bio",
+                "rules": [],
+                "type": "textarea",
+                "rows": 1,
+                "help": "<em>raw</em>"
+            },
+            {
+                "condition": null,
+                "default": "",
+                "label": null,
+                "name": "email",
+                "rules": [
+                    "required",
+                    "max:255"
+                ],
+                "type": "email",
+                "maxlength": 255
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "password",
+                "rules": [
+                    "min:8"
+                ],
+                "type": "password",
+                "stored": true,
+                "autocomplete": "off",
+                "minlength": 8,
+                "removeFlag": "remove_password"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "pin",
+                "rules": [],
+                "type": "password",
+                "stored": false,
+                "removeFlag": "clear_pin"
+            },
+            {
+                "condition": null,
+                "default": "abc",
+                "label": null,
+                "name": "token",
+                "rules": [],
+                "type": "hidden",
+                "data-hidden": true
+            },
+            {
+                "condition": null,
+                "default": 30,
+                "label": null,
+                "name": "age",
+                "rules": [
+                    "min:18",
+                    "max:120.5"
+                ],
+                "type": "number",
+                "markRequired": true,
+                "min": 18,
+                "max": 120.5,
+                "step": 0.5,
+                "stepper": true,
+                "prepend": "€",
+                "columnSpan": 12,
+                "decrementLabel": "Decrease",
+                "incrementLabel": "Increase"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "stock",
+                "rules": [
+                    "min:0"
+                ],
+                "type": "number",
+                "min": 0,
+                "step": "any",
+                "stepper": false,
+                "decrementLabel": "Less",
+                "columnSpan": 1,
+                "incrementLabel": "Increase"
+            },
+            {
+                "condition": null,
+                "default": true,
+                "label": null,
+                "name": "terms",
+                "rules": [
+                    "required"
+                ],
+                "type": "checkbox",
+                "markRequired": true,
+                "value": "yes",
+                "falseValue": "no",
+                "checkboxLabel": "I agree"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "news",
+                "rules": [],
+                "type": "checkbox",
+                "value": 1,
+                "falseValue": 0
+            },
+            {
+                "condition": null,
+                "default": "1",
+                "label": null,
+                "name": "active",
+                "rules": [],
+                "type": "toggle",
+                "value": true,
+                "falseValue": false
+            },
+            {
+                "condition": null,
+                "default": {
+                    "a": [],
+                    "b": 1
+                },
+                "label": null,
+                "name": "paused",
+                "rules": [],
+                "type": "toggle",
+                "value": "1",
+                "falseValue": "0"
+            },
+            {
+                "condition": null,
+                "default": "#ff0000",
+                "label": null,
+                "name": "colour",
+                "rules": [],
+                "type": "color"
+            }
+        ],
+        "formClass": "space-y-6",
+        "method": "PUT",
+        "theme": [],
+        "locale": "nl",
+        "resetOnSuccess": true,
+        "submitOnChange": true,
+        "validateSteps": true,
+        "stepParam": "stap",
+        "errorBag": "profile",
+        "columns": 6
+    },
+    "bare": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {},
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "title",
+                "rules": [],
+                "type": "text"
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": [],
+        "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
+    },
+    "conditions": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {},
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "country",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": "!Array.isArray(form[\"country\"]) && [\"nl\"].includes(String(form[\"country\"] === '' ? null : (form[\"country\"] ?? null)))",
+                "when": {
+                    "field": "country",
+                    "values": [
+                        "nl"
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "region",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": "!Array.isArray(form[\"region\"]) && [\"north\",\"south\"].includes(String(form[\"region\"] === '' ? null : (form[\"region\"] ?? null))) && !Array.isArray(form[\"country\"]) && [\"nl\"].includes(String(form[\"country\"] === '' ? null : (form[\"country\"] ?? null)))",
+                "when": {
+                    "field": "region",
+                    "values": [
+                        "north",
+                        "south"
+                    ],
+                    "also": [
+                        {
+                            "field": "country",
+                            "values": [
+                                "nl"
+                            ]
+                        }
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "city",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": "!Array.isArray(form[\"city\"]) && [\"true\",\"1\",\"null\",\"3\",\"1.5\",\"x\",\"false\",\"0\"].includes(String(form[\"city\"] === '' ? null : (form[\"city\"] ?? null))) && !Array.isArray(form[\"region\"]) && [\"north\",\"south\"].includes(String(form[\"region\"] === '' ? null : (form[\"region\"] ?? null))) && !Array.isArray(form[\"country\"]) && [\"nl\"].includes(String(form[\"country\"] === '' ? null : (form[\"country\"] ?? null)))",
+                "when": {
+                    "field": "city",
+                    "values": [
+                        "true",
+                        "1",
+                        "null",
+                        "3",
+                        "1.5",
+                        "x",
+                        "false",
+                        "0"
+                    ],
+                    "also": [
+                        {
+                            "field": "region",
+                            "values": [
+                                "north",
+                                "south"
+                            ]
+                        },
+                        {
+                            "field": "country",
+                            "values": [
+                                "nl"
+                            ]
+                        }
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "street",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": "!Array.isArray(form[\"second\"]) && [\"true\",\"1\"].includes(String(form[\"second\"] === '' ? null : (form[\"second\"] ?? null)))",
+                "when": {
+                    "field": "second",
+                    "values": [
+                        "true",
+                        "1"
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "first",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": "!Array.isArray(form[\"first\"]) && [\"false\",\"0\"].includes(String(form[\"first\"] === '' ? null : (form[\"first\"] ?? null)))",
+                "when": {
+                    "field": "first",
+                    "values": [
+                        "false",
+                        "0"
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "second",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": "form.country === \"nl\"",
+                "default": null,
+                "label": null,
+                "name": "raw",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": "!Array.isArray(form[\"country\"]) && [\"be\"].includes(String(form[\"country\"] === '' ? null : (form[\"country\"] ?? null)))",
+                "when": {
+                    "field": "country",
+                    "values": [
+                        "be"
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "swapped",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": "form.x",
+                "default": null,
+                "label": null,
+                "name": "replaced",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": "!Array.isArray(form[\"country\"]) && [\"nl\"].includes(String(form[\"country\"] === '' ? null : (form[\"country\"] ?? null)))",
+                "when": {
+                    "field": "country",
+                    "values": [
+                        "nl"
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "dup",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": "!Array.isArray(form[\"country\"]) && [\"be\"].includes(String(form[\"country\"] === '' ? null : (form[\"country\"] ?? null)))",
+                "when": {
+                    "field": "country",
+                    "values": [
+                        "be"
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "dup",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": "!Array.isArray(form[\"dup\"]) && [\"yes\"].includes(String(form[\"dup\"] === '' ? null : (form[\"dup\"] ?? null)))",
+                "when": {
+                    "field": "dup",
+                    "values": [
+                        "yes"
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "after_dup",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": "!Array.isArray(form[\"loop\"]) && [\"1\"].includes(String(form[\"loop\"] === '' ? null : (form[\"loop\"] ?? null)))",
+                "when": {
+                    "field": "loop",
+                    "values": [
+                        "1"
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "loop",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": "!Array.isArray(form[\"say \\\"hi\\\"/now\"]) && [\"é\"].includes(String(form[\"say \\\"hi\\\"/now\"] === '' ? null : (form[\"say \\\"hi\\\"/now\"] ?? null)))",
+                "when": {
+                    "field": "say \"hi\"/now",
+                    "values": [
+                        "é"
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "quoted",
+                "rules": [],
+                "type": "text"
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": [],
+        "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false,
+        "columns": 12
+    },
+    "definition": {
+        "schemaVersion": "1.20",
+        "id": "profile_form",
+        "action": "/profile",
+        "defaults": {
+            "name": "Ada Lovelace",
+            "email": "ada@example.com"
+        },
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": "Name",
+                "name": "name",
+                "rules": [
+                    "required",
+                    "max:100"
+                ],
+                "type": "text",
+                "markRequired": true,
+                "maxlength": 100
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Email",
+                "name": "email",
+                "rules": [
+                    "required"
+                ],
+                "type": "email",
+                "markRequired": true
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "About you",
+                "name": "bio",
+                "rules": [],
+                "type": "textarea",
+                "rows": 4,
+                "help": "Shown on your public profile.",
+                "columnSpan": "full"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Age",
+                "name": "age",
+                "rules": [
+                    "min:0",
+                    "max:150"
+                ],
+                "type": "number",
+                "min": 0,
+                "max": 150,
+                "decrementLabel": "Decrease",
+                "incrementLabel": "Increase"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "New password",
+                "name": "password",
+                "rules": [],
+                "type": "password",
+                "stored": true,
+                "removeFlag": "remove_password"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "newsletter",
+                "rules": [],
+                "type": "checkbox",
+                "value": "1",
+                "falseValue": "0",
+                "checkboxLabel": "Send me the newsletter"
+            },
+            {
+                "condition": null,
+                "default": "1",
+                "label": "Public profile",
+                "name": "public",
+                "rules": [],
+                "type": "toggle",
+                "value": "1",
+                "falseValue": "0"
+            },
+            {
+                "condition": null,
+                "default": "#4f46e5",
+                "label": "Favourite colour",
+                "name": "favourite_colour",
+                "rules": [],
+                "type": "color"
+            },
+            {
+                "condition": null,
+                "default": "Europe/Amsterdam",
+                "label": null,
+                "name": "timezone",
+                "rules": [],
+                "type": "hidden"
+            }
+        ],
+        "formClass": [],
+        "method": "PUT",
+        "theme": [],
+        "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false,
+        "columns": 2
+    },
+    "get_query": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {
+            "title": "Asked",
+            "user": {
+                "name": "Ada"
+            },
+            "user.name": "Ada",
+            "tags": [
+                "a",
+                "b"
+            ],
+            "user_name": "Mangled",
+            "count": ""
+        },
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "title",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "tags",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "user.name",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "user_name",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "count",
+                "rules": [],
+                "type": "number",
+                "decrementLabel": "Decrease",
+                "incrementLabel": "Increase"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "missing",
+                "rules": [],
+                "type": "text"
+            }
+        ],
+        "formClass": [
+            "a",
+            "b"
+        ],
+        "method": "get",
+        "theme": [],
+        "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false,
+        "columns": 1
+    },
+    "get_query_opted_out": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {
+            "title": "Saved",
+            "user": {
+                "name": "Ada"
+            },
+            "user.name": "Ada"
+        },
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "title",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "tags",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "user.name",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "user_name",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "count",
+                "rules": [],
+                "type": "number",
+                "decrementLabel": "Decrease",
+                "incrementLabel": "Increase"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "missing",
+                "rules": [],
+                "type": "text"
+            }
+        ],
+        "formClass": [
+            "a",
+            "b"
+        ],
+        "method": "GET",
+        "theme": [],
+        "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false,
+        "columns": 1
+    },
+    "post_query_ignored": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {
+            "title": "Saved",
+            "user": {
+                "name": "Ada"
+            },
+            "user.name": "Ada"
+        },
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "title",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "tags",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "user.name",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "user_name",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "count",
+                "rules": [],
+                "type": "number",
+                "decrementLabel": "Decrease",
+                "incrementLabel": "Increase"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "missing",
+                "rules": [],
+                "type": "text"
+            }
+        ],
+        "formClass": [
+            "a",
+            "b"
+        ],
+        "method": "POST",
+        "theme": [],
+        "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false,
+        "columns": 1
+    },
+    "post_query_opted_in": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {
+            "title": "Asked",
+            "user": {
+                "name": "Ada"
+            },
+            "user.name": "Ada",
+            "tags": [
+                "a",
+                "b"
+            ]
+        },
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "title",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "tags",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "user.name",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "user_name",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "count",
+                "rules": [],
+                "type": "number",
+                "decrementLabel": "Decrease",
+                "incrementLabel": "Increase"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "missing",
+                "rules": [],
+                "type": "text"
+            }
+        ],
+        "formClass": [
+            "a",
+            "b"
+        ],
+        "method": "POST",
+        "theme": [],
+        "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false,
+        "columns": 1
+    },
+    "themed_definition": {
+        "schemaVersion": "1.20",
+        "id": "profile_form",
+        "action": "/profile",
+        "defaults": {
+            "name": "Ada Lovelace",
+            "email": "ada@example.com"
+        },
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": "Name",
+                "name": "name",
+                "rules": [
+                    "required",
+                    "max:100"
+                ],
+                "type": "text",
+                "maxlength": 100
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Email",
+                "name": "email",
+                "rules": [
+                    "required"
+                ],
+                "type": "email"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "About you",
+                "name": "bio",
+                "rules": [],
+                "type": "textarea",
+                "rows": 4,
+                "help": "Shown on your public profile.",
+                "columnSpan": "full"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Age",
+                "name": "age",
+                "rules": [
+                    "min:0",
+                    "max:150"
+                ],
+                "type": "number",
+                "min": 0,
+                "max": 150,
+                "decrementLabel": "Verlagen",
+                "incrementLabel": "Verhogen"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "New password",
+                "name": "password",
+                "rules": [],
+                "type": "password",
+                "stored": true,
+                "removeFlag": "remove_password"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "newsletter",
+                "rules": [],
+                "type": "checkbox",
+                "value": "1",
+                "falseValue": "0",
+                "checkboxLabel": "Send me the newsletter"
+            },
+            {
+                "condition": null,
+                "default": "1",
+                "label": "Public profile",
+                "name": "public",
+                "rules": [],
+                "type": "toggle",
+                "value": "1",
+                "falseValue": "0"
+            },
+            {
+                "condition": null,
+                "default": "#4f46e5",
+                "label": "Favourite colour",
+                "name": "favourite_colour",
+                "rules": [],
+                "type": "color"
+            },
+            {
+                "condition": null,
+                "default": "Europe/Amsterdam",
+                "label": null,
+                "name": "timezone",
+                "rules": [],
+                "type": "hidden"
+            }
+        ],
+        "formClass": [],
+        "method": "PUT",
+        "theme": {
+            "wrapper": "space-y-2",
+            "label": "font-bold"
+        },
+        "locale": "nl",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false,
+        "columns": 2
+    },
+    "themed_everything": {
+        "schemaVersion": "1.20",
+        "id": "everything",
+        "action": "/everything",
+        "defaults": {
+            "title": "Hello",
+            "settings": [],
+            "user": {
+                "name": "Ada",
+                "roles": [
+                    "admin"
+                ]
+            },
+            "user.name": "Ada"
+        },
+        "fields": [
+            {
+                "condition": null,
+                "default": "Untitled",
+                "label": "Title",
+                "name": "title",
+                "rules": [
+                    "nullable",
+                    "required",
+                    "string",
+                    "max:120",
+                    "min:3"
+                ],
+                "type": "text",
+                "placeholder": "Your title",
+                "help": "Use &lt;b&gt;bold&lt;/b&gt; &amp; &quot;quotes&quot;",
+                "className": "col-a",
+                "inputClassName": "input-a",
+                "columnSpan": 2,
+                "maxlength": 120,
+                "minlength": 3,
+                "prepend": "@",
+                "append": ".nl",
+                "tooltip": "Shown on the page",
+                "autocomplete": "on",
+                "uppercase": true,
+                "suggestions": [
+                    "alpha",
+                    "beta",
+                    "3"
+                ],
+                "theme": {
+                    "label": "font-black",
+                    "help": "italic"
+                },
+                "data-test": "title",
+                "spellcheck": false
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "kind",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "secret_text",
+                "rules": [],
+                "type": "password"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "contact",
+                "rules": [],
+                "type": "email",
+                "className": "wrapper-b"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "nickname",
+                "rules": [],
+                "type": "text",
+                "help": "a &lt; b",
+                "helpText": "a < b",
+                "disabled": true,
+                "readonly": true,
+                "columnSpan": "full",
+                "columnWidth": "8rem",
+                "autocomplete": "nickname",
+                "tooltip": {
+                    "text": "Tip",
+                    "icon": "info"
+                },
+                "theme": []
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "handle",
+                "rules": [],
+                "type": "text",
+                "markRequired": true,
+                "hideLabel": true,
+                "help": "&lt;i&gt;html&lt;/i&gt;"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "User name",
+                "name": "user.name",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "bio",
+                "rules": [],
+                "type": "textarea",
+                "rows": 1,
+                "help": "<em>raw</em>"
+            },
+            {
+                "condition": null,
+                "default": "",
+                "label": null,
+                "name": "email",
+                "rules": [
+                    "required",
+                    "max:255"
+                ],
+                "type": "email",
+                "maxlength": 255
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "password",
+                "rules": [
+                    "min:8"
+                ],
+                "type": "password",
+                "stored": true,
+                "autocomplete": "off",
+                "minlength": 8,
+                "removeFlag": "remove_password"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "pin",
+                "rules": [],
+                "type": "password",
+                "stored": false,
+                "removeFlag": "clear_pin"
+            },
+            {
+                "condition": null,
+                "default": "abc",
+                "label": null,
+                "name": "token",
+                "rules": [],
+                "type": "hidden",
+                "data-hidden": true
+            },
+            {
+                "condition": null,
+                "default": 30,
+                "label": null,
+                "name": "age",
+                "rules": [
+                    "min:18",
+                    "max:120.5"
+                ],
+                "type": "number",
+                "markRequired": true,
+                "min": 18,
+                "max": 120.5,
+                "step": 0.5,
+                "stepper": true,
+                "prepend": "€",
+                "columnSpan": 12,
+                "decrementLabel": "Verlagen",
+                "incrementLabel": "Verhogen"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "stock",
+                "rules": [
+                    "min:0"
+                ],
+                "type": "number",
+                "min": 0,
+                "step": "any",
+                "stepper": false,
+                "decrementLabel": "Less",
+                "columnSpan": 1,
+                "incrementLabel": "Verhogen"
+            },
+            {
+                "condition": null,
+                "default": true,
+                "label": null,
+                "name": "terms",
+                "rules": [
+                    "required"
+                ],
+                "type": "checkbox",
+                "value": "yes",
+                "falseValue": "no",
+                "checkboxLabel": "I agree"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "news",
+                "rules": [],
+                "type": "checkbox",
+                "value": 1,
+                "falseValue": 0
+            },
+            {
+                "condition": null,
+                "default": "1",
+                "label": null,
+                "name": "active",
+                "rules": [],
+                "type": "toggle",
+                "value": true,
+                "falseValue": false
+            },
+            {
+                "condition": null,
+                "default": {
+                    "a": [],
+                    "b": 1
+                },
+                "label": null,
+                "name": "paused",
+                "rules": [],
+                "type": "toggle",
+                "value": "1",
+                "falseValue": "0"
+            },
+            {
+                "condition": null,
+                "default": "#ff0000",
+                "label": null,
+                "name": "colour",
+                "rules": [],
+                "type": "color"
+            }
+        ],
+        "formClass": "space-y-6",
+        "method": "PUT",
+        "theme": {
+            "wrapper": "space-y-2",
+            "label": "font-bold"
+        },
+        "locale": "nl",
+        "resetOnSuccess": true,
+        "submitOnChange": true,
+        "validateSteps": true,
+        "stepParam": "stap",
+        "errorBag": "profile",
+        "columns": 6
+    }
+}
