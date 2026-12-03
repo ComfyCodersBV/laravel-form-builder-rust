@@ -139,3 +139,22 @@ async fn a_tags_field_splits_a_pasted_text_and_checks_every_entry() {
         Err(json!({ "to.1": ["The to.1 field must be a valid email address."] }))
     );
 }
+
+#[laravel::test]
+async fn a_hidden_tags_field_with_a_label_is_left_out() {
+    let form = FormConfig::new().field(Text::make("action")).field(
+        Tags::make("cc")
+            .label("CC")
+            .emails(true)
+            .when("action", "rebook"),
+    );
+
+    assert_eq!(
+        validate(&form, json!({ "action": "return", "cc": "nope" })).await,
+        Ok(json!({ "action": "return" }))
+    );
+    assert_eq!(
+        validate(&form, json!({ "action": "rebook", "cc": "nope" })).await,
+        Err(json!({ "cc.0": ["The CC field must be a valid email address."] }))
+    );
+}
