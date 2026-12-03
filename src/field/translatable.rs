@@ -1,6 +1,7 @@
 use serde_json::{Map, Value, json};
 
 use super::{Field, FieldState, FormField, Variant, kind};
+use crate::condition::ConditionChain;
 use crate::provider::FormSettings;
 use crate::rule::FieldRule;
 use crate::translations::{field_translation, locale_name_translation};
@@ -294,8 +295,10 @@ impl TranslatableOptions {
         let locales = self.locales(settings);
         let default_locale = self.default_locale(&locales, settings);
         let mut field = match &self.inner {
-            Some(inner) => inner.schema(settings, &[]),
-            None => crate::Text::make("").state.schema(settings, &[]),
+            Some(inner) => inner.schema(settings, &ConditionChain::default()),
+            None => crate::Text::make("")
+                .state
+                .schema(settings, &ConditionChain::default()),
         };
 
         for key in ["name", "condition", "default"] {

@@ -38,3 +38,5 @@ All notable changes to `tranquil-tools-form-builder` will be documented in this 
 * The demo profile form has an hourly rate as a money field and an email signature as a wysiwyg field.
 * An `array` or `list` field with rules for its keys returns only the keys it validated, as Laravel does, so a translatable value posted as a list is left out.
 * A money amount or bound that does not fit a 64-bit integer is a definition error. PHP 8.5 warns "not representable as an int" when it casts one, and Laravel's error handler turns that warning into an `ErrorException`.
+* The section and step fields, with their title, description, columns and the fields inside, also nested sections.
+  The fields inside are filled, validated and returned as fields of the form, a hidden section excludes them from validation, and the condition chain follows sections as in PHP.
