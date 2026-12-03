@@ -43,7 +43,8 @@ pub fn themed_app() -> Application {
             .validate_date_bounds(true)
             .week_starts_on(3)
             .week_numbers(true)
-            .marked_dates_url("/calendar/marked"),
+            .marked_dates_url("/calendar/marked")
+            .masked_key_pattern("apikey|secret"),
     )
 }
 
@@ -86,6 +87,9 @@ fn validation_form(name: &str) -> laravel::Result<FormConfig> {
         "checkout" => Ok(forms::checkout()),
         "dates" => Ok(forms::dates()),
         "times" => Ok(forms::times()),
+        "selects" => Ok(forms::selects()),
+        "choices" => Ok(forms::choices()),
+        "tags" => Ok(forms::tags()),
         _ => Err(laravel::abort(404)),
     }
 }

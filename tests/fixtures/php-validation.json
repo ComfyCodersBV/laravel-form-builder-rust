@@ -911,5 +911,528 @@
                 }
             }
         ]
+    },
+    "selects": {
+        "rules": {
+            "country": [
+                "required"
+            ],
+            "size": [],
+            "renter_id": [],
+            "indexed": [],
+            "post_id": [
+                {
+                    "disabledValues": [
+                        "4"
+                    ]
+                }
+            ],
+            "unit": [
+                {
+                    "disabledValues": [
+                        "attic",
+                        "5",
+                        "6"
+                    ]
+                }
+            ],
+            "unit_map": [
+                {
+                    "disabledValues": [
+                        "2"
+                    ]
+                }
+            ],
+            "direction": [],
+            "reason": [
+                "exclude_unless:direction,expense"
+            ],
+            "category": [
+                "required",
+                {
+                    "dependsOn": "direction",
+                    "allowedValues": {
+                        "expense": [
+                            "7",
+                            "2"
+                        ],
+                        "income": [
+                            "9"
+                        ],
+                        "empty": []
+                    }
+                },
+                {
+                    "disabledValues": [
+                        "2"
+                    ]
+                }
+            ],
+            "plan": [
+                {
+                    "dependsOn": "member",
+                    "allowedValues": {
+                        "1": [
+                            "member"
+                        ],
+                        "0": [
+                            "guest"
+                        ]
+                    }
+                }
+            ],
+            "tier": [
+                {
+                    "dependsOn": "level",
+                    "allowedValues": [
+                        [
+                            "bronze"
+                        ],
+                        [
+                            "silver",
+                            "gold"
+                        ]
+                    ]
+                }
+            ],
+            "labels": [
+                {
+                    "dependsOn": "direction",
+                    "allowedValues": {
+                        "income": [
+                            "9",
+                            "4"
+                        ]
+                    }
+                }
+            ],
+            "accessor": [],
+            "owner": [],
+            "styled": []
+        },
+        "attributes": {},
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "country": [
+                        "The country field is required."
+                    ],
+                    "category": [
+                        "The category field is required."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "country": "nl",
+                    "size": [
+                        "S"
+                    ],
+                    "post_id": 9,
+                    "unit": "hall",
+                    "unit_map": "1",
+                    "direction": "income",
+                    "category": "9",
+                    "plan": "member",
+                    "tier": "silver",
+                    "labels": [
+                        "9",
+                        "4"
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "post_id": [
+                        "The selected post id is invalid."
+                    ],
+                    "unit": [
+                        "The selected unit is invalid."
+                    ],
+                    "unit_map": [
+                        "The selected unit map is invalid."
+                    ],
+                    "category": [
+                        "The selected category is invalid."
+                    ],
+                    "plan": [
+                        "The selected plan is invalid."
+                    ],
+                    "tier": [
+                        "The selected tier is invalid."
+                    ],
+                    "labels": [
+                        "The selected labels is invalid."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "unit": [
+                        "The selected unit is invalid."
+                    ],
+                    "tier": [
+                        "The selected tier is invalid."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "category": [
+                        "The selected category is invalid."
+                    ],
+                    "labels": [
+                        "The selected labels is invalid."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "category": [
+                        "The selected category is invalid."
+                    ]
+                }
+            }
+        ]
+    },
+    "choices": {
+        "rules": {
+            "plan": [],
+            "between": [],
+            "unit": [
+                "required"
+            ],
+            "kind": [],
+            "keyed": [],
+            "linked": [],
+            "mail": [],
+            "flag": [],
+            "perms": [
+                "required"
+            ],
+            "extras": []
+        },
+        "attributes": {},
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "unit": [
+                        "The unit field is required."
+                    ],
+                    "perms": [
+                        "The perms field is required."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "plan": "pro",
+                    "unit": 1,
+                    "kind": "a",
+                    "flag": true,
+                    "perms": [
+                        "read"
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "unit": [
+                        "The unit field is required."
+                    ],
+                    "perms": [
+                        "The perms field is required."
+                    ]
+                }
+            }
+        ]
+    },
+    "themed_choices": {
+        "rules": {
+            "plan": [],
+            "between": [],
+            "unit": [
+                "required"
+            ],
+            "kind": [],
+            "keyed": [],
+            "linked": [],
+            "mail": [],
+            "flag": [],
+            "perms": [
+                "required"
+            ],
+            "extras": []
+        },
+        "attributes": {
+            "between": "Between",
+            "unit": "Unit",
+            "kind": "Kind",
+            "perms": "Permissions"
+        },
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "unit": [
+                        "The Unit field is required."
+                    ],
+                    "perms": [
+                        "The Permissions field is required."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "plan": "starter",
+                    "unit": "2",
+                    "perms": [
+                        "write"
+                    ]
+                }
+            }
+        ]
+    },
+    "tags": {
+        "rules": {
+            "to": [
+                "required",
+                "array",
+                "max:5"
+            ],
+            "to.*": [
+                "string",
+                "email:rfc"
+            ],
+            "labels": [
+                "nullable",
+                "array"
+            ],
+            "labels.*": [
+                "string"
+            ],
+            "single": [
+                "nullable",
+                "array",
+                "max:1"
+            ],
+            "single.*": [
+                "string"
+            ],
+            "contact.cc": [
+                "nullable",
+                "array"
+            ],
+            "contact.cc.*": [
+                "string",
+                "email:rfc"
+            ],
+            "meta": [
+                "required",
+                "array"
+            ],
+            "secrets": [
+                "array"
+            ],
+            "plain": [
+                "nullable",
+                "array"
+            ]
+        },
+        "attributes": {
+            "to.*": "To",
+            "contact.cc.*": "Cc"
+        },
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "to": [
+                        "The to field is required."
+                    ],
+                    "meta": [
+                        "The meta field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "secrets": [
+                        "The secrets field must be an array."
+                    ],
+                    "contact.cc.1": [
+                        "The Cc field must be a valid email address."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "meta": {
+                        "k": "v"
+                    },
+                    "secrets": {
+                        "apikey": "x"
+                    },
+                    "plain": [],
+                    "to": [
+                        "jane@example.com"
+                    ],
+                    "labels": [
+                        "a",
+                        "b"
+                    ],
+                    "single": [
+                        "one"
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "to": [
+                        "The to field is required."
+                    ],
+                    "single": [
+                        "The single field must not have more than 1 items."
+                    ],
+                    "meta": [
+                        "The meta field must be an array."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "to": [
+                        "The to field must not have more than 5 items."
+                    ],
+                    "meta": [
+                        "The meta field is required."
+                    ],
+                    "labels.0": [
+                        "The labels.0 field must be a string."
+                    ],
+                    "labels.1": [
+                        "The labels.1 field must be a string."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "labels": [
+                        "The labels field must be an array."
+                    ],
+                    "to.second": [
+                        "The To field must be a valid email address."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "meta": {
+                        "k": "v"
+                    },
+                    "to": [
+                        "x@y.nl"
+                    ],
+                    "labels": [
+                        "urgent",
+                        "1"
+                    ],
+                    "contact": {
+                        "cc": [
+                            "a@b.nl"
+                        ]
+                    }
+                }
+            }
+        ]
+    },
+    "themed_tags": {
+        "rules": {
+            "to": [
+                "required",
+                "array",
+                "max:5"
+            ],
+            "to.*": [
+                "string",
+                "email:rfc"
+            ],
+            "labels": [
+                "nullable",
+                "array"
+            ],
+            "labels.*": [
+                "string"
+            ],
+            "single": [
+                "nullable",
+                "array",
+                "max:1"
+            ],
+            "single.*": [
+                "string"
+            ],
+            "contact.cc": [
+                "nullable",
+                "array"
+            ],
+            "contact.cc.*": [
+                "string",
+                "email:rfc"
+            ],
+            "meta": [
+                "required",
+                "array"
+            ],
+            "secrets": [
+                "array"
+            ],
+            "plain": [
+                "nullable",
+                "array"
+            ]
+        },
+        "attributes": {
+            "to": "To",
+            "to.*": "To",
+            "contact.cc": "Cc",
+            "contact.cc.*": "Cc",
+            "meta": "Meta"
+        },
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "to": [
+                        "The To field is required."
+                    ],
+                    "meta": [
+                        "The Meta field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "to.0": [
+                        "The To field must be a valid email address."
+                    ],
+                    "contact.cc.0": [
+                        "The Cc field must be a valid email address."
+                    ]
+                }
+            }
+        ]
     }
 }
