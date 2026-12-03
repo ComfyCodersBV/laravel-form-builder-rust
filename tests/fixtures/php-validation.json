@@ -33,10 +33,14 @@
             ],
             "token": [],
             "age": [
+                "nullable",
+                "numeric",
                 "min:18",
                 "max:120.5"
             ],
             "stock": [
+                "nullable",
+                "numeric",
                 "min:0"
             ],
             "terms": [
@@ -78,8 +82,8 @@
                     "clear_pin": [
                         "The clear pin field must be true or false."
                     ],
-                    "age": [
-                        "The age field must be at least 18 characters."
+                    "stock": [
+                        "The stock field must be at least 0."
                     ],
                     "terms": [
                         "The terms field is required."
@@ -185,6 +189,8 @@
             ],
             "bio": [],
             "age": [
+                "nullable",
+                "numeric",
                 "min:0",
                 "max:150"
             ],
@@ -231,6 +237,9 @@
                     "name": [
                         "The name field must not be greater than 100 characters."
                     ],
+                    "age": [
+                        "The age field must be a number."
+                    ],
                     "remove_password": [
                         "The remove password field must be true or false."
                     ]
@@ -249,6 +258,8 @@
             ],
             "bio": [],
             "age": [
+                "nullable",
+                "numeric",
                 "min:0",
                 "max:150"
             ],
@@ -308,7 +319,9 @@
             ],
             "quantity": [
                 "required",
+                "nullable",
                 "integer",
+                "numeric",
                 "min:1",
                 "max:10"
             ],

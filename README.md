@@ -162,14 +162,14 @@ The string rules map onto the rules of Laravel Rust: `accepted`, `alpha`, `alpha
 - **No string rules:** Laravel Rust's validator takes typed rules, such as `Rule::required()`. The crate translates each string rule and its parameters, read as Laravel's `str_getcsv` reads them.
 - **No exclusion rules:** Laravel Rust has no `exclude_*` rules, so the crate evaluates them against the posted values as Laravel does, with its loose comparison, before Laravel Rust validates the rest.
 - **No type rules for untyped input:** Laravel Rust checks numbers, integers and booleans through the type of a field. The crate brings its own `numeric`, `integer`, `boolean` and `array` rules with Laravel's messages.
-- **Sizes need a type:** Laravel Rust's `min_length` rejects a number and its `min_value` rejects text. The crate measures `min`, `max` and `between` as Laravel does: the value with a `numeric`, `integer` or `decimal` rule, the count with an `array` or `list` rule, and otherwise the length of the text, also for a number. A number field without a `numeric` rule is measured by its length, as in PHP.
+- **Sizes need a type:** Laravel Rust's `min_length` rejects a number and its `min_value` rejects text. The crate measures `min`, `max` and `between` as Laravel does: the value with a `numeric`, `integer` or `decimal` rule, the count with an `array` or `list` rule, and otherwise the length of the text, also for a number. `min_value`, `max_value` and `unsigned` add `numeric`, as PHP 1.26.2 does, so the bounds of a number field compare numbers.
 - **Messages are English:** Laravel Rust has no translator, so the validation messages are Laravel's English ones, whatever the locale. Labels as attributes still name the fields in your own language.
 - **No form requests:** see [Not ported yet](#not-ported-yet).
 - **No Vue option:** `laravel new --rust` scaffolds React only. The Vue setup in `demo/` is hand-made.
 
 ## Tests and parity
 
-`tests/parity.rs` renders every scenario in `tests/fixtures/scenarios.json` through the Laravel Rust router. It compares the props with `tests/fixtures/php-props.json`, which `tranquil-tools/laravel-form-builder` 1.26.1 produced. The comparison includes object key order. There are no differences.
+`tests/parity.rs` renders every scenario in `tests/fixtures/scenarios.json` through the Laravel Rust router. It compares the props with `tests/fixtures/php-props.json`, which `tranquil-tools/laravel-form-builder` 1.26.2 produced. The comparison includes object key order. There are no differences.
 
 It also posts every input in `tests/fixtures/validation-scenarios.json` as JSON. It compares the rules, the attributes, the error bag, the errors and the validated values with `tests/fixtures/php-validation.json`, from the same PHP release. There are no differences there either.
 
@@ -181,7 +181,7 @@ cargo test
 
 Set `PHP_PROPS_FILE` and `PHP_VALIDATION_FILE` to compare with a second pair of PHP fixtures as well, such as the ones the pipeline just generated. The forms do not use the database yet. Set `TEST_DATABASE_URL` to run the tests with a MySQL, MariaDB or PostgreSQL connection, as the pipeline does.
 
-The GitLab pipeline generates the fixtures from `tranquil-tools/laravel-form-builder` 1.26.1 first. It then runs `cargo fmt`, `cargo clippy` and the tests on SQLite, MySQL 8.4 and PostgreSQL 17. Each test job compares with both the committed and the generated fixture.
+The GitLab pipeline generates the fixtures from `tranquil-tools/laravel-form-builder` 1.26.2 first. It then runs `cargo fmt`, `cargo clippy` and the tests on SQLite, MySQL 8.4 and PostgreSQL 17. Each test job compares with both the committed and the generated fixture.
 
 ### Regenerating the PHP fixture
 
@@ -189,7 +189,7 @@ The GitLab pipeline generates the fixtures from `tranquil-tools/laravel-form-bui
 
 ```shell
 mkdir /tmp/php-fixture && cd /tmp/php-fixture
-composer require orchestra/testbench tranquil-tools/laravel-form-builder:1.26.1
+composer require orchestra/testbench tranquil-tools/laravel-form-builder:1.26.2
 php /path/to/laravel-form-builder-rust/tests/fixtures/dump-php-props.php
 ```
 

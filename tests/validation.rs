@@ -87,25 +87,28 @@ async fn the_values_come_back_as_posted_in_the_order_of_the_fields() {
 }
 
 #[laravel::test]
-async fn a_number_without_a_numeric_rule_is_measured_by_its_text_like_php() {
-    let form = FormConfig::make([Number::make("age").min_value(2).max_value(3)]);
-    let numeric = FormConfig::make([Number::make("age")
-        .min_value(2)
-        .max_value(3)
-        .rules(["numeric"])]);
+async fn a_bounded_number_is_compared_as_a_number() {
+    let form = FormConfig::make([Number::make("age").min_value(0).max_value(150)]);
+    let required = FormConfig::make([Number::make("age").required(true).max_value(150)]);
 
-    assert!(validate(&form, json!({ "age": 150 })).await.is_ok());
     assert_eq!(
-        validate(&form, json!({ "age": "1" })).await,
-        Err(json!({ "age": ["The age field must be at least 2 characters."] }))
+        validate(&form, json!({ "age": "200" })).await,
+        Err(json!({ "age": ["The age field must not be greater than 150."] }))
     );
     assert_eq!(
-        validate(&numeric, json!({ "age": 150 })).await,
-        Err(json!({ "age": ["The age field must not be greater than 3."] }))
+        validate(&form, json!({ "age": -1 })).await,
+        Err(json!({ "age": ["The age field must be at least 0."] }))
     );
     assert_eq!(
-        validate(&numeric, json!({ "age": "abc" })).await,
+        validate(&form, json!({ "age": "abc" })).await,
         Err(json!({ "age": ["The age field must be a number."] }))
+    );
+    assert!(validate(&form, json!({ "age": "42" })).await.is_ok());
+    assert!(validate(&form, json!({ "age": null })).await.is_ok());
+    assert!(validate(&form, json!({ "age": "" })).await.is_ok());
+    assert_eq!(
+        validate(&required, json!({ "age": null })).await,
+        Err(json!({ "age": ["The age field is required."] }))
     );
 }
 
