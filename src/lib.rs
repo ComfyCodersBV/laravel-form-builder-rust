@@ -35,6 +35,7 @@ pub type Date = Field<kind::Date>;
 pub type DateTime = Field<kind::DateTime>;
 pub type Email = Field<kind::Email>;
 pub type Hidden = Field<kind::Hidden>;
+pub type KeyValue = Field<kind::KeyValue>;
 pub type Number = Field<kind::Number>;
 pub type Password = Field<kind::Password>;
 pub type Radio = Field<kind::Radio>;

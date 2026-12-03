@@ -1,6 +1,7 @@
 mod check;
 mod choice;
 mod date;
+mod key_value;
 mod number;
 mod plain;
 mod radio;
@@ -20,6 +21,7 @@ use crate::provider::FormSettings;
 use crate::rule::{FieldRule, presence_first};
 use crate::translations::field_translation;
 use date::DateOptions;
+use key_value::add_masked_key_pattern;
 use radio::radio_schema;
 use select::SelectOptions;
 use tags::{TagsOptions, normalize_tags};
@@ -47,6 +49,7 @@ pub mod kind {
     pub struct DateTime;
     pub struct Email;
     pub struct Hidden;
+    pub struct KeyValue;
     pub struct Number;
     pub struct Password;
     pub struct Radio;
@@ -93,6 +96,7 @@ pub(crate) enum Variant {
     Select(Box<SelectOptions>),
     Radio,
     Tags(TagsOptions),
+    KeyValue,
 }
 
 #[derive(Debug, Clone)]
@@ -570,8 +574,10 @@ impl FieldState {
             self.add_touch_default(&mut attributes, rules);
         }
 
-        if let Variant::Select(_) = &self.variant {
-            self.add_select_defaults(&mut attributes, settings.locale());
+        match &self.variant {
+            Variant::Select(_) => self.add_select_defaults(&mut attributes, settings.locale()),
+            Variant::KeyValue => add_masked_key_pattern(&mut attributes, settings),
+            _ => {}
         }
 
         if !self.step_labels {
