@@ -205,5 +205,54 @@ async fn a_step_check_puts_its_errors_in_the_error_bag_of_the_form(app: Applicat
         .form([("kind", "week"), ("nights", "2")])
         .await
         .assert_redirect_back()
+        .assert_header("Precognition", "true")
+        .assert_header("Vary", "Precognition")
         .assert_invalid_in("stay", &["nights"]);
+}
+
+fn padded_names(count: usize, length: usize) -> String {
+    let mut names: Vec<String> = (1..count).map(|index| format!("x{index}")).collect();
+
+    names.push("date".to_owned());
+
+    let header = names.join(",");
+    let padding = length.saturating_sub(header.len());
+
+    format!("{}{header}", "x".repeat(padding))
+}
+
+#[laravel::test(app = app)]
+async fn a_validate_only_header_at_its_caps_is_read(app: Application) {
+    for header in [padded_names(2, 8192), padded_names(1000, 0)] {
+        assert!(header.len() <= 8192 && header.split(',').count() <= 1000);
+
+        app.post("/bookings")
+            .header("Precognition", "true")
+            .header("Precognition-Validate-Only", &header)
+            .json(json!({ "date": "2026-12-04" }))
+            .await
+            .assert_status(204);
+    }
+}
+
+#[laravel::test(app = app)]
+async fn a_validate_only_header_over_its_caps_validates_every_field(app: Application) {
+    for header in [padded_names(2, 8193), padded_names(1001, 0)] {
+        assert!(header.len() > 8192 || header.split(',').count() > 1000);
+
+        app.post("/bookings")
+            .header("Precognition", "true")
+            .header("Precognition-Validate-Only", &header)
+            .json(json!({ "date": "2026-12-04" }))
+            .await
+            .assert_status(422)
+            .assert_invalid(&["name", "email"]);
+
+        app.post("/bookings")
+            .header("Precognition", "true")
+            .header("Precognition-Validate-Only", &header)
+            .json(json!({ "date": "2026-12-04", "name": "Ada", "email": "ada@example.com" }))
+            .await
+            .assert_status(204);
+    }
 }

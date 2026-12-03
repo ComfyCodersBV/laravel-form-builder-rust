@@ -63,17 +63,17 @@ fn matches_pattern(pattern: &str, attribute: &str) -> bool {
 }
 
 fn matches_segment(pattern: &str, segment: &str) -> bool {
-    let segment: Vec<char> = segment.chars().collect();
+    let segment = segment.as_bytes();
     let mut matched = vec![false; segment.len() + 1];
 
     matched[0] = true;
 
-    for character in pattern.chars() {
+    for &character in pattern.as_bytes() {
         let mut next = vec![false; segment.len() + 1];
 
         for end in 1..=segment.len() {
             next[end] = match character {
-                '*' => matched[end - 1] || next[end - 1],
+                b'*' => matched[end - 1] || next[end - 1],
                 literal => matched[end - 1] && segment[end - 1] == literal,
             };
         }
@@ -100,6 +100,7 @@ mod tests {
             ("a*b*c", "aXbYc"),
             ("*", "name"),
             ("**", "ab"),
+            ("**", "é"),
         ] {
             assert!(
                 matches_pattern(pattern, attribute),
