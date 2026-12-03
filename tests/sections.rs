@@ -245,3 +245,33 @@ fn a_reserved_name_inside_a_step_or_section_is_a_definition_error() {
             .is_ok()
     );
 }
+
+#[test]
+fn a_cloned_form_keeps_the_conditions_it_inherits() {
+    let form = action_form(vec![
+        Section::make("")
+            .when("action", "rebook")
+            .field(Text::make("courier"))
+            .into(),
+        Text::make("tracking")
+            .when("courier", "other")
+            .required(true)
+            .into(),
+    ]);
+    let cloned = form.clone();
+
+    drop(form);
+
+    assert_eq!(
+        props(&cloned, "")["fields"][2]["when"]["also"],
+        json!([{ "field": "action", "values": ["rebook"] }])
+    );
+    assert_eq!(
+        rules(&cloned)["tracking"],
+        json!([
+            "exclude_unless:courier,other",
+            "exclude_unless:action,rebook",
+            "required"
+        ])
+    );
+}
