@@ -4,6 +4,7 @@ use std::marker::PhantomData;
 
 use serde_json::{Map, Value};
 
+use crate::condition::Visibility;
 use crate::html::escape;
 use crate::php::empty_objects_as_lists;
 use crate::provider::FormSettings;
@@ -44,7 +45,7 @@ impl FormField {
     }
 
     pub fn to_schema(&self, settings: &FormSettings) -> Map<String, Value> {
-        self.state.schema(settings)
+        self.state.schema(settings, &[])
     }
 }
 
@@ -53,6 +54,8 @@ pub(crate) struct FieldState {
     pub(crate) field_type: &'static str,
     pub(crate) name: String,
     pub(crate) label: Option<String>,
+    pub(crate) condition: Option<String>,
+    pub(crate) visible_when: Option<Visibility>,
     pub(crate) rules: Vec<FieldRule>,
     pub(crate) attributes: Map<String, Value>,
     pub(crate) default: Value,
@@ -67,6 +70,8 @@ impl<K> Field<K> {
                 field_type,
                 name: name.into(),
                 label: None,
+                condition: None,
+                visible_when: None,
                 rules: Vec::new(),
                 attributes: Map::new(),
                 default: Value::Null,
@@ -114,6 +119,36 @@ impl<K> Field<K> {
 
         self.attribute("help", escape(&text))
             .attribute("helpText", text)
+    }
+
+    pub fn condition(mut self, expression: impl Into<String>) -> Self {
+        self.state.condition = Some(expression.into());
+        self.state.visible_when = None;
+        self
+    }
+
+    pub fn when(mut self, field: impl Into<String>, value: impl Into<Value>) -> Self {
+        let field = field.into();
+
+        if field.trim().is_empty() {
+            let problem = format!(
+                "the field \"{}\" depends on a field without a name. Pass the name of the field it depends on, for example .when(\"action\", \"rebook\")",
+                self.state.name
+            );
+            self.state.problems.push(problem);
+
+            return self;
+        }
+
+        match Visibility::new(field, value.into()) {
+            Ok(visibility) => {
+                self.state.visible_when = Some(visibility);
+                self.state.condition = None;
+            }
+            Err(problem) => self.state.problems.push(problem),
+        }
+
+        self
     }
 
     pub fn default(mut self, value: impl Into<Value>) -> Self {
@@ -268,10 +303,33 @@ impl FieldState {
                 .any(|rule| rule.as_named() == Some("required"))
     }
 
-    pub(crate) fn schema(&self, settings: &FormSettings) -> Map<String, Value> {
+    pub(crate) fn schema(
+        &self,
+        settings: &FormSettings,
+        inherited: &[Visibility],
+    ) -> Map<String, Value> {
         let mut schema = Map::new();
 
-        schema.insert("condition".to_owned(), Value::Null);
+        schema.insert("condition".to_owned(), self.schema_condition(inherited));
+
+        if let Some(visibility) = &self.visible_when {
+            let mut when = visibility.to_value();
+
+            if !inherited.is_empty() {
+                when.insert(
+                    "also".to_owned(),
+                    Value::Array(
+                        inherited
+                            .iter()
+                            .map(|condition| Value::Object(condition.to_value()))
+                            .collect(),
+                    ),
+                );
+            }
+
+            schema.insert("when".to_owned(), Value::Object(when));
+        }
+
         schema.insert("default".to_owned(), empty_objects_as_lists(&self.default));
         schema.insert("label".to_owned(), self.label.clone().into());
         schema.insert("name".to_owned(), Value::String(self.name.clone()));
@@ -294,6 +352,21 @@ impl FieldState {
         }
 
         schema
+    }
+}
+
+impl FieldState {
+    fn schema_condition(&self, inherited: &[Visibility]) -> Value {
+        let Some(own) = &self.visible_when else {
+            return self.condition.clone().into();
+        };
+
+        let expressions: Vec<String> = std::iter::once(own)
+            .chain(inherited)
+            .map(Visibility::expression)
+            .collect();
+
+        Value::String(expressions.join(" && "))
     }
 }
 

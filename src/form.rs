@@ -4,6 +4,7 @@ use laravel::http::Request;
 use serde::Serialize;
 use serde_json::{Map, Value};
 
+use crate::condition::inherited_visibility;
 use crate::field::{FieldState, FormField, MAX_COLUMNS};
 use crate::naming::{snake_case, type_basename};
 use crate::php::empty_objects_as_lists;
@@ -269,11 +270,16 @@ impl FormConfig {
         props.insert("id".to_owned(), self.id.clone().into());
         props.insert("action".to_owned(), self.action.clone().into());
         props.insert("defaults".to_owned(), Value::Object(self.defaults(query)));
+        let fields: Vec<&FieldState> = self.field_states().collect();
+        let inherited = inherited_visibility(&fields);
+
         props.insert(
             "fields".to_owned(),
             Value::Array(
-                self.field_states()
-                    .map(|field| Value::Object(field.schema(settings)))
+                fields
+                    .iter()
+                    .zip(&inherited)
+                    .map(|(field, inherited)| Value::Object(field.schema(settings, inherited)))
                     .collect(),
             ),
         );
