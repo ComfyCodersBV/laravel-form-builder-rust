@@ -30,7 +30,7 @@ php-fixture:
     - mkdir -p /tmp/php-fixture
     - cd /tmp/php-fixture
     - composer require --no-interaction --no-progress orchestra/testbench "tranquil-tools/laravel-form-builder:$PHP_FORM_BUILDER_VERSION"
-    - php "$CI_PROJECT_DIR/tests/fixtures/dump-php-props.php" "$CI_PROJECT_DIR/php-props.json"
+    - php "$CI_PROJECT_DIR/tests/fixtures/dump-php-props.php" "$CI_PROJECT_DIR/php-props.json" "$CI_PROJECT_DIR/php-validation.json"
   cache:
     key: php-fixture
     paths:
@@ -38,6 +38,7 @@ php-fixture:
   artifacts:
     paths:
       - php-props.json
+      - php-validation.json
     expire_in: 1 week
 
 .rust:
@@ -72,6 +73,7 @@ rust-lint:
       artifacts: true
   variables:
     PHP_PROPS_FILE: "$CI_PROJECT_DIR/php-props.json"
+    PHP_VALIDATION_FILE: "$CI_PROJECT_DIR/php-validation.json"
   script:
     - cargo test --locked
 

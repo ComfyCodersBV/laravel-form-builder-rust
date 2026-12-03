@@ -36,11 +36,93 @@ pub(crate) fn php_float_string(float: f64) -> String {
     rounded.to_string()
 }
 
+pub(crate) fn numeric_string(text: &str) -> Option<f64> {
+    let trimmed = text.trim_matches(|character: char| " \t\n\r\x0B\x0C".contains(character));
+    let digits = trimmed.strip_prefix(['+', '-']).unwrap_or(trimmed);
+    let (mantissa, exponent) = digits
+        .split_once(['e', 'E'])
+        .map_or((digits, None), |(mantissa, exponent)| {
+            (mantissa, Some(exponent))
+        });
+    let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
+    let all_digits = |part: &str| part.bytes().all(|byte| byte.is_ascii_digit());
+
+    if (whole.is_empty() && fraction.is_empty()) || !all_digits(whole) || !all_digits(fraction) {
+        return None;
+    }
+
+    if let Some(exponent) = exponent {
+        let exponent = exponent.strip_prefix(['+', '-']).unwrap_or(exponent);
+
+        if exponent.is_empty() || !all_digits(exponent) {
+            return None;
+        }
+    }
+
+    trimmed.parse::<f64>().ok()
+}
+
+pub(crate) fn truthy(value: &Value) -> bool {
+    match value {
+        Value::Null => false,
+        Value::Bool(boolean) => *boolean,
+        Value::Number(number) => number.as_f64().is_some_and(|number| number != 0.0),
+        Value::String(text) => !text.is_empty() && text != "0",
+        Value::Array(items) => !items.is_empty(),
+        Value::Object(object) => !object.is_empty(),
+    }
+}
+
+pub(crate) fn loosely_equal(value: &Value, other: &Value) -> bool {
+    match (value, other) {
+        (Value::Bool(_), _) | (_, Value::Bool(_)) => truthy(value) == truthy(other),
+        (Value::Null, Value::Null) => true,
+        (Value::Null, _) | (_, Value::Null) => !truthy(value) && !truthy(other),
+        (Value::String(left), Value::String(right)) => {
+            match (numeric_string(left), numeric_string(right)) {
+                (Some(left), Some(right)) => left == right,
+                _ => left == right,
+            }
+        }
+        (Value::Number(number), Value::String(text))
+        | (Value::String(text), Value::Number(number)) => {
+            match (number.as_f64(), numeric_string(text)) {
+                (Some(left), Some(right)) => left == right,
+                _ => php_number_string(number) == *text,
+            }
+        }
+        (Value::Number(left), Value::Number(right)) => left.as_f64() == right.as_f64(),
+        _ => value == other,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::json;
 
-    use super::{empty_objects_as_lists, php_float_string};
+    use super::{empty_objects_as_lists, loosely_equal, numeric_string, php_float_string};
+
+    #[test]
+    fn it_reads_numeric_strings_like_is_numeric() {
+        for numeric in ["1", " 1", "1 ", "-1.5", "+.5", "1.", "1e3", "1E-3"] {
+            assert!(numeric_string(numeric).is_some(), "{numeric} is numeric");
+        }
+
+        for text in ["", ".", "e3", "1e", "0x1A", "inf", "NaN", "1 2", "1,5"] {
+            assert!(numeric_string(text).is_none(), "{text} is not numeric");
+        }
+    }
+
+    #[test]
+    fn it_compares_loosely_like_php_8() {
+        assert!(loosely_equal(&json!("1"), &json!("01")));
+        assert!(loosely_equal(&json!(1), &json!("1")));
+        assert!(loosely_equal(&json!("abc"), &json!(true)));
+        assert!(loosely_equal(&json!("0"), &json!(false)));
+        assert!(!loosely_equal(&json!("abc"), &json!("ABC")));
+        assert!(!loosely_equal(&json!(0), &json!("a")));
+        assert!(!loosely_equal(&json!(["a"]), &json!("a")));
+    }
 
     #[test]
     fn it_sends_empty_maps_as_lists_like_php_arrays() {

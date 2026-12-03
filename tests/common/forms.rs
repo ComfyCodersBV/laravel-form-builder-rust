@@ -16,7 +16,61 @@ pub fn scenario(name: &str) -> Option<FormConfig> {
     })
 }
 
-fn everything() -> FormConfig {
+pub fn checkout() -> FormConfig {
+    FormConfig::new()
+        .field(Text::make("action").rules(["required", "in:rebook,return,split"]))
+        .field(
+            Text::make("destination")
+                .when("action", json!(["rebook", "split"]))
+                .rules(["required", "string"]),
+        )
+        .field(
+            Text::make("district")
+                .when("destination", "Paris, France")
+                .required(true),
+        )
+        .field(Checkbox::make("express").label("Express"))
+        .field(
+            Text::make("courier")
+                .label("Courier")
+                .when("express", true)
+                .required(true),
+        )
+        .field(
+            Number::make("quantity")
+                .label("Quantity")
+                .rules(["required", "integer"])
+                .min_value(1)
+                .max_value(10),
+        )
+        .field(
+            Number::make("weight")
+                .rules(["nullable", "numeric"])
+                .max_value(99.5),
+        )
+        .field(
+            Text::make("code")
+                .uppercase(true)
+                .rules(["alpha_num"])
+                .max_length(4),
+        )
+        .field(
+            Email::make("contact.email")
+                .label("Contact email")
+                .rules(["nullable", "email"]),
+        )
+        .field(
+            Password::make("secret")
+                .rules(["nullable"])
+                .min_length(8)
+                .removable(true),
+        )
+        .field(Toggle::make("agree").rules(["accepted"]))
+        .labels_as_attributes(true)
+        .error_bag("checkout")
+}
+
+pub fn everything() -> FormConfig {
     FormConfig::new()
         .field(
             Text::make("title")
@@ -158,7 +212,7 @@ fn everything() -> FormConfig {
         }))
 }
 
-fn conditions() -> FormConfig {
+pub fn conditions() -> FormConfig {
     FormConfig::make([
         Text::make("country"),
         Text::make("region").when("country", "nl"),

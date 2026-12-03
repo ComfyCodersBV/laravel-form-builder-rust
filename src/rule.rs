@@ -24,6 +24,30 @@ impl FieldRule {
         }
     }
 
+    pub(crate) fn exclude_unless(field: &str, values: &[String]) -> Self {
+        let parameters: Vec<String> = std::iter::once(field)
+            .chain(values.iter().map(String::as_str))
+            .map(rule_parameter)
+            .collect();
+
+        Self::Named(format!("exclude_unless:{}", parameters.join(",")))
+    }
+
+    pub(crate) fn name(&self) -> &str {
+        let Self::Named(rule) = self;
+
+        rule.split_once(':').map_or(rule.as_str(), |(name, _)| name)
+    }
+
+    pub(crate) fn parameters(&self) -> Vec<String> {
+        let Self::Named(rule) = self;
+
+        match rule.split_once(':') {
+            Some((_, parameters)) => csv_parameters(parameters),
+            None => Vec::new(),
+        }
+    }
+
     fn is_leading(&self) -> bool {
         self.as_named()
             .is_some_and(|rule| rule == "bail" || rule == "exclude" || rule.starts_with("exclude_"))
@@ -50,6 +74,54 @@ impl From<String> for FieldRule {
     }
 }
 
+fn rule_parameter(parameter: &str) -> String {
+    if !parameter.contains(',') && !parameter.contains('"') {
+        return parameter.to_owned();
+    }
+
+    format!("\"{}\"", parameter.replace('"', "\"\""))
+}
+
+fn csv_parameters(text: &str) -> Vec<String> {
+    let mut parameters = Vec::new();
+    let mut current = String::new();
+    let mut characters = text.chars().peekable();
+    let mut quoted = false;
+    let mut at_start = true;
+
+    while let Some(character) = characters.next() {
+        if quoted {
+            match character {
+                '"' if characters.peek() == Some(&'"') => {
+                    current.push('"');
+                    characters.next();
+                }
+                '"' => quoted = false,
+                other => current.push(other),
+            }
+            continue;
+        }
+
+        match character {
+            '"' if at_start => {
+                quoted = true;
+                at_start = false;
+            }
+            ',' => {
+                parameters.push(std::mem::take(&mut current));
+                at_start = true;
+            }
+            other => {
+                current.push(other);
+                at_start = false;
+            }
+        }
+    }
+
+    parameters.push(current);
+    parameters
+}
+
 pub(crate) fn presence_first(rules: &[FieldRule]) -> Vec<&FieldRule> {
     let leading = rules.iter().filter(|rule| rule.is_leading());
     let presence = rules
@@ -65,6 +137,32 @@ pub(crate) fn presence_first(rules: &[FieldRule]) -> Vec<&FieldRule> {
 #[cfg(test)]
 mod tests {
     use super::{FieldRule, presence_first};
+
+    #[test]
+    fn it_reads_rule_parameters_back_like_str_getcsv() {
+        let values = vec!["Paris, France".to_owned(), "say \"hi\"".to_owned()];
+        let rule = FieldRule::exclude_unless("city", &values);
+
+        assert_eq!(rule.name(), "exclude_unless");
+        assert_eq!(rule.parameters(), ["city", "Paris, France", "say \"hi\""]);
+        assert_eq!(FieldRule::from("in:a,,b").parameters(), ["a", "", "b"]);
+        assert!(FieldRule::from("required").parameters().is_empty());
+    }
+
+    #[test]
+    fn it_quotes_exclusion_parameters_like_php() {
+        let values = vec![
+            "Paris, France".to_owned(),
+            "say \"hi\"".to_owned(),
+            "x".to_owned(),
+        ];
+        let rule = FieldRule::exclude_unless("city", &values);
+
+        assert_eq!(
+            rule.as_named(),
+            Some("exclude_unless:city,\"Paris, France\",\"say \"\"hi\"\"\",x")
+        );
+    }
 
     fn ordered(rules: &[&str]) -> Vec<String> {
         let rules: Vec<FieldRule> = rules.iter().copied().map(FieldRule::from).collect();

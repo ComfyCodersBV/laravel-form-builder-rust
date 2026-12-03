@@ -1,7 +1,10 @@
 use laravel::Application;
 use laravel::http::{Json, Request};
-use serde_json::Value;
-use tranquil_tools_form_builder::{FormBuilderServiceProvider, FormDefinition};
+use laravel::validation::ValidationError;
+use serde_json::{Map, Value, json};
+use tranquil_tools_form_builder::{
+    FieldRule, FormBuilderServiceProvider, FormConfig, FormDefinition, FormSettings,
+};
 
 #[path = "../../demo/src/forms.rs"]
 mod demo_forms;
@@ -32,7 +35,8 @@ pub fn themed_app() -> Application {
             .theme("label", "font-bold")
             .theme("error", "")
             .required_indicator(false)
-            .locale("nl"),
+            .locale("nl")
+            .labels_as_attributes(true),
     )
 }
 
@@ -48,19 +52,75 @@ fn app_with(provider: FormBuilderServiceProvider) -> Application {
         .with_routing(|routing, _| {
             routing.routes(|route| {
                 route.get("/forms/{scenario}", scenario);
+                route.get("/rules/{scenario}", rules);
+                route.post("/validate/{scenario}", validate);
             });
         })
         .create()
 }
 
-async fn scenario(request: Request) -> laravel::Result<Json<Value>> {
-    let name = request
+fn scenario_name(request: &Request) -> String {
+    request
         .uri()
         .path()
         .rsplit('/')
         .next()
         .unwrap_or_default()
-        .to_owned();
+        .to_owned()
+}
+
+fn validation_form(name: &str) -> laravel::Result<FormConfig> {
+    let unthemed = name.strip_prefix(THEMED_PREFIX).unwrap_or(name);
+
+    match unthemed {
+        "everything" => Ok(forms::everything()),
+        "conditions" => Ok(forms::conditions()),
+        "definition" => Ok(demo_forms::ProfileForm.form()),
+        "checkout" => Ok(forms::checkout()),
+        _ => Err(laravel::abort(404)),
+    }
+}
+
+async fn rules(request: Request) -> laravel::Result<Json<Value>> {
+    let form = validation_form(&scenario_name(&request))?;
+    let rules: Map<String, Value> = form
+        .get_rules()?
+        .into_iter()
+        .map(|(name, rules)| {
+            let rules: Vec<&str> = rules.iter().filter_map(FieldRule::as_named).collect();
+
+            (name, json!(rules))
+        })
+        .collect();
+    let attributes: Map<String, Value> = form
+        .get_attributes(&FormSettings::current().await)
+        .into_iter()
+        .map(|(name, label)| (name, Value::String(label)))
+        .collect();
+
+    Ok(Json(json!({ "rules": rules, "attributes": attributes })))
+}
+
+async fn validate(request: Request) -> laravel::Result<Json<Value>> {
+    let name = scenario_name(&request);
+    let unthemed = name.strip_prefix(THEMED_PREFIX).unwrap_or(&name);
+    let result = match unthemed {
+        "definition" => demo_forms::ProfileForm.validate(&request).await,
+        _ => validation_form(&name)?.validate(&request).await,
+    };
+
+    match result {
+        Ok(values) => Ok(Json(json!({ "values": values }))),
+        Err(ValidationError::Invalid(errors)) => Ok(Json(json!({
+            "bag": errors.form(),
+            "errors": errors.errors(),
+        }))),
+        Err(ValidationError::Failed(error)) => Err(error),
+    }
+}
+
+async fn scenario(request: Request) -> laravel::Result<Json<Value>> {
+    let name = scenario_name(&request);
     let unthemed = name.strip_prefix(THEMED_PREFIX).unwrap_or(&name);
 
     let props = match unthemed {

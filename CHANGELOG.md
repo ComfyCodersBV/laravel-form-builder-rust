@@ -11,3 +11,6 @@ All notable changes to `tranquil-tools-form-builder` will be documented in this 
 * `when` and `condition` show a field only when another field holds a value, including the condition chain of the PHP package.
 * `FormBuilderServiceProvider` sets the theme, the required indicator and the locale, the `form-builder` config of the PHP package.
 * Definition errors, such as a reserved field name, come from `render` as `Error::Definition`.
+* Validation through the validator of Laravel Rust: `get_rules`, `get_attributes`, `validate`, `validate_input` and `removal_requested`, with the rule order, the `exclude_unless` rules of conditions, the uppercase preparation, the labels as attributes and the error bag of the PHP package. `FormDefinition::validate` validates a request with a definition.
+* `FormBuilderServiceProvider::labels_as_attributes` sets the default for every form.
+* The demo profile form saves through its validation and shows the messages under its fields.

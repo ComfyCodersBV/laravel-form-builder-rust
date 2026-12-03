@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Http\Request;
 use Illuminate\Support\HtmlString;
+use Illuminate\Validation\ValidationException;
 use Orchestra\Testbench\Foundation\Application;
 use TranquilTools\FormBuilder\AbstractForm;
 use TranquilTools\FormBuilder\Fields\Checkbox;
@@ -22,7 +23,9 @@ require getcwd() . '/vendor/autoload.php';
 
 $fixtures = __DIR__;
 $outputFile = $argv[1] ?? "{$fixtures}/php-props.json";
+$validationOutputFile = $argv[2] ?? "{$fixtures}/php-validation.json";
 $scenarios = json_decode(file_get_contents("{$fixtures}/scenarios.json"), true, flags: JSON_THROW_ON_ERROR);
+$validationScenarios = json_decode(file_get_contents("{$fixtures}/validation-scenarios.json"), true, flags: JSON_THROW_ON_ERROR);
 
 $app = Application::create(
     options: [
@@ -209,6 +212,49 @@ function queryForm(string $method, ?bool $fillFromQuery): FormConfig
     return $form->fillFromQuery($fillFromQuery);
 }
 
+function checkoutForm(): FormConfig
+{
+    return FormConfig::make([
+        Text::make('action')->rules(['required', 'in:rebook,return,split']),
+        Text::make('destination')->if('action', ['rebook', 'split'])->rules(['required', 'string']),
+        Text::make('district')->if('destination', 'Paris, France')->required(),
+        Checkbox::make('express')->label('Express'),
+        Text::make('courier')->label('Courier')->if('express', true)->required(),
+        Number::make('quantity')->label('Quantity')->rules(['required', 'integer'])->minValue(1)->maxValue(10),
+        Number::make('weight')->rules(['nullable', 'numeric'])->maxValue(99.5),
+        Text::make('code')->uppercase()->rules(['alpha_num'])->maxLength(4),
+        Email::make('contact.email')->label('Contact email')->rules(['nullable', 'email']),
+        Password::make('secret')->rules(['nullable'])->minLength(8)->removable(),
+        Toggle::make('agree')->rules(['accepted']),
+    ])
+        ->labelsAsAttributes()
+        ->errorBag('checkout');
+}
+
+function validationForm(string $scenario): FormConfig
+{
+    return match ($scenario) {
+        'everything' => everythingForm(),
+        'conditions' => conditionsForm(),
+        'definition', 'themed_definition' => ProfileForm::make(),
+        'checkout' => checkoutForm(),
+    };
+}
+
+function validationResult(FormConfig $form, array $input): array
+{
+    try {
+        return [
+            'values' => (object) $form->validate(Request::create('/', 'POST', $input)),
+        ];
+    } catch (ValidationException $exception) {
+        return [
+            'bag' => $exception->errorBag,
+            'errors' => (object) $exception->errors(),
+        ];
+    }
+}
+
 function scenarioForm(string $scenario): array
 {
     return match ($scenario) {
@@ -223,9 +269,8 @@ function scenarioForm(string $scenario): array
     };
 }
 
-$props = [];
-
-foreach ($scenarios as $scenario => $query) {
+function configureScenario(\Illuminate\Foundation\Application $app, string $scenario): void
+{
     $themed = str_starts_with($scenario, 'themed_');
 
     $app['config']->set('form-builder.theme', [
@@ -236,13 +281,37 @@ foreach ($scenarios as $scenario => $query) {
         'required' => null,
     ]);
     $app['config']->set('form-builder.required_indicator', ! $themed);
+    $app['config']->set('form-builder.validation.label_attributes', $themed);
     $app->setLocale($themed ? 'nl' : 'en');
+}
+
+$props = [];
+
+foreach ($scenarios as $scenario => $query) {
+    configureScenario($app, $scenario);
     $app->instance('request', Request::create("/forms/{$scenario}?{$query}"));
 
     $props[$scenario] = scenarioForm($scenario);
 }
 
+$validation = [];
+
+foreach ($validationScenarios as $scenario => $inputs) {
+    configureScenario($app, $scenario);
+
+    $validation[$scenario] = [
+        'rules' => (object) validationForm($scenario)->getRules(),
+        'attributes' => (object) validationForm($scenario)->getAttributes(),
+        'results' => array_map(fn (array $input): array => validationResult(validationForm($scenario), $input), $inputs),
+    ];
+}
+
 file_put_contents(
     $outputFile,
     json_encode($props, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . "\n",
+);
+
+file_put_contents(
+    $validationOutputFile,
+    json_encode($validation, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . "\n",
 );
