@@ -122,6 +122,9 @@ Reserved field names, reserved remove flags, Vue directives as attributes and co
 - **Definition errors come from `render`:** PHP throws an `InvalidArgumentException` while the form is defined or serialized. Rust returns `Error::Definition` from `render` and `props`.
 - **The config is the provider:** see [Installation](#installation).
 - **The query is read like PHP:** dots and spaces in a query name become `_`, `name[]` becomes a list and `name[key]` a map. At most 1000 variables are read, like PHP's `max_input_vars`.
+- **Query values are not trimmed:** a Laravel app runs `TrimStrings` and `ConvertEmptyStringsToNull`, so PHP fills `?count=` as `null` and `?title=%20x` as `"x"`. Rust fills them as they are sent: `""` and `" x"`.
+- **No reset to null:** PHP's `columns(null)` and `locale(null)` reset an option. Rust forms are built once, so leave the call out instead.
+- **`FormField::to_schema` is one field on its own:** it renders a field without the condition chain of its form, as PHP's `toSchema()` before the form applies the chain. Render the form for the full props.
 
 ## Laravel Rust gaps
 
