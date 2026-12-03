@@ -1,9 +1,11 @@
 mod condition;
 mod data;
+mod date;
 mod error;
 mod field;
 mod form;
 mod html;
+mod moment;
 mod naming;
 mod php;
 mod provider;
@@ -12,6 +14,7 @@ mod rule;
 mod translations;
 mod validation;
 
+pub use date::{AvailableDate, DateBounds, DisabledDate, MarkedDate};
 pub use error::Error;
 pub use field::{
     Autocomplete, Checkable, Field, FormField, NumberValue, TextInput, Textfield, kind,

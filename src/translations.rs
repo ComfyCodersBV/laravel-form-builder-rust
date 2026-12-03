@@ -7,14 +7,27 @@ const FIELDS: [(&str, &str); 2] = [
     ("nl", include_str!("../resources/lang/nl/fields.json")),
 ];
 
+const VALIDATION: [(&str, &str); 2] = [
+    ("en", include_str!("../resources/lang/en/validation.json")),
+    ("nl", include_str!("../resources/lang/nl/validation.json")),
+];
+
 pub(crate) fn field_translation(locale: &str, key: &str) -> String {
-    lookup(locale, key)
-        .or_else(|| lookup(FALLBACK_LOCALE, key))
-        .unwrap_or_else(|| format!("form-builder::fields.{key}"))
+    translation(&FIELDS, "fields", locale, key)
 }
 
-fn lookup(locale: &str, key: &str) -> Option<String> {
-    let (_, contents) = FIELDS.iter().find(|(known, _)| *known == locale)?;
+pub(crate) fn validation_translation(locale: &str, key: &str) -> String {
+    translation(&VALIDATION, "validation", locale, key)
+}
+
+fn translation(files: &[(&str, &str)], group: &str, locale: &str, key: &str) -> String {
+    lookup(files, locale, key)
+        .or_else(|| lookup(files, FALLBACK_LOCALE, key))
+        .unwrap_or_else(|| format!("form-builder::{group}.{key}"))
+}
+
+fn lookup(files: &[(&str, &str)], locale: &str, key: &str) -> Option<String> {
+    let (_, contents) = files.iter().find(|(known, _)| *known == locale)?;
     let translations: Value = serde_json::from_str(contents).ok()?;
 
     translations[key].as_str().map(str::to_owned)
@@ -22,7 +35,7 @@ fn lookup(locale: &str, key: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::field_translation;
+    use super::{field_translation, validation_translation};
 
     #[test]
     fn it_falls_back_to_english_and_then_to_the_key() {
@@ -31,6 +44,10 @@ mod tests {
         assert_eq!(
             field_translation("nl", "missing"),
             "form-builder::fields.missing"
+        );
+        assert_eq!(
+            validation_translation("de", "date-unavailable"),
+            "The :attribute cannot be on that date."
         );
     }
 }

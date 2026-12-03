@@ -1,3 +1,7 @@
+use serde::{Serialize, Serializer};
+
+use crate::date::{AvailableDate, DateBounds};
+
 const PRESENCE_RULES: [&str; 4] = ["filled", "nullable", "required", "sometimes"];
 
 const CONDITIONAL_REQUIRED_RULES: [&str; 8] = [
@@ -15,12 +19,15 @@ const CONDITIONAL_REQUIRED_RULES: [&str; 8] = [
 #[non_exhaustive]
 pub enum FieldRule {
     Named(String),
+    AvailableDate(AvailableDate),
+    DateBounds(DateBounds),
 }
 
 impl FieldRule {
     pub fn as_named(&self) -> Option<&str> {
         match self {
             Self::Named(rule) => Some(rule),
+            _ => None,
         }
     }
 
@@ -34,15 +41,15 @@ impl FieldRule {
     }
 
     pub(crate) fn name(&self) -> &str {
-        let Self::Named(rule) = self;
-
-        rule.split_once(':').map_or(rule.as_str(), |(name, _)| name)
+        match self {
+            Self::Named(rule) => rule.split_once(':').map_or(rule.as_str(), |(name, _)| name),
+            Self::AvailableDate(_) => "available_date",
+            Self::DateBounds(_) => "date_bounds",
+        }
     }
 
     pub(crate) fn parameters(&self) -> Vec<String> {
-        let Self::Named(rule) = self;
-
-        match rule.split_once(':') {
+        match self.as_named().and_then(|rule| rule.split_once(':')) {
             Some((_, parameters)) => csv_parameters(parameters),
             None => Vec::new(),
         }
@@ -59,6 +66,27 @@ impl FieldRule {
 
             PRESENCE_RULES.contains(&rule) || CONDITIONAL_REQUIRED_RULES.contains(&name)
         })
+    }
+}
+
+impl Serialize for FieldRule {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Named(rule) => serializer.serialize_str(rule),
+            _ => serializer.serialize_str(self.name()),
+        }
+    }
+}
+
+impl From<AvailableDate> for FieldRule {
+    fn from(rule: AvailableDate) -> Self {
+        Self::AvailableDate(rule)
+    }
+}
+
+impl From<DateBounds> for FieldRule {
+    fn from(rule: DateBounds) -> Self {
+        Self::DateBounds(rule)
     }
 }
 
