@@ -6,6 +6,7 @@ mod field;
 mod form;
 mod html;
 mod moment;
+mod money;
 mod naming;
 mod option;
 mod php;
@@ -23,6 +24,7 @@ pub use field::{
     Textfield, kind,
 };
 pub use form::{FormConfig, FormDefinition, RESERVED_FIELD_NAMES};
+pub use money::MoneyBounds;
 pub use option::{DependentOption, DisabledOption};
 pub use provider::{FormBuilderServiceProvider, FormSettings};
 pub use rule::FieldRule;
@@ -35,9 +37,11 @@ pub type Checkboxes = Field<kind::Checkboxes>;
 pub type Color = Field<kind::Color>;
 pub type Date = Field<kind::Date>;
 pub type DateTime = Field<kind::DateTime>;
+pub type Display = Field<kind::Display>;
 pub type Email = Field<kind::Email>;
 pub type Hidden = Field<kind::Hidden>;
 pub type KeyValue = Field<kind::KeyValue>;
+pub type Money = Field<kind::Money>;
 pub type Number = Field<kind::Number>;
 pub type Password = Field<kind::Password>;
 pub type Radio = Field<kind::Radio>;
@@ -48,5 +52,7 @@ pub type Text = Field<kind::Text>;
 pub type Textarea = Field<kind::Textarea>;
 pub type Time = Field<kind::Time>;
 pub type Toggle = Field<kind::Toggle>;
+pub type Translatable = Field<kind::Translatable>;
+pub type Wysiwyg = Field<kind::Wysiwyg>;
 
 pub type Result<T> = std::result::Result<T, Error>;

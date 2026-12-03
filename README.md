@@ -15,6 +15,7 @@ The crate supports `laravel-rust` 0.1.4 and later 0.1 releases.
 Register the provider. Its options replace the `form-builder` config of the PHP package:
 
 ```rust
+use serde_json::json;
 use tranquil_tools_form_builder::FormBuilderServiceProvider;
 
 Application::configure().with_providers(|providers| {
@@ -27,7 +28,13 @@ Application::configure().with_providers(|providers| {
             .timezone("Europe/Amsterdam")
             .date_display_format("DD-MM-YYYY")
             .week_starts_on(1)
-            .masked_key_pattern("password|secret|token"),
+            .masked_key_pattern("password|secret|token")
+            .money_currency("EUR")
+            .translatable_locales(["nl", "en"])
+            .translatable_locale_names([("nl", "Nederlands")])
+            .wysiwyg_editor("quill")
+            .wysiwyg_editor_options("quill", json!({ "theme": "snow" }))
+            .wysiwyg_profile("email", ["bold", "italic", "link"]),
     );
 });
 ```
@@ -39,6 +46,9 @@ Application::configure().with_providers(|providers| {
 - `timezone` is the application timezone, `app.timezone` in PHP, `UTC` by default. Date fields send it as `serverTimezone`, and validation reads dates in it. A name that is not an IANA timezone makes `render`, `props` and `validate` of a form with a date, date time or time field fail with `Error::Definition`, and so does a `date_timezone` other than an IANA name or `Date::BROWSER_TIMEZONE`.
 - `date_display_format`, `date_timezone`, `validate_date_bounds(bool)`, `week_starts_on`, `week_numbers(bool)` and `marked_dates_url` are the `form-builder.dates` config: `display_format`, `timezone`, `validate_bounds`, `week_starts_on`, `week_numbers` and `marked_dates_route`. An empty text leaves an option unset.
 - `masked_key_pattern` is `form-builder.key_value.masked_key_pattern`, `password|secret|token` by default: the key value fields mask the value of a row whose key matches it.
+- `money_currency` is `form-builder.money.currency`, `EUR` by default, the currency of a money field that sets none.
+- `translatable_locales` and `translatable_locale_names` are `form-builder.translatable.locales` and `locale_names`: the locales of a translatable field that sets none, and the names of locales in its validation messages.
+- `wysiwyg_editor`, `wysiwyg_editor_options(editor, options)` and `wysiwyg_profile(name, features)` are the `form-builder.wysiwyg` config: `default-editor`, `editors.{editor}.options` and `profiles`. The defaults are those of the PHP config: the `quill` editor with its toolbar and the `email` profile. `wysiwyg_editor_options(editor, Value::Null)` removes the options of an editor.
 
 A form rendered without the provider uses these defaults.
 
@@ -109,7 +119,7 @@ The form options of `FormConfig`, with the props of `jsonSerialize()` in the sam
 - `fill_from_query`: a `GET` form fills its fields from the query string, other methods when they opt in.
 - The theme of the provider and schema version `1.20`.
 
-The fields `Text`, `Textarea`, `Email`, `Password`, `Hidden`, `Number`, `Checkbox`, `Toggle`, `Color`, `Date`, `DateTime`, `Time`, `Select`, `Radio`, `Radios`, `Checkboxes`, `Tags` and `KeyValue`, with every option `BaseField` sends:
+The fields `Text`, `Textarea`, `Email`, `Password`, `Hidden`, `Number`, `Checkbox`, `Toggle`, `Color`, `Date`, `DateTime`, `Time`, `Select`, `Radio`, `Radios`, `Checkboxes`, `Tags`, `KeyValue`, `Money`, `Translatable`, `Wysiwyg` and `Display`, with every option `BaseField` sends:
 
 - `label`, `hide_label`, `placeholder`, `help`, `help_html`, `help_text`, `default`, `disabled`, `readonly`, `required`, `rules`, `mark_required`, `class`, `wrapper_class`, `input_class`, `column_span`, `column_span_full`, `column_width`, `theme` and `attributes`.
 - `when(field, values)` and `condition(expression)`, PHP's two forms of `if()`. A field also hides when the field it depends on is hidden, as PHP's condition chain does.
@@ -124,6 +134,10 @@ The fields `Text`, `Textarea`, `Email`, `Password`, `Hidden`, `Number`, `Checkbo
 - Radio fields: `value` and `false_value`, `description`, `tiles`, `link`, `link_target`, `open_links_in_new_tab` and `Radio::NEW_TAB`. Rows with a `description`, `help`, `disabled` or link are normalized, and a link with an unsafe scheme, such as `javascript:`, is dropped, as PHP's `isSafeHref()` does. `SafeHref::is_safe()` holds that check: it drops control characters and spaces around a link and tabs and newlines inside it first, as a browser does. `SafeHref::is_safe_file_url()` also allows `data:image/` urls, for the file fields. Separate radios with a `value` and the same name become one `radios` group in the form, at the place of the first one. `Radios` is the same field as `Radio`, as in PHP.
 - Checkboxes fields: `buttons`, `columns` and `select_all`.
 - Tags fields: `emails`, `suggestions` and `max`.
+- Money fields: `currency`, `locale`, `decimals`, `min_value`, `max_value` and `unsigned`. A money field sends its amounts in minor units, such as cents, with the decimals of its currency: `0` for `JPY` and the other zero-decimal currencies, `3` for `KWD` and the other three-decimal ones, `2` otherwise. A bound is converted with the decimals the field has at the moment it is set, as in PHP. `MoneyBounds` is the rule PHP's `boundsRule()` returns, and `MoneyBounds::format(minor_units, locale)` names an amount with its currency, such as `€1,000.00` or `€ 1.000,00`.
+- Translatable fields: `locales`, `locale_labels`, `default_locale`, `field`, `required`, `required_locales` and `stacked`. The field per locale is a text field unless `field` gives another one, such as `Textarea::make("")` or `Money::make("")`. Its name, condition and default are left out, as in PHP.
+- Wysiwyg fields: `editor`, `options` and `profile`. Without `options` a field sends the options of the provider's default editor, also when it sets another editor, as PHP does. A profile sends its `features` and empty options unless the field sets its own.
+- Display fields: `content` and `expression`. A display field sends no value: it has no rules, is never marked required, is left out of the defaults, the attributes and the validated values, and may use a reserved name, as in PHP.
 - Key value fields: `key_label`, `value_label`, `key_placeholder`, `value_placeholder`, `masked_value_placeholder`, `masked_key_pattern`, `add_action_label`, `editable_keys`, `editable_values`, `addable`, `deletable`, `reorderable` and `readonly_value_keys`, with the `array` rule.
 
 Reserved field names, reserved remove flags, Vue directives as attributes, column widths that are not a CSS length and disabled or marked dates that are not a `Y-m-d` date are errors, as in PHP.
@@ -132,6 +146,9 @@ Reserved field names, reserved remove flags, Vue directives as attributes, colum
 
 - `get_rules(&settings)` is `getRules()`: every field's rules by name, with `bail` and `exclude_*` first, then the presence rules, as in PHP. A field with `when()` gets `exclude_unless` for its own condition and for the chain of fields it depends on. A remove flag gets `nullable` and `boolean`. A later field with the same name replaces the rules of an earlier one. A date field adds the `AvailableDate` rule for its disabled weekdays and dates, and the `DateBounds` rule for its `min_date` and `max_date` when it validates its bounds. Both serialize to `available_date` and `date_bounds`, as PHP's `jsonSerialize()` does, and give the translated messages of the PHP package. A select adds the `DependentOption` rule for `options_for`, which accepts only an option of the value the other field holds, and the `DisabledOption` rule for its disabled options. They serialize to the objects PHP's `jsonSerialize()` returns and fail with Laravel's `in` message. Like any rule object of Laravel, they skip a missing value and a blank text.
 - A tags field is `nullable` unless it is required, an `array`, `max` when it has a maximum, and adds the rules of its entries under `name.*`: `string`, and `email:rfc` for an `emails` field. The label of a tags field names its entries in the messages, also when labels are not attributes, as PHP's `validationAttributes()` does.
+- A money field is `nullable` unless it is required and an `integer`, and adds the `MoneyBounds` rule for its `min_value` and `max_value`. It serializes to `money_bounds:min,max`, as PHP's `jsonSerialize()` does, and gives the translated messages of the PHP package with the amount in major units and the currency. A money field returns its value as a whole number of minor units, or `null` for an empty value. An amount that does not fit a 64-bit integer makes `validate` fail with `Error::Definition`. PHP 8.5 warns "not representable as an int" when it casts such an amount, and Laravel's error handler turns that warning into an `ErrorException`. A `min_value` or `max_value` that does not fit in minor units, such as `1e30`, is a definition error from `render` and `get_rules`, as PHP's `minValue()` fails with the same `ErrorException`.
+- A translatable field is `required` or `nullable` and an `array`, and adds the rules of its field under `name.locale` for every locale: `required` for the required locales and `nullable` for the others. It returns a value for each of its own locales, normalized by its field, and leaves out other locales. A list posted instead of a map is left out of the validated values, as Laravel leaves out an `array` or `list` key with nested rules and returns only the nested keys it validated. Its locales are named in the messages as `Label (Locale name)`, also when labels are not attributes, as PHP's `validationAttributes()` does.
+- A wysiwyg field returns its HTML as it is posted. The PHP package does not sanitise it and neither does the crate: sanitise the HTML before you show it to others.
 - `get_attributes(&settings)` is `getAttributes()`: the labels by field name when labels are attributes.
 - `validate(&request)` is `validate()`: it reads the request input, uppercases the value of an `uppercase` field and splits the text of a tags field on commas, semicolons and line breaks first, leaves out every field hidden by its condition and returns the validated values in the order of the fields. The simple fields return their values as posted, as PHP's `normalizeValues()` does for them. A tags field returns its entries trimmed, without blanks and duplicates. As Laravel's `validated()`, the values of a field with entry rules come after the other values, and the errors of entries come after the other errors. A date field with a time and a timezone returns its values in the application timezone, as `Y-m-d H:i:s`. A form with an `error_bag` puts its errors in that bag, so the Inertia `errors` prop and the renderer's `errorBag` work as in PHP.
 - `validate_input(&input, &settings)` validates a map without a request, for tests and jobs.
@@ -142,11 +159,11 @@ The string rules map onto the rules of Laravel Rust: `accepted`, `alpha`, `alpha
 
 ### Not ported yet
 
-- `charset` on text fields, and rule objects other than `AvailableDate`, `DateBounds`, `DependentOption` and `DisabledOption`.
+- `charset` on text fields, and rule objects other than `AvailableDate`, `DateBounds`, `DependentOption`, `DisabledOption` and `MoneyBounds`.
 - The rules that have no Laravel Rust counterpart yet, such as `regex`, `url`, `required_if`, `required_unless` and `size`.
 - PHP's extra `validate()` arguments for messages and attributes.
 - `UsesForm` and `make:form-request`, because Laravel Rust has no form requests. Validate in the handler instead.
-- Sections, steps, buttons, the file, money, repeater, translatable, wysiwyg, display and recaptcha fields. A dependent select reads the field it depends on from the same repeater row in PHP. Without repeaters, it reads the field from the root of the input, unless a `DependentOption` given to `rules()` is named after the last part of a dotted field name.
+- Sections, steps, buttons, the file, repeater and recaptcha fields. A dependent select reads the field it depends on from the same repeater row in PHP. Without repeaters, it reads the field from the root of the input, unless a `DependentOption` given to `rules()` is named after the last part of a dotted field name.
 - The `make:form` commands and the legacy `vue-form-builder` config.
 
 ## API differences from PHP
@@ -158,6 +175,8 @@ The string rules map onto the rules of Laravel Rust: `accepted`, `alpha`, `alpha
 - **Other renames:** `type()` is `input_type`, `removable(true, 'flag')` is `remove_flag("flag")`, `class(array)` on a form is `classes`.
 - **Options are serialized:** `options`, `option_groups` and `options_for` take any `Serialize` value that serializes to a list or a map, such as `json!` or a list of your own rows, instead of an array or a `Collection`. A map whose keys are `0`, `1`, `2` and so on is a list, as in PHP. Another value is a definition error. A `HashMap` or `HashSet` serializes in a random order, so the options would change order between requests: use `json!`, a `Vec` of rows or a map with a fixed order, such as a `BTreeMap` (sorted) or an `IndexMap` (insertion order).
 - **Choices are typed:** the option methods belong to the `Choice` trait and `inline` to the `Inline` trait, so a text field has no `options`.
+- **Content field options:** `Display::content(Value::Null)` resets the content, as PHP's `content(null)` does. `Money::locale("")` sends `"locale": ""`, as PHP's `locale('')` does, and names its bounds in the application locale, where PHP's `NumberFormatter('')` uses the default locale of ICU (`intl.default_locale`, or the locale of the system). PHP's `locale(null)`, which leaves the locale out, has no counterpart. `Display::content` takes a text or a number, `Wysiwyg::options` any JSON value and `Translatable::locale_labels` and the provider's `translatable_locale_names` a list of `(locale, name)` pairs. `Translatable::field` takes a field, such as `Text::make("")`, instead of a field or a class name: the name of that field is ignored. `required(bool)` on a translatable field sets its required flag instead of adding a `required` rule, as PHP's `required()` does there.
+- **An unknown wysiwyg profile is a definition error from `render` and `get_rules`:** PHP's `profile()` throws while the form is defined, Rust knows the profiles of the provider only then.
 - **Other choice renames:** `selected(value, label)` takes an empty label for the value as label, and `selected_with_code(value, label, code)` adds the code. `selected(Value::Null, "")` forgets the selection. `link(href, label, target)` is `link(href, label).link_target(target)`. `option_label` and `option_value` take the column, without PHP's defaults `name` and `id`. A tags field's `max` cannot be reset to none.
 - **Dates are typed:** `disabled_dates` takes `DisabledDate` values, such as `"2026-12-25".into()`, `DisabledDate::between(from, to)`, `DisabledDate::starting(from)` and `DisabledDate::until(to)`. `marked_dates` takes `MarkedDate` values, such as `MarkedDate::between(from, to).variant("muted").label("Requested")`. Both take a `laravel::time::civil::Date` where PHP takes a date object.
 - **Empty text instead of null:** `marked_dates_url("")` turns off the provider's url, as PHP's `markedDatesUrl(null)` does. A date field's `timezone("")` turns off the provider's timezone, as PHP's `timezone('')` does. PHP's `timezone(null)`, which goes back to the config, has no counterpart.
@@ -191,8 +210,9 @@ The string rules map onto the rules of Laravel Rust: `accepted`, `alpha`, `alpha
 - **No `strtotime`:** Laravel reads dates with PHP's date parser. The crate reads `Y-m-d`, an optional time `H:i` or `H:i:s` after a space or a `T`, an optional zone, a time on its own for today, and `now`, `today`, `midnight`, `tomorrow` and `yesterday`. The zone may follow the time or the date, after spaces or without them: an offset such as `Z`, `+02:00` or `+0100`, `UTC` or `GMT` in any case, or an IANA name written as the database writes it, such as `Europe/Amsterdam`. Abbreviations such as `CET` are not read. Month and day `0` and a day or hour past its range roll over as in PHP, so `2026-10-00` is 30 September. A local time that a daylight saving change skips moves forward, and one that occurs twice takes the later moment, as Carbon does. Other texts, such as `next monday`, are no date for the crate, so a bound or comparison treats them as unreadable and a date time field returns them unchanged. `date_format` reads the format characters `d`, `j`, `m`, `n`, `Y`, `y`, `H`, `G`, `i` and `s`. Another character makes `validate` fail with `Error::Definition`.
 - **Messages are English:** Laravel Rust has no translator, so the validation messages are Laravel's English ones, whatever the locale. Labels as attributes still name the fields in your own language. The messages of the date rules come from the PHP package, in English and Dutch.
 - **No models or collections as options:** PHP takes a `Collection` of models, through `Arrayable`. Laravel Rust has no `Arrayable`, so pass the rows of a query as a list of values that serialize to maps, such as the models themselves when they implement `Serialize`, or map them to `json!` rows. Laravel Rust has no `Collection` either: a list is the collection.
-- **Entry rules are one level deep:** Laravel Rust validates the entries of a list or a map with `each_value`, so the crate turns a `name.*` rule into that. A deeper wildcard, such as `lines.*.tags.*` in a PHP repeater, has no counterpart yet.
+- **Entry rules are one level deep:** Laravel Rust validates the entries of a list or a map with `each_value`, so the crate turns a `name.*` rule into that. A deeper wildcard, such as `lines.*.tags.*` in a PHP repeater, has no counterpart yet. An `array` field with such rules, such as `rows` with `rows.*.x`, is returned whole, where Laravel returns only the validated keys of its rows.
 - **Empty texts in the parity fixture:** the PHP fixture validates without Laravel's `ConvertEmptyStringsToNull`, so PHP skips a choice rule on `""`. A Laravel Rust app converts the empty text to `null` first, as a Laravel app does, so the scenarios do not post empty texts to a choice or a tags entry.
+- **No `intl`:** PHP formats the money bounds in messages with `NumberFormatter` and names locales with `Locale::getDisplayLanguage()`. The crate brings the currency symbols and patterns of ICU 74 for the `en`, `en-US`, `en-GB`, `nl`, `nl-NL` and `nl-BE` locales. Another locale gets the format PHP uses without `intl`, such as `€1,000.00`, where ICU would give for example `1.000,00 €` for `de`. A translatable locale without a translation and without a name of its own, such as `pt_BR`, is named after its language as ICU does only when that language is one of the 23 in `locales.json` and the application locale is English or Dutch, such as `Portuguese` or `Portugees`. An unknown language with a region, such as `xx_YY`, becomes `Xx` as in ICU. Every other locale is named by its code in upper case, such as `PT_BR` with a German application locale, where ICU would name it in that language, or `TL_PH`, where ICU would say `Tagalog`.
 - **No form requests:** see [Not ported yet](#not-ported-yet).
 - **No Vue option:** `laravel new --rust` scaffolds React only. The Vue setup in `demo/` is hand-made.
 
@@ -202,7 +222,7 @@ The string rules map onto the rules of Laravel Rust: `accepted`, `alpha`, `alpha
 
 It also posts every input in `tests/fixtures/validation-scenarios.json` as JSON. It compares the rules, the attributes, the error bag, the errors and the validated values with `tests/fixtures/php-validation.json`, from the same PHP release. There are no differences there either.
 
-The scenarios cover a form with every form and field option, a bare form, conditions and their chains, the profile form of the demo, the query fill of `GET` and `POST` forms with and without `fill_from_query`, date, date time and time fields with every option, and the select, radio, checkboxes, tags and key value fields with every option: options as a list, a map, rows and groups, dependent and disabled options, separate radios grouped into one, multiple values, tags as text and as a list, and key value maps. The validation inputs post valid choices, unknown and disabled choices, choices that do not belong to the value of the field they depend on, empty and missing values, and lists and maps. The scenarios whose name starts with `themed_` run with a theme, without the required indicator, with the `nl` locale, the `Europe/Amsterdam` timezone and every date option of the provider. The date fixtures use fixed dates, so they do not depend on the day the fixture is made.
+The scenarios cover a form with every form and field option, the money, translatable, wysiwyg and display fields with every option, a bare form, conditions and their chains, the profile form of the demo, the query fill of `GET` and `POST` forms with and without `fill_from_query`, date, date time and time fields with every option, and the select, radio, checkboxes, tags and key value fields with every option: options as a list, a map, rows and groups, dependent and disabled options, separate radios grouped into one, multiple values, tags as text and as a list, and key value maps. The validation inputs post valid choices, unknown and disabled choices, choices that do not belong to the value of the field they depend on, empty and missing values, lists and maps, money amounts below, above and between their bounds in several currencies and locales, missing and extra translations, and HTML. The scenarios whose name starts with `themed_` run with a theme, without the required indicator, with the `nl` locale, the `Europe/Amsterdam` timezone, every date option of the provider and the money, translatable and wysiwyg options of the provider. The date fixtures use fixed dates, so they do not depend on the day the fixture is made.
 
 ```shell
 cargo test
@@ -214,7 +234,7 @@ The GitLab pipeline generates the fixtures from `tranquil-tools/laravel-form-bui
 
 ### Regenerating the PHP fixture
 
-`tests/fixtures/dump-php-props.php` builds the same forms with the PHP package. It writes the props of every scenario and the validation of every posted input. Run it from an empty directory with the PHP package and Testbench installed:
+`tests/fixtures/dump-php-props.php` builds the same forms with the PHP package. It writes the props of every scenario and the validation of every posted input. Run it from an empty directory with the PHP package and Testbench installed, on a PHP with the `intl` extension. Without `intl` PHP formats money bounds and locale names differently, so the script refuses to run. The committed fixtures come from ICU 74.2 and the pipeline uses ICU 76.1. Both give the same output for every scenario:
 
 ```shell
 mkdir /tmp/php-fixture && cd /tmp/php-fixture
@@ -226,7 +246,7 @@ Without arguments it overwrites `tests/fixtures/php-props.json` and `tests/fixtu
 
 ## Demo
 
-`demo/` is a Laravel Rust + Inertia + Vue app. It shows the profile form from `demo/src/forms.rs`, with a city select that depends on the country and a tags field, the same definition the parity test uses.
+`demo/` is a Laravel Rust + Inertia + Vue app. It shows the profile form from `demo/src/forms.rs`, with a city select that depends on the country, a tags field, an hourly rate as a money field and an email signature as a wysiwyg field, the same definition the parity test uses.
 
 The demo needs `laravel-vue-form-builder` as a sibling checkout of this repository:
 

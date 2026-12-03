@@ -14,9 +14,11 @@ use TranquilTools\FormBuilder\Fields\Checkboxes;
 use TranquilTools\FormBuilder\Fields\Color;
 use TranquilTools\FormBuilder\Fields\Date;
 use TranquilTools\FormBuilder\Fields\DateTime;
+use TranquilTools\FormBuilder\Fields\Display;
 use TranquilTools\FormBuilder\Fields\Email;
 use TranquilTools\FormBuilder\Fields\Hidden;
 use TranquilTools\FormBuilder\Fields\KeyValue;
+use TranquilTools\FormBuilder\Fields\Money;
 use TranquilTools\FormBuilder\Fields\Number;
 use TranquilTools\FormBuilder\Fields\Password;
 use TranquilTools\FormBuilder\Fields\Radio;
@@ -27,10 +29,18 @@ use TranquilTools\FormBuilder\Fields\Text;
 use TranquilTools\FormBuilder\Fields\Textarea;
 use TranquilTools\FormBuilder\Fields\Time;
 use TranquilTools\FormBuilder\Fields\Toggle;
+use TranquilTools\FormBuilder\Fields\Translatable;
+use TranquilTools\FormBuilder\Fields\Wysiwyg;
 use TranquilTools\FormBuilder\FormBuilderServiceProvider;
 use TranquilTools\FormBuilder\FormConfig;
 
 require getcwd() . '/vendor/autoload.php';
+
+if (! extension_loaded('intl')) {
+    fwrite(STDERR, "The intl extension is required: without it PHP formats money and locale names differently.\n");
+
+    exit(1);
+}
 
 $fixtures = __DIR__;
 $outputFile = $argv[1] ?? "{$fixtures}/php-props.json";
@@ -86,6 +96,8 @@ final class ProfileForm extends AbstractForm
                 ->required(),
             Checkboxes::make('contact_by')->label('Contact me by')->options(['email' => 'Email', 'phone' => 'Phone'])->inline(),
             Tags::make('interests')->label('Interests')->max(5)->columnSpanFull(),
+            Money::make('hourly_rate_cents')->label('Hourly rate')->minValue(10)->maxValue(500),
+            Wysiwyg::make('signature')->label('Email signature')->profile('email')->columnSpanFull(),
         ];
     }
 
@@ -527,6 +539,63 @@ function tagsForm(): FormConfig
     ]);
 }
 
+function contentForm(): FormConfig
+{
+    return FormConfig::make([
+        Money::make('price_cents')
+            ->label('Price')
+            ->currency('usd')
+            ->locale('en-US')
+            ->minValue(0.5)
+            ->maxValue(1000)
+            ->required(),
+        Money::make('fee_cents')->label('Fee')->maxValue(12.5),
+        Money::make('yen')->currency('JPY')->maxValue(5000),
+        Money::make('dinar')->label('Dinar')->currency('KWD')->locale('nl')->minValue(-2.5),
+        Money::make('precise')->maxValue(1.23456)->decimals(4)->currency('EUR')->unsigned(),
+        Money::make('pounds')->label('Pounds')->currency('GBP')->locale('en_GB')->maxValue(5),
+        Money::make('blank_locale')->locale('nl')->locale(''),
+        Checkbox::make('translated')->label('Translated'),
+        Translatable::make('title')
+            ->label('Title')
+            ->locales(['en', 'nl', 'en'])
+            ->localeLabels(['nl' => 'Nederlands'])
+            ->localeLabels(['en' => 'English', 'nl' => 'Dutch'])
+            ->defaultLocale('nl')
+            ->field(Text::make()->maxLength(80)->placeholder('Title'))
+            ->required(),
+        Translatable::make('summary')
+            ->locales(['en', 'nl', 'de', 'pt_BR', 'xx'])
+            ->requiredLocales(['de', 'nl', 'fr'])
+            ->field(Textarea::make()->rows(3))
+            ->stacked()
+            ->if('translated', true),
+        Translatable::make('slug')
+            ->label('Slug')
+            ->locales(['en', 'nl'])
+            ->field(Text::make()->required())
+            ->stacked(false),
+        Translatable::make('amounts')
+            ->locales(['en', 'nl'])
+            ->field(Money::make()->maxValue(10)),
+        Translatable::make('body')->label('Body')->markRequired(),
+        Wysiwyg::make('message')->label('Message')->required(),
+        Wysiwyg::make('notes')->editor('trix'),
+        Wysiwyg::make('styled')->options(['theme' => 'bubble', 'modules' => []])->editor('quill'),
+        Wysiwyg::make('mail')->profile('email'),
+        Wysiwyg::make('mail_styled')->profile('email')->options(['theme' => 'bubble']),
+        Display::make('total')
+            ->label('Total')
+            ->content('<b>12</b>')
+            ->expression('form.price_cents / 100')
+            ->required()
+            ->markRequired()
+            ->if('translated', true),
+        Display::make('ratio')->content(1.5)->content(null)->content(2.5),
+        Display::make('data')->content(7),
+    ]);
+}
+
 function validationForm(string $scenario): FormConfig
 {
     return match ($scenario) {
@@ -539,6 +608,7 @@ function validationForm(string $scenario): FormConfig
         'selects', 'themed_selects' => selectsForm(),
         'choices', 'themed_choices' => choicesForm(),
         'tags', 'themed_tags' => tagsForm(),
+        'content', 'themed_content' => contentForm(),
     };
 }
 
@@ -572,6 +642,7 @@ function scenarioForm(string $scenario): array
         'selects', 'themed_selects' => selectsForm()->jsonSerialize(),
         'choices', 'themed_choices' => choicesForm()->jsonSerialize(),
         'tags', 'themed_tags' => tagsForm()->jsonSerialize(),
+        'content', 'themed_content' => contentForm()->jsonSerialize(),
     };
 }
 
@@ -598,6 +669,14 @@ function configureScenario(\Illuminate\Foundation\Application $app, string $scen
         'marked_dates_route' => $themed ? 'calendar.marked' : null,
     ]);
     $app['config']->set('form-builder.key_value.masked_key_pattern', $themed ? 'apikey|secret' : 'password|secret|token');
+    $app['config']->set('form-builder.money.currency', $themed ? 'gbp' : 'EUR');
+    $app['config']->set('form-builder.translatable', [
+        'locales' => $themed ? ['nl', 'fy'] : null,
+        'locale_names' => $themed ? ['fy' => 'Frysk'] : null,
+    ]);
+    $app['config']->set('form-builder.wysiwyg.default-editor', $themed ? 'trix' : 'quill');
+    $app['config']->set('form-builder.wysiwyg.editors.trix', $themed ? ['options' => ['toolbar' => false]] : null);
+    $app['config']->set('form-builder.wysiwyg.profiles.email', $themed ? ['bold', 'link', 'bold'] : Wysiwyg::DEFAULT_PROFILES['email']);
     $app->setLocale($themed ? 'nl' : 'en');
 }
 

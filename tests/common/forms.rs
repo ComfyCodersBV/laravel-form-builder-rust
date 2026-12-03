@@ -1,9 +1,9 @@
 use laravel::time::civil::date;
 use serde_json::{Value, json};
 use tranquil_tools_form_builder::{
-    Checkbox, Checkboxes, Color, Date, DateTime, DisabledDate, Email, FormConfig, FormField,
-    Hidden, KeyValue, MarkedDate, Number, Password, Radio, Radios, Select, Tags, Text, Textarea,
-    Time, Toggle,
+    Checkbox, Checkboxes, Color, Date, DateTime, DisabledDate, Display, Email, FormConfig,
+    FormField, Hidden, KeyValue, MarkedDate, Money, Number, Password, Radio, Radios, Select, Tags,
+    Text, Textarea, Time, Toggle, Translatable, Wysiwyg,
 };
 
 pub fn scenario(name: &str) -> Option<FormConfig> {
@@ -16,6 +16,7 @@ pub fn scenario(name: &str) -> Option<FormConfig> {
         "selects" => selects(),
         "choices" => choices(),
         "tags" => tags(),
+        "content" => content(),
         "get_query" => query_form("get", None),
         "get_query_opted_out" => query_form("GET", Some(false)),
         "post_query_ignored" => query_form("POST", None),
@@ -611,5 +612,104 @@ pub fn tags() -> FormConfig {
         ),
         FormField::from(KeyValue::make("secrets").masked_key_pattern("apikey|token")),
         FormField::from(KeyValue::make("plain").rules(["nullable"])),
+    ])
+}
+
+pub fn content() -> FormConfig {
+    FormConfig::make([
+        FormField::from(
+            Money::make("price_cents")
+                .label("Price")
+                .currency("usd")
+                .locale("en-US")
+                .min_value(0.5)
+                .max_value(1000)
+                .required(true),
+        ),
+        FormField::from(Money::make("fee_cents").label("Fee").max_value(12.5)),
+        FormField::from(Money::make("yen").currency("JPY").max_value(5000)),
+        FormField::from(
+            Money::make("dinar")
+                .label("Dinar")
+                .currency("KWD")
+                .locale("nl")
+                .min_value(-2.5),
+        ),
+        FormField::from(
+            Money::make("precise")
+                .max_value(1.23456)
+                .decimals(4)
+                .currency("EUR")
+                .unsigned(),
+        ),
+        FormField::from(
+            Money::make("pounds")
+                .label("Pounds")
+                .currency("GBP")
+                .locale("en_GB")
+                .max_value(5),
+        ),
+        FormField::from(Money::make("blank_locale").locale("nl").locale("")),
+        FormField::from(Checkbox::make("translated").label("Translated")),
+        FormField::from(
+            Translatable::make("title")
+                .label("Title")
+                .locales(["en", "nl", "en"])
+                .locale_labels([("nl", "Nederlands")])
+                .locale_labels([("en", "English"), ("nl", "Dutch")])
+                .default_locale("nl")
+                .field(Text::make("").max_length(80).placeholder("Title"))
+                .required(true),
+        ),
+        FormField::from(
+            Translatable::make("summary")
+                .locales(["en", "nl", "de", "pt_BR", "xx"])
+                .required_locales(["de", "nl", "fr"])
+                .field(Textarea::make("").rows(3))
+                .stacked(true)
+                .when("translated", true),
+        ),
+        FormField::from(
+            Translatable::make("slug")
+                .label("Slug")
+                .locales(["en", "nl"])
+                .field(Text::make("").required(true))
+                .stacked(false),
+        ),
+        FormField::from(
+            Translatable::make("amounts")
+                .locales(["en", "nl"])
+                .field(Money::make("").max_value(10)),
+        ),
+        FormField::from(Translatable::make("body").label("Body").mark_required(true)),
+        FormField::from(Wysiwyg::make("message").label("Message").required(true)),
+        FormField::from(Wysiwyg::make("notes").editor("trix")),
+        FormField::from(
+            Wysiwyg::make("styled")
+                .options(json!({ "theme": "bubble", "modules": {} }))
+                .editor("quill"),
+        ),
+        FormField::from(Wysiwyg::make("mail").profile("email")),
+        FormField::from(
+            Wysiwyg::make("mail_styled")
+                .profile("email")
+                .options(json!({ "theme": "bubble" })),
+        ),
+        FormField::from(
+            Display::make("total")
+                .label("Total")
+                .content("<b>12</b>")
+                .expression("form.price_cents / 100")
+                .required(true)
+                .mark_required(true)
+                .when("translated", true),
+        ),
+        FormField::from(
+            Display::make("ratio")
+                .content(1.5)
+                .content(Value::Null)
+                .content(2.5),
+        ),
+        FormField::from(Display::make("data").content(7)),
     ])
 }

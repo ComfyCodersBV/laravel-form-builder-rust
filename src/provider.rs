@@ -1,6 +1,6 @@
 use laravel::container::Registrar;
 use laravel::foundation::ServiceProvider;
-use serde_json::{Map, Value};
+use serde_json::{Map, Value, json};
 
 use crate::field::picker_timezone;
 use crate::moment::timezone;
@@ -8,6 +8,10 @@ use crate::moment::timezone;
 const DEFAULT_LOCALE: &str = "en";
 const DEFAULT_TIMEZONE: &str = "UTC";
 const DEFAULT_MASKED_KEY_PATTERN: &str = "password|secret|token";
+const DEFAULT_CURRENCY: &str = "EUR";
+const DEFAULT_EDITOR: &str = "quill";
+const EMAIL_PROFILE: &str = "email";
+const EMAIL_FEATURES: [&str; 6] = ["bold", "italic", "underline", "link", "list", "blockquote"];
 
 #[derive(Debug, Clone)]
 pub struct FormSettings {
@@ -23,6 +27,12 @@ pub struct FormSettings {
     week_numbers: bool,
     marked_dates_url: Option<String>,
     masked_key_pattern: String,
+    money_currency: String,
+    wysiwyg_default_editor: String,
+    wysiwyg_editors: Map<String, Value>,
+    wysiwyg_profiles: Vec<(String, Vec<String>)>,
+    translatable_locales: Vec<String>,
+    translatable_locale_names: Vec<(String, String)>,
 }
 
 impl Default for FormSettings {
@@ -40,6 +50,15 @@ impl Default for FormSettings {
             week_numbers: false,
             marked_dates_url: None,
             masked_key_pattern: DEFAULT_MASKED_KEY_PATTERN.to_owned(),
+            money_currency: DEFAULT_CURRENCY.to_owned(),
+            wysiwyg_default_editor: DEFAULT_EDITOR.to_owned(),
+            wysiwyg_editors: default_editors(),
+            wysiwyg_profiles: vec![(
+                EMAIL_PROFILE.to_owned(),
+                EMAIL_FEATURES.map(str::to_owned).to_vec(),
+            )],
+            translatable_locales: Vec::new(),
+            translatable_locale_names: Vec::new(),
         }
     }
 }
@@ -91,6 +110,41 @@ impl FormSettings {
 
     pub fn masked_key_pattern(&self) -> &str {
         &self.masked_key_pattern
+    }
+
+    pub fn money_currency(&self) -> &str {
+        &self.money_currency
+    }
+
+    pub fn wysiwyg_default_editor(&self) -> &str {
+        &self.wysiwyg_default_editor
+    }
+
+    pub fn wysiwyg_editor_options(&self, editor: &str) -> Option<&Value> {
+        self.wysiwyg_editors.get(editor)
+    }
+
+    pub fn wysiwyg_profile(&self, profile: &str) -> Option<Vec<String>> {
+        if let Some((_, features)) = self
+            .wysiwyg_profiles
+            .iter()
+            .find(|(name, _)| name == profile)
+        {
+            return Some(unique(features));
+        }
+
+        (profile == EMAIL_PROFILE).then(|| EMAIL_FEATURES.map(str::to_owned).to_vec())
+    }
+
+    pub fn translatable_locales(&self) -> &[String] {
+        &self.translatable_locales
+    }
+
+    pub fn translatable_locale_name(&self, locale: &str) -> Option<&str> {
+        self.translatable_locale_names
+            .iter()
+            .find(|(known, _)| known == locale)
+            .map(|(_, name)| name.as_str())
     }
 
     pub fn check(&self) -> crate::Result<()> {
@@ -203,6 +257,132 @@ impl FormBuilderServiceProvider {
         self.settings.masked_key_pattern = pattern.into();
         self
     }
+}
+
+impl FormBuilderServiceProvider {
+    pub fn money_currency(mut self, currency: impl AsRef<str>) -> Self {
+        let currency = currency.as_ref().to_ascii_uppercase();
+
+        self.settings.money_currency = if currency.is_empty() {
+            DEFAULT_CURRENCY.to_owned()
+        } else {
+            currency
+        };
+        self
+    }
+}
+
+impl FormBuilderServiceProvider {
+    pub fn wysiwyg_editor(mut self, editor: impl Into<String>) -> Self {
+        let editor = editor.into();
+
+        self.settings.wysiwyg_default_editor = if editor.is_empty() {
+            DEFAULT_EDITOR.to_owned()
+        } else {
+            editor
+        };
+        self
+    }
+
+    pub fn wysiwyg_editor_options(
+        mut self,
+        editor: impl Into<String>,
+        options: impl Into<Value>,
+    ) -> Self {
+        let editor = editor.into();
+
+        match options.into() {
+            Value::Null => {
+                self.settings.wysiwyg_editors.shift_remove(&editor);
+            }
+            options => {
+                self.settings.wysiwyg_editors.insert(editor, options);
+            }
+        }
+
+        self
+    }
+
+    pub fn wysiwyg_profile(
+        mut self,
+        profile: impl Into<String>,
+        features: impl IntoIterator<Item = impl Into<String>>,
+    ) -> Self {
+        let profile = profile.into();
+        let features: Vec<String> = features.into_iter().map(Into::into).collect();
+
+        match self
+            .settings
+            .wysiwyg_profiles
+            .iter_mut()
+            .find(|(name, _)| *name == profile)
+        {
+            Some(entry) => entry.1 = features,
+            None => self.settings.wysiwyg_profiles.push((profile, features)),
+        }
+
+        self
+    }
+}
+
+impl FormBuilderServiceProvider {
+    pub fn translatable_locales(
+        mut self,
+        locales: impl IntoIterator<Item = impl Into<String>>,
+    ) -> Self {
+        self.settings.translatable_locales = locales.into_iter().map(Into::into).collect();
+        self
+    }
+
+    pub fn translatable_locale_names(
+        mut self,
+        names: impl IntoIterator<Item = (impl Into<String>, impl Into<String>)>,
+    ) -> Self {
+        self.settings.translatable_locale_names = names
+            .into_iter()
+            .map(|(locale, name)| (locale.into(), name.into()))
+            .collect();
+        self
+    }
+}
+
+fn unique(features: &[String]) -> Vec<String> {
+    let mut unique: Vec<String> = Vec::new();
+
+    for feature in features {
+        if !unique.contains(feature) {
+            unique.push(feature.clone());
+        }
+    }
+
+    unique
+}
+
+fn default_editors() -> Map<String, Value> {
+    let mut editors = Map::new();
+
+    editors.insert(
+        DEFAULT_EDITOR.to_owned(),
+        json!({
+            "theme": "snow",
+            "showSourceButton": true,
+            "modules": {
+                "toolbar": [
+                    [{ "font": [] }, { "size": [] }],
+                    ["bold", "italic", "underline", "strike"],
+                    [{ "color": [] }, { "background": [] }],
+                    [{ "script": "super" }, { "script": "sub" }],
+                    [{ "header": "1" }, { "header": "2" }, "blockquote", "code-block"],
+                    [{ "list": "ordered" }, { "list": "bullet" }, { "indent": "-1" }, { "indent": "+1" }],
+                    ["direction", { "align": [] }],
+                    ["link", "image", "video", "formula"],
+                    ["clean"],
+                ],
+            },
+        }),
+    );
+
+    editors
 }
 
 fn non_empty(text: String) -> Option<String> {

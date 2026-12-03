@@ -1,7 +1,7 @@
 use serde_json::json;
 use tranquil_tools_form_builder::{
-    Checkbox, Checkboxes, Color, Date, DateTime, Email, FormConfig, FormDefinition, Hidden, Number,
-    Password, Select, Tags, Text, Textarea, Time, Toggle,
+    Checkbox, Checkboxes, Color, Date, DateTime, Email, FormConfig, FormDefinition, Hidden, Money,
+    Number, Password, Select, Tags, Text, Textarea, Time, Toggle, Wysiwyg,
 };
 
 pub struct ProfileForm;
@@ -87,6 +87,18 @@ impl FormDefinition for ProfileForm {
                 Tags::make("interests")
                     .label("Interests")
                     .max(5)
+                    .column_span_full(),
+            )
+            .field(
+                Money::make("hourly_rate_cents")
+                    .label("Hourly rate")
+                    .min_value(10)
+                    .max_value(500),
+            )
+            .field(
+                Wysiwyg::make("signature")
+                    .label("Email signature")
+                    .profile("email")
                     .column_span_full(),
             )
             .action("/profile")

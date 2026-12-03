@@ -277,7 +277,7 @@ impl FormConfig {
     }
 
     pub fn get_rules(&self, settings: &FormSettings) -> Result<Vec<(String, Vec<FieldRule>)>> {
-        self.guard_against_field_problems()?;
+        self.guard_against_field_problems(settings)?;
 
         let fields: Vec<&FieldState> = self.field_states().collect();
         let inherited = inherited_visibility(&fields);
@@ -299,14 +299,14 @@ impl FormConfig {
 
         let mut attributes = Vec::new();
 
-        for field in self.field_states() {
+        for field in self.value_states() {
             if let Some(label) = field.validation_label().filter(|_| uses_labels)
                 && !field.name.is_empty()
             {
                 upsert(&mut attributes, field.name.clone(), label.to_owned());
             }
 
-            if let Some((name, label)) = field.entry_attribute() {
+            for (name, label) in field.extra_attributes(settings) {
                 upsert(&mut attributes, name, label);
             }
         }
@@ -333,7 +333,7 @@ impl FormConfig {
     }
 
     pub fn removal_requested(&self, field: &str, input: &Map<String, Value>) -> bool {
-        self.field_states()
+        self.value_states()
             .filter(|state| state.name == field)
             .filter_map(|state| state.remove_flag.as_deref())
             .any(|flag| data::get(input, flag).is_some_and(requests_removal))
@@ -357,7 +357,7 @@ impl FormConfig {
         )
         .await?;
 
-        for field in self.field_states() {
+        for field in self.value_states() {
             if let Some(value) = values.get_mut(&field.name) {
                 *value = field
                     .normalize_value(std::mem::take(value), settings)
@@ -371,7 +371,7 @@ impl FormConfig {
     fn prepared_input(&self, input: &Map<String, Value>) -> Map<String, Value> {
         let mut prepared = input.clone();
 
-        for field in self.field_states() {
+        for field in self.value_states() {
             let Some(prepared_value) =
                 data::get(&prepared, &field.name).and_then(|value| field.prepare_value(value))
             else {
@@ -399,7 +399,7 @@ impl FormConfig {
             settings.check()?;
         }
 
-        self.guard_against_problems()?;
+        self.guard_against_problems(settings)?;
 
         let mut props = Map::new();
 
@@ -453,29 +453,39 @@ impl FormConfig {
     }
 
     fn has_date_fields(&self) -> bool {
-        self.field_states()
-            .any(|field| field.date.is_some() || field.time_picker)
+        self.field_states().any(FieldState::uses_dates)
     }
 
     fn field_states(&self) -> impl Iterator<Item = &FieldState> {
         self.fields.iter().map(|field| &field.state)
     }
 
-    fn guard_against_field_problems(&self) -> Result<()> {
-        match self.field_states().find_map(|field| field.problems.first()) {
-            Some(problem) => Err(Error::Definition(problem.clone())),
+    fn value_states(&self) -> impl Iterator<Item = &FieldState> {
+        self.field_states().filter(|field| field.submits_value())
+    }
+
+    fn guard_against_field_problems(&self, settings: &FormSettings) -> Result<()> {
+        match self
+            .field_states()
+            .find_map(|field| field.definition_problem(settings))
+        {
+            Some(problem) => Err(Error::Definition(problem)),
             None => Ok(()),
         }
     }
 
-    fn guard_against_problems(&self) -> Result<()> {
-        self.guard_against_field_problems()?;
+    fn guard_against_problems(&self, settings: &FormSettings) -> Result<()> {
+        self.guard_against_field_problems(settings)?;
 
         for field in self.field_states() {
             let name = field.name.as_str();
 
             if let Some(problem) = field.problem() {
                 return Err(Error::Definition(problem));
+            }
+
+            if !field.submits_value() {
+                continue;
             }
 
             if RESERVED_FIELD_NAMES.contains(&name) {
@@ -517,7 +527,7 @@ impl FormConfig {
     }
 
     fn nested_values(&self) -> Vec<(String, Value)> {
-        self.field_states()
+        self.value_states()
             .map(|field| field.name.as_str())
             .filter(|name| name.contains('.') && !self.data.contains_key(*name))
             .filter_map(|name| {
@@ -537,7 +547,7 @@ impl FormConfig {
 
         let query = parse_query(query);
 
-        self.field_states()
+        self.value_states()
             .filter_map(|field| {
                 query
                     .get(&field.name)

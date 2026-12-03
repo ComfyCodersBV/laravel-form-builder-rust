@@ -1,5 +1,6 @@
 mod dates;
 mod exclusion;
+mod money;
 mod options;
 mod translate;
 mod types;
@@ -8,6 +9,7 @@ use laravel::validation::{InvalidInput, ValidationError};
 use serde_json::{Map, Value};
 
 use crate::data;
+use crate::php::keys_form_a_list;
 use crate::provider::FormSettings;
 use crate::rule::FieldRule;
 use crate::{Error, Result};
@@ -43,7 +45,7 @@ pub(crate) async fn validated_values(
         .collect();
     let has_entries = |name: &str, rules: &[FieldRule]| {
         lists.contains(&name)
-            && rules.iter().any(|rule| rule.as_named() == Some("array"))
+            && is_array_rule(rules)
             && data::get(&input, name).is_some_and(|value| match value {
                 Value::Array(items) => !items.is_empty(),
                 Value::Object(items) => !items.is_empty(),
@@ -58,15 +60,52 @@ pub(crate) async fn validated_values(
 
     with_entries.sort_by_key(|name| lists.iter().position(|list| list == name));
 
+    let children_of = |name: &str| -> Vec<&str> {
+        exclusion
+            .kept
+            .iter()
+            .filter_map(|(other, _)| other.strip_prefix(name))
+            .filter(|rest| rest.len() > 1 && rest.starts_with('.'))
+            .collect()
+    };
+    let has_nested_rules = |name: &str, rules: &[FieldRule]| {
+        let children = children_of(name);
+
+        !lists.contains(&name)
+            && is_array_rule(rules)
+            && !children.is_empty()
+            && children.iter().all(|child| !child.contains('*'))
+            && data::get(&input, name).is_some_and(|value| !value.is_null())
+    };
+    let (parents, plain): (Vec<_>, Vec<_>) = plain
+        .into_iter()
+        .partition(|(name, rules)| has_nested_rules(name, rules));
+    let plain: Vec<&String> = plain.into_iter().map(|(name, _)| name).collect();
     let mut validated = Map::new();
 
-    for name in plain.into_iter().map(|(name, _)| name).chain(with_entries) {
+    for name in plain.into_iter().chain(with_entries) {
         if let Some(value) = data::get(&input, name) {
             data::set(&mut validated, name, value.clone());
         }
     }
 
+    for (parent, _) in parents {
+        if let Some(Value::Object(children)) = data::get(&validated, parent)
+            && keys_form_a_list(children.keys().map(String::as_str))
+        {
+            let list = Value::Array(children.values().cloned().collect());
+
+            data::set(&mut validated, parent, list);
+        }
+    }
+
     Ok(validated)
+}
+
+fn is_array_rule(rules: &[FieldRule]) -> bool {
+    rules
+        .iter()
+        .any(|rule| matches!(rule.as_named(), Some("array" | "list")))
 }
 
 fn entries_last(errors: InvalidInput, rules: &[(String, Vec<FieldRule>)]) -> InvalidInput {

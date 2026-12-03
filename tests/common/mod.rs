@@ -44,7 +44,13 @@ pub fn themed_app() -> Application {
             .week_starts_on(3)
             .week_numbers(true)
             .marked_dates_url("/calendar/marked")
-            .masked_key_pattern("apikey|secret"),
+            .masked_key_pattern("apikey|secret")
+            .money_currency("gbp")
+            .translatable_locales(["nl", "fy"])
+            .translatable_locale_names([("fy", "Frysk")])
+            .wysiwyg_editor("trix")
+            .wysiwyg_editor_options("trix", json!({ "toolbar": false }))
+            .wysiwyg_profile("email", ["bold", "link", "bold"]),
     )
 }
 
@@ -90,6 +96,7 @@ fn validation_form(name: &str) -> laravel::Result<FormConfig> {
         "selects" => Ok(forms::selects()),
         "choices" => Ok(forms::choices()),
         "tags" => Ok(forms::tags()),
+        "content" => Ok(forms::content()),
         _ => Err(laravel::abort(404)),
     }
 }

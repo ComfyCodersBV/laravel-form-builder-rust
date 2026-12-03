@@ -766,6 +766,41 @@
                 "type": "tags",
                 "max": 5,
                 "columnSpan": "full"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Hourly rate",
+                "name": "hourly_rate_cents",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "EUR",
+                "decimals": 2,
+                "min": 1000,
+                "max": 50000
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Email signature",
+                "name": "signature",
+                "rules": [],
+                "type": "wysiwyg",
+                "editor": "quill",
+                "options": [],
+                "columnSpan": "full",
+                "profile": "email",
+                "features": [
+                    "bold",
+                    "italic",
+                    "underline",
+                    "link",
+                    "list",
+                    "blockquote"
+                ]
             }
         ],
         "formClass": [],
@@ -1330,6 +1365,37 @@
                 "type": "tags",
                 "max": 5,
                 "columnSpan": "full"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Hourly rate",
+                "name": "hourly_rate_cents",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "GBP",
+                "decimals": 2,
+                "min": 1000,
+                "max": 50000
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Email signature",
+                "name": "signature",
+                "rules": [],
+                "type": "wysiwyg",
+                "editor": "trix",
+                "options": [],
+                "columnSpan": "full",
+                "profile": "email",
+                "features": [
+                    "bold",
+                    "link"
+                ]
             }
         ],
         "formClass": [],
@@ -3733,6 +3799,1001 @@
                 ],
                 "type": "keyvalue",
                 "maskedKeyPattern": "apikey|secret"
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": {
+            "wrapper": "space-y-2",
+            "label": "font-bold"
+        },
+        "locale": "nl",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
+    },
+    "content": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {},
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": "Price",
+                "name": "price_cents",
+                "rules": [
+                    "required",
+                    "integer"
+                ],
+                "type": "money",
+                "markRequired": true,
+                "currency": "USD",
+                "decimals": 2,
+                "locale": "en-US",
+                "min": 50,
+                "max": 100000
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Fee",
+                "name": "fee_cents",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "EUR",
+                "decimals": 2,
+                "max": 1250
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "yen",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "JPY",
+                "decimals": 0,
+                "max": 5000
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Dinar",
+                "name": "dinar",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "KWD",
+                "decimals": 3,
+                "locale": "nl",
+                "min": -2500
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "precise",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "EUR",
+                "decimals": 4,
+                "min": 0,
+                "max": 123
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Pounds",
+                "name": "pounds",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "GBP",
+                "decimals": 2,
+                "locale": "en_GB",
+                "max": 500
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "blank_locale",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "EUR",
+                "decimals": 2,
+                "locale": ""
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Translated",
+                "name": "translated",
+                "rules": [],
+                "type": "checkbox",
+                "value": "1",
+                "falseValue": "0"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Title",
+                "name": "title",
+                "rules": [
+                    "required",
+                    "array"
+                ],
+                "type": "translatable",
+                "markRequired": true,
+                "locales": [
+                    {
+                        "value": "en",
+                        "label": "English"
+                    },
+                    {
+                        "value": "nl",
+                        "label": "Dutch"
+                    }
+                ],
+                "defaultLocale": "nl",
+                "requiredLocales": [
+                    "nl"
+                ],
+                "field": {
+                    "label": null,
+                    "rules": [
+                        "max:80"
+                    ],
+                    "type": "text",
+                    "maxlength": 80,
+                    "placeholder": "Title"
+                }
+            },
+            {
+                "condition": "!Array.isArray(form[\"translated\"]) && [\"true\",\"1\"].includes(String(form[\"translated\"] === '' ? null : (form[\"translated\"] ?? null)))",
+                "when": {
+                    "field": "translated",
+                    "values": [
+                        "true",
+                        "1"
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "summary",
+                "rules": [
+                    "required",
+                    "array"
+                ],
+                "type": "translatable",
+                "markRequired": true,
+                "display": "stacked",
+                "locales": [
+                    {
+                        "value": "en",
+                        "label": "EN"
+                    },
+                    {
+                        "value": "nl",
+                        "label": "NL"
+                    },
+                    {
+                        "value": "de",
+                        "label": "DE"
+                    },
+                    {
+                        "value": "pt_BR",
+                        "label": "PT_BR"
+                    },
+                    {
+                        "value": "xx",
+                        "label": "XX"
+                    }
+                ],
+                "defaultLocale": "en",
+                "requiredLocales": [
+                    "nl",
+                    "de"
+                ],
+                "field": {
+                    "label": null,
+                    "rules": [],
+                    "type": "textarea",
+                    "rows": 3
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Slug",
+                "name": "slug",
+                "rules": [
+                    "nullable",
+                    "array"
+                ],
+                "type": "translatable",
+                "markRequired": true,
+                "display": "tabs",
+                "locales": [
+                    {
+                        "value": "en",
+                        "label": "EN"
+                    },
+                    {
+                        "value": "nl",
+                        "label": "NL"
+                    }
+                ],
+                "defaultLocale": "en",
+                "requiredLocales": [
+                    "en",
+                    "nl"
+                ],
+                "field": {
+                    "label": null,
+                    "rules": [
+                        "required"
+                    ],
+                    "type": "text",
+                    "markRequired": true
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "amounts",
+                "rules": [
+                    "nullable",
+                    "array"
+                ],
+                "type": "translatable",
+                "locales": [
+                    {
+                        "value": "en",
+                        "label": "EN"
+                    },
+                    {
+                        "value": "nl",
+                        "label": "NL"
+                    }
+                ],
+                "defaultLocale": "en",
+                "requiredLocales": [],
+                "field": {
+                    "label": null,
+                    "rules": [
+                        "nullable",
+                        "integer"
+                    ],
+                    "type": "money",
+                    "currency": "EUR",
+                    "decimals": 2,
+                    "max": 1000
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Body",
+                "name": "body",
+                "rules": [
+                    "nullable",
+                    "array"
+                ],
+                "type": "translatable",
+                "markRequired": true,
+                "locales": [
+                    {
+                        "value": "en",
+                        "label": "EN"
+                    }
+                ],
+                "defaultLocale": "en",
+                "requiredLocales": [],
+                "field": {
+                    "label": null,
+                    "rules": [],
+                    "type": "text"
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Message",
+                "name": "message",
+                "rules": [
+                    "required"
+                ],
+                "type": "wysiwyg",
+                "markRequired": true,
+                "editor": "quill",
+                "options": {
+                    "theme": "snow",
+                    "showSourceButton": true,
+                    "modules": {
+                        "toolbar": [
+                            [
+                                {
+                                    "font": []
+                                },
+                                {
+                                    "size": []
+                                }
+                            ],
+                            [
+                                "bold",
+                                "italic",
+                                "underline",
+                                "strike"
+                            ],
+                            [
+                                {
+                                    "color": []
+                                },
+                                {
+                                    "background": []
+                                }
+                            ],
+                            [
+                                {
+                                    "script": "super"
+                                },
+                                {
+                                    "script": "sub"
+                                }
+                            ],
+                            [
+                                {
+                                    "header": "1"
+                                },
+                                {
+                                    "header": "2"
+                                },
+                                "blockquote",
+                                "code-block"
+                            ],
+                            [
+                                {
+                                    "list": "ordered"
+                                },
+                                {
+                                    "list": "bullet"
+                                },
+                                {
+                                    "indent": "-1"
+                                },
+                                {
+                                    "indent": "+1"
+                                }
+                            ],
+                            [
+                                "direction",
+                                {
+                                    "align": []
+                                }
+                            ],
+                            [
+                                "link",
+                                "image",
+                                "video",
+                                "formula"
+                            ],
+                            [
+                                "clean"
+                            ]
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "notes",
+                "rules": [],
+                "type": "wysiwyg",
+                "editor": "trix",
+                "options": {
+                    "theme": "snow",
+                    "showSourceButton": true,
+                    "modules": {
+                        "toolbar": [
+                            [
+                                {
+                                    "font": []
+                                },
+                                {
+                                    "size": []
+                                }
+                            ],
+                            [
+                                "bold",
+                                "italic",
+                                "underline",
+                                "strike"
+                            ],
+                            [
+                                {
+                                    "color": []
+                                },
+                                {
+                                    "background": []
+                                }
+                            ],
+                            [
+                                {
+                                    "script": "super"
+                                },
+                                {
+                                    "script": "sub"
+                                }
+                            ],
+                            [
+                                {
+                                    "header": "1"
+                                },
+                                {
+                                    "header": "2"
+                                },
+                                "blockquote",
+                                "code-block"
+                            ],
+                            [
+                                {
+                                    "list": "ordered"
+                                },
+                                {
+                                    "list": "bullet"
+                                },
+                                {
+                                    "indent": "-1"
+                                },
+                                {
+                                    "indent": "+1"
+                                }
+                            ],
+                            [
+                                "direction",
+                                {
+                                    "align": []
+                                }
+                            ],
+                            [
+                                "link",
+                                "image",
+                                "video",
+                                "formula"
+                            ],
+                            [
+                                "clean"
+                            ]
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "styled",
+                "rules": [],
+                "type": "wysiwyg",
+                "editor": "quill",
+                "options": {
+                    "theme": "bubble",
+                    "modules": []
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "mail",
+                "rules": [],
+                "type": "wysiwyg",
+                "editor": "quill",
+                "options": [],
+                "profile": "email",
+                "features": [
+                    "bold",
+                    "italic",
+                    "underline",
+                    "link",
+                    "list",
+                    "blockquote"
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "mail_styled",
+                "rules": [],
+                "type": "wysiwyg",
+                "editor": "quill",
+                "options": {
+                    "theme": "bubble"
+                },
+                "profile": "email",
+                "features": [
+                    "bold",
+                    "italic",
+                    "underline",
+                    "link",
+                    "list",
+                    "blockquote"
+                ]
+            },
+            {
+                "condition": "!Array.isArray(form[\"translated\"]) && [\"true\",\"1\"].includes(String(form[\"translated\"] === '' ? null : (form[\"translated\"] ?? null)))",
+                "when": {
+                    "field": "translated",
+                    "values": [
+                        "true",
+                        "1"
+                    ]
+                },
+                "default": null,
+                "label": "Total",
+                "name": "total",
+                "rules": [],
+                "type": "display",
+                "content": "<b>12</b>",
+                "expression": "form.price_cents / 100"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "ratio",
+                "rules": [],
+                "type": "display",
+                "content": "2.5"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "data",
+                "rules": [],
+                "type": "display",
+                "content": "7"
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": [],
+        "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
+    },
+    "themed_content": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {},
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": "Price",
+                "name": "price_cents",
+                "rules": [
+                    "required",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "USD",
+                "decimals": 2,
+                "locale": "en-US",
+                "min": 50,
+                "max": 100000
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Fee",
+                "name": "fee_cents",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "GBP",
+                "decimals": 2,
+                "max": 1250
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "yen",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "JPY",
+                "decimals": 0,
+                "max": 5000
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Dinar",
+                "name": "dinar",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "KWD",
+                "decimals": 3,
+                "locale": "nl",
+                "min": -2500
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "precise",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "EUR",
+                "decimals": 4,
+                "min": 0,
+                "max": 123
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Pounds",
+                "name": "pounds",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "GBP",
+                "decimals": 2,
+                "locale": "en_GB",
+                "max": 500
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "blank_locale",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "GBP",
+                "decimals": 2,
+                "locale": ""
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Translated",
+                "name": "translated",
+                "rules": [],
+                "type": "checkbox",
+                "value": "1",
+                "falseValue": "0"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Title",
+                "name": "title",
+                "rules": [
+                    "required",
+                    "array"
+                ],
+                "type": "translatable",
+                "locales": [
+                    {
+                        "value": "en",
+                        "label": "English"
+                    },
+                    {
+                        "value": "nl",
+                        "label": "Dutch"
+                    }
+                ],
+                "defaultLocale": "nl",
+                "requiredLocales": [
+                    "nl"
+                ],
+                "field": {
+                    "label": null,
+                    "rules": [
+                        "max:80"
+                    ],
+                    "type": "text",
+                    "maxlength": 80,
+                    "placeholder": "Title"
+                }
+            },
+            {
+                "condition": "!Array.isArray(form[\"translated\"]) && [\"true\",\"1\"].includes(String(form[\"translated\"] === '' ? null : (form[\"translated\"] ?? null)))",
+                "when": {
+                    "field": "translated",
+                    "values": [
+                        "true",
+                        "1"
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "summary",
+                "rules": [
+                    "required",
+                    "array"
+                ],
+                "type": "translatable",
+                "display": "stacked",
+                "locales": [
+                    {
+                        "value": "en",
+                        "label": "EN"
+                    },
+                    {
+                        "value": "nl",
+                        "label": "NL"
+                    },
+                    {
+                        "value": "de",
+                        "label": "DE"
+                    },
+                    {
+                        "value": "pt_BR",
+                        "label": "PT_BR"
+                    },
+                    {
+                        "value": "xx",
+                        "label": "XX"
+                    }
+                ],
+                "defaultLocale": "nl",
+                "requiredLocales": [
+                    "nl",
+                    "de"
+                ],
+                "field": {
+                    "label": null,
+                    "rules": [],
+                    "type": "textarea",
+                    "rows": 3
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Slug",
+                "name": "slug",
+                "rules": [
+                    "nullable",
+                    "array"
+                ],
+                "type": "translatable",
+                "display": "tabs",
+                "locales": [
+                    {
+                        "value": "en",
+                        "label": "EN"
+                    },
+                    {
+                        "value": "nl",
+                        "label": "NL"
+                    }
+                ],
+                "defaultLocale": "nl",
+                "requiredLocales": [
+                    "en",
+                    "nl"
+                ],
+                "field": {
+                    "label": null,
+                    "rules": [
+                        "required"
+                    ],
+                    "type": "text"
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "amounts",
+                "rules": [
+                    "nullable",
+                    "array"
+                ],
+                "type": "translatable",
+                "locales": [
+                    {
+                        "value": "en",
+                        "label": "EN"
+                    },
+                    {
+                        "value": "nl",
+                        "label": "NL"
+                    }
+                ],
+                "defaultLocale": "nl",
+                "requiredLocales": [],
+                "field": {
+                    "label": null,
+                    "rules": [
+                        "nullable",
+                        "integer"
+                    ],
+                    "type": "money",
+                    "currency": "GBP",
+                    "decimals": 2,
+                    "max": 1000
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Body",
+                "name": "body",
+                "rules": [
+                    "nullable",
+                    "array"
+                ],
+                "type": "translatable",
+                "markRequired": true,
+                "locales": [
+                    {
+                        "value": "nl",
+                        "label": "NL"
+                    },
+                    {
+                        "value": "fy",
+                        "label": "FY"
+                    }
+                ],
+                "defaultLocale": "nl",
+                "requiredLocales": [],
+                "field": {
+                    "label": null,
+                    "rules": [],
+                    "type": "text"
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Message",
+                "name": "message",
+                "rules": [
+                    "required"
+                ],
+                "type": "wysiwyg",
+                "editor": "trix",
+                "options": {
+                    "toolbar": false
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "notes",
+                "rules": [],
+                "type": "wysiwyg",
+                "editor": "trix",
+                "options": {
+                    "toolbar": false
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "styled",
+                "rules": [],
+                "type": "wysiwyg",
+                "editor": "quill",
+                "options": {
+                    "theme": "bubble",
+                    "modules": []
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "mail",
+                "rules": [],
+                "type": "wysiwyg",
+                "editor": "trix",
+                "options": [],
+                "profile": "email",
+                "features": [
+                    "bold",
+                    "link"
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "mail_styled",
+                "rules": [],
+                "type": "wysiwyg",
+                "editor": "trix",
+                "options": {
+                    "theme": "bubble"
+                },
+                "profile": "email",
+                "features": [
+                    "bold",
+                    "link"
+                ]
+            },
+            {
+                "condition": "!Array.isArray(form[\"translated\"]) && [\"true\",\"1\"].includes(String(form[\"translated\"] === '' ? null : (form[\"translated\"] ?? null)))",
+                "when": {
+                    "field": "translated",
+                    "values": [
+                        "true",
+                        "1"
+                    ]
+                },
+                "default": null,
+                "label": "Total",
+                "name": "total",
+                "rules": [],
+                "type": "display",
+                "content": "<b>12</b>",
+                "expression": "form.price_cents / 100"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "ratio",
+                "rules": [],
+                "type": "display",
+                "content": "2.5"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "data",
+                "rules": [],
+                "type": "display",
+                "content": "7"
             }
         ],
         "formClass": [],

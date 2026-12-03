@@ -1,6 +1,7 @@
 use serde::{Serialize, Serializer};
 
 use crate::date::{AvailableDate, DateBounds};
+use crate::money::MoneyBounds;
 use crate::option::{DependentOption, DisabledOption};
 
 const PRESENCE_RULES: [&str; 4] = ["filled", "nullable", "required", "sometimes"];
@@ -24,6 +25,7 @@ pub enum FieldRule {
     DateBounds(DateBounds),
     DependentOption(DependentOption),
     DisabledOption(DisabledOption),
+    MoneyBounds(MoneyBounds),
 }
 
 impl FieldRule {
@@ -50,6 +52,7 @@ impl FieldRule {
             Self::DateBounds(_) => "date_bounds",
             Self::DependentOption(_) => "dependent_option",
             Self::DisabledOption(_) => "disabled_option",
+            Self::MoneyBounds(_) => "money_bounds",
         }
     }
 
@@ -80,6 +83,7 @@ impl Serialize for FieldRule {
             Self::Named(rule) => serializer.serialize_str(rule),
             Self::DependentOption(rule) => rule.serialize(serializer),
             Self::DisabledOption(rule) => rule.serialize(serializer),
+            Self::MoneyBounds(rule) => rule.serialize(serializer),
             _ => serializer.serialize_str(self.name()),
         }
     }
@@ -106,6 +110,12 @@ impl From<DependentOption> for FieldRule {
 impl From<DisabledOption> for FieldRule {
     fn from(rule: DisabledOption) -> Self {
         Self::DisabledOption(rule)
+    }
+}
+
+impl From<MoneyBounds> for FieldRule {
+    fn from(rule: MoneyBounds) -> Self {
+        Self::MoneyBounds(rule)
     }
 }
 

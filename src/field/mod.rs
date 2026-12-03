@@ -1,7 +1,9 @@
 mod check;
 mod choice;
 mod date;
+mod display;
 mod key_value;
+mod money;
 mod number;
 mod plain;
 mod radio;
@@ -9,6 +11,8 @@ mod select;
 mod tags;
 mod text;
 mod time;
+mod translatable;
+mod wysiwyg;
 
 use std::marker::PhantomData;
 
@@ -22,10 +26,13 @@ use crate::rule::{FieldRule, presence_first};
 use crate::translations::field_translation;
 use date::DateOptions;
 use key_value::add_masked_key_pattern;
+use money::{MoneyOptions, normalize_money};
 use radio::radio_schema;
 use select::SelectOptions;
 use tags::{TagsOptions, normalize_tags};
 use time::{add_time_defaults, time_rules};
+use translatable::TranslatableOptions;
+use wysiwyg::WysiwygOptions;
 
 pub use check::Checkable;
 pub use choice::{Choice, Inline};
@@ -47,9 +54,11 @@ pub mod kind {
     pub struct Color;
     pub struct Date;
     pub struct DateTime;
+    pub struct Display;
     pub struct Email;
     pub struct Hidden;
     pub struct KeyValue;
+    pub struct Money;
     pub struct Number;
     pub struct Password;
     pub struct Radio;
@@ -59,6 +68,8 @@ pub mod kind {
     pub struct Textarea;
     pub struct Time;
     pub struct Toggle;
+    pub struct Translatable;
+    pub struct Wysiwyg;
 }
 
 #[must_use]
@@ -97,6 +108,10 @@ pub(crate) enum Variant {
     Radio,
     Tags(TagsOptions),
     KeyValue,
+    Display,
+    Money(MoneyOptions),
+    Wysiwyg(WysiwygOptions),
+    Translatable(Box<TranslatableOptions>),
 }
 
 #[derive(Debug, Clone)]
@@ -236,6 +251,11 @@ impl<K> Field<K> {
     }
 
     pub fn required(mut self, required: bool) -> Self {
+        if let Variant::Translatable(translatable) = &mut self.state.variant {
+            translatable.required = required;
+            return self;
+        }
+
         if required {
             self.state.rules.push(FieldRule::from("required"));
         }
@@ -352,15 +372,25 @@ impl<K> Field<K> {
 
 impl FieldState {
     fn marks_required(&self, settings: &FormSettings) -> bool {
+        if !self.submits_value() {
+            return false;
+        }
+
         if let Some(mark) = self.mark_required {
             return mark;
         }
 
-        settings.required_indicator()
-            && self
-                .rules
-                .iter()
-                .any(|rule| rule.as_named() == Some("required"))
+        if !settings.required_indicator() {
+            return false;
+        }
+
+        if let Variant::Translatable(translatable) = &self.variant {
+            return !translatable.required_locales(settings).is_empty();
+        }
+
+        self.rules
+            .iter()
+            .any(|rule| rule.as_named() == Some("required"))
     }
 
     pub(crate) fn schema(
@@ -424,6 +454,11 @@ impl FieldState {
         match &self.variant {
             Variant::Select(select) => select.extend_schema(&mut schema, &self.attributes),
             Variant::Radio => radio_schema(&mut schema),
+            Variant::Money(money) => money.extend_schema(&mut schema, settings),
+            Variant::Wysiwyg(wysiwyg) => wysiwyg.extend_schema(&mut schema, settings),
+            Variant::Translatable(translatable) => {
+                translatable.extend_schema(&mut schema, settings);
+            }
             _ => {}
         }
 
@@ -432,7 +467,15 @@ impl FieldState {
 }
 
 impl FieldState {
+    pub(crate) fn submits_value(&self) -> bool {
+        !matches!(self.variant, Variant::Display)
+    }
+
     pub(crate) fn field_rules(&self, settings: &FormSettings) -> Vec<FieldRule> {
+        if !self.submits_value() {
+            return Vec::new();
+        }
+
         if self.time_picker {
             return time_rules(&self.rules);
         }
@@ -447,6 +490,8 @@ impl FieldState {
                     .collect();
             }
             Variant::Tags(tags) => return tags.rules(&self.rules),
+            Variant::Money(money) => return money.rules(&self.rules, settings),
+            Variant::Translatable(translatable) => return translatable.rules(&self.rules),
             _ => {}
         }
 
@@ -466,8 +511,11 @@ impl FieldState {
         value: Value,
         settings: &FormSettings,
     ) -> Result<Value, String> {
-        if matches!(self.variant, Variant::Tags(_)) {
-            return Ok(normalize_tags(value));
+        match &self.variant {
+            Variant::Tags(_) => return Ok(normalize_tags(value)),
+            Variant::Money(_) => return normalize_money(value),
+            Variant::Translatable(translatable) => return translatable.normalize(value, settings),
+            _ => {}
         }
 
         match &self.date {
@@ -494,19 +542,51 @@ impl FieldState {
         self.label.as_deref().filter(|label| !label.is_empty())
     }
 
-    pub(crate) fn entry_attribute(&self) -> Option<(String, String)> {
-        if !matches!(self.variant, Variant::Tags(_)) || self.name.is_empty() {
-            return None;
+    pub(crate) fn extra_attributes(&self, settings: &FormSettings) -> Vec<(String, String)> {
+        if let Variant::Translatable(translatable) = &self.variant {
+            return translatable.attributes(&self.name, self.label.as_deref(), settings);
         }
 
-        let label = self.label.as_ref().filter(|label| !label.is_empty())?;
+        if !matches!(self.variant, Variant::Tags(_)) || self.name.is_empty() {
+            return Vec::new();
+        }
 
-        Some((format!("{}.*", self.name), label.clone()))
+        let Some(label) = self.label.as_ref().filter(|label| !label.is_empty()) else {
+            return Vec::new();
+        };
+
+        vec![(format!("{}.*", self.name), label.clone())]
+    }
+
+    pub(crate) fn uses_dates(&self) -> bool {
+        if let Variant::Translatable(translatable) = &self.variant {
+            return translatable.inner().is_some_and(FieldState::uses_dates);
+        }
+
+        self.date.is_some() || self.time_picker
     }
 
     pub(crate) fn problem(&self) -> Option<String> {
         match &self.variant {
             Variant::Select(select) => select.problem(&self.name, &self.attributes),
+            Variant::Translatable(translatable) => {
+                translatable.inner().and_then(FieldState::problem)
+            }
+            _ => None,
+        }
+    }
+
+    pub(crate) fn definition_problem(&self, settings: &FormSettings) -> Option<String> {
+        if let Some(problem) = self.problems.first() {
+            return Some(problem.clone());
+        }
+
+        match &self.variant {
+            Variant::Wysiwyg(wysiwyg) => wysiwyg.problem(&self.name, settings),
+            Variant::Money(money) => money.problem(&self.name, settings),
+            Variant::Translatable(translatable) => translatable
+                .inner()
+                .and_then(|inner| inner.definition_problem(settings)),
             _ => None,
         }
     }
@@ -517,6 +597,10 @@ impl FieldState {
         settings: &FormSettings,
     ) -> Vec<(String, Vec<FieldRule>)> {
         let mut rules = Vec::new();
+
+        if !self.submits_value() {
+            return rules;
+        }
 
         if !self.name.is_empty() {
             rules.push((self.name.clone(), self.field_rules(settings)));
@@ -533,6 +617,10 @@ impl FieldState {
             && !self.name.is_empty()
         {
             rules.push((format!("{}.*", self.name), tags.entry_rules()));
+        }
+
+        if let Variant::Translatable(translatable) = &self.variant {
+            rules.extend(translatable.nested_rules(&self.name, settings));
         }
 
         let exclusions: Vec<FieldRule> = self
@@ -577,6 +665,7 @@ impl FieldState {
         match &self.variant {
             Variant::Select(_) => self.add_select_defaults(&mut attributes, settings.locale()),
             Variant::KeyValue => add_masked_key_pattern(&mut attributes, settings),
+            Variant::Wysiwyg(wysiwyg) => wysiwyg.add_defaults(&mut attributes, settings),
             _ => {}
         }
 

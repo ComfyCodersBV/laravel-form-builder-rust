@@ -85,7 +85,9 @@
             "contact_by": [
                 "email"
             ],
-            "interests": "rust, laravel; rust"
+            "interests": "rust, laravel; rust",
+            "hourly_rate_cents": "2500",
+            "signature": "<p><b>Ada</b></p>"
         },
         {
             "name": "Augusta Ada King, Countess of Lovelace, daughter of Lord Byron, who wrote the first published algorithm",
@@ -104,7 +106,8 @@
                 "d",
                 "e",
                 "f"
-            ]
+            ],
+            "hourly_rate_cents": 900
         },
         {
             "name": "Ada",
@@ -546,6 +549,374 @@
             "meta": {
                 "k": "v"
             }
+        }
+    ],
+    "content": [
+        {},
+        {
+            "price_cents": "50",
+            "fee_cents": 1250,
+            "yen": "5000",
+            "dinar": -2500,
+            "precise": "12346",
+            "pounds": 500,
+            "title": {
+                "en": "Hello",
+                "nl": "Hallo",
+                "fr": "Bonjour"
+            },
+            "slug": {
+                "en": "hello",
+                "nl": "hallo"
+            },
+            "amounts": {
+                "en": "1000",
+                "nl": null
+            },
+            "message": "<p>Hi <b>there</b></p><script>alert(1)</script>",
+            "notes": "<p>Note</p>",
+            "total": "sent anyway",
+            "data": "sent anyway"
+        },
+        {
+            "price_cents": "50",
+            "fee_cents": 1250,
+            "yen": "5000",
+            "dinar": -2500,
+            "precise": "100",
+            "pounds": 500,
+            "title": {
+                "en": "Hello",
+                "nl": "Hallo",
+                "fr": "Bonjour"
+            },
+            "slug": {
+                "en": "hello",
+                "nl": "hallo"
+            },
+            "amounts": {
+                "en": "1000",
+                "nl": null
+            },
+            "message": "<p>Hi <b>there</b></p><script>alert(1)</script>",
+            "notes": "<p>Note</p>",
+            "total": "sent anyway",
+            "data": "sent anyway"
+        },
+        {
+            "price_cents": 100001,
+            "fee_cents": "1251",
+            "yen": 5001,
+            "dinar": "-2501",
+            "precise": "-1",
+            "pounds": "501",
+            "title": {
+                "en": "Hello"
+            },
+            "slug": {
+                "en": "hello"
+            },
+            "amounts": {
+                "en": "1001"
+            },
+            "message": "<p>Hi</p>"
+        },
+        {
+            "price_cents": "49",
+            "fee_cents": "12.50",
+            "yen": "abc",
+            "translated": "1",
+            "title": {
+                "nl": "Hallo",
+                "en": "x"
+            },
+            "summary": {
+                "en": "Sum"
+            },
+            "slug": {
+                "en": "s",
+                "nl": "s"
+            },
+            "message": "x"
+        },
+        {
+            "price_cents": 0,
+            "translated": "1",
+            "title": "Hello",
+            "summary": {
+                "nl": "Sam",
+                "de": "Summe"
+            },
+            "slug": {
+                "en": "s",
+                "nl": "s"
+            },
+            "message": "x",
+            "body": {
+                "en": "Body",
+                "nl": "Lijf",
+                "fy": "Liif"
+            }
+        },
+        {
+            "price_cents": "50",
+            "fee_cents": 1250,
+            "yen": "5000",
+            "dinar": -2500,
+            "precise": "100",
+            "pounds": 500,
+            "title": {
+                "en": "Hello",
+                "nl": "Hallo",
+                "fr": "Bonjour"
+            },
+            "slug": {
+                "en": "hello",
+                "nl": "hallo"
+            },
+            "amounts": [
+                "1000",
+                "5"
+            ],
+            "message": "<p>Hi <b>there</b></p><script>alert(1)</script>",
+            "notes": "<p>Note</p>",
+            "total": "sent anyway",
+            "data": "sent anyway",
+            "summary": null
+        },
+        {
+            "price_cents": "50",
+            "fee_cents": "-0",
+            "yen": "-0",
+            "dinar": "12\n",
+            "precise": "100",
+            "pounds": 500,
+            "title": {
+                "en": "Hello",
+                "nl": "Hallo",
+                "fr": "Bonjour"
+            },
+            "slug": {
+                "en": "hello",
+                "nl": "hallo"
+            },
+            "amounts": {
+                "en": "1000",
+                "nl": null
+            },
+            "message": "<p>Hi <b>there</b></p><script>alert(1)</script>",
+            "notes": "<p>Note</p>",
+            "total": "sent anyway",
+            "data": "sent anyway"
+        },
+        {
+            "price_cents": "99999999999999999999",
+            "fee_cents": "-99999999999999999999",
+            "yen": "5000",
+            "dinar": "-2501\n",
+            "precise": "100",
+            "pounds": 500,
+            "title": {
+                "en": "Hello",
+                "nl": "Hallo",
+                "fr": "Bonjour"
+            },
+            "slug": {
+                "en": "hello",
+                "nl": "hallo"
+            },
+            "amounts": {
+                "en": "1000",
+                "nl": null
+            },
+            "message": "<p>Hi <b>there</b></p><script>alert(1)</script>",
+            "notes": "<p>Note</p>",
+            "total": "sent anyway",
+            "data": "sent anyway"
+        }
+    ],
+    "themed_content": [
+        {},
+        {
+            "price_cents": "50",
+            "fee_cents": 1250,
+            "yen": "5000",
+            "dinar": -2500,
+            "precise": "12346",
+            "pounds": 500,
+            "title": {
+                "en": "Hello",
+                "nl": "Hallo",
+                "fr": "Bonjour"
+            },
+            "slug": {
+                "en": "hello",
+                "nl": "hallo"
+            },
+            "amounts": {
+                "en": "1000",
+                "nl": null
+            },
+            "message": "<p>Hi <b>there</b></p><script>alert(1)</script>",
+            "notes": "<p>Note</p>",
+            "total": "sent anyway",
+            "data": "sent anyway"
+        },
+        {
+            "price_cents": "50",
+            "fee_cents": 1250,
+            "yen": "5000",
+            "dinar": -2500,
+            "precise": "100",
+            "pounds": 500,
+            "title": {
+                "en": "Hello",
+                "nl": "Hallo",
+                "fr": "Bonjour"
+            },
+            "slug": {
+                "en": "hello",
+                "nl": "hallo"
+            },
+            "amounts": {
+                "en": "1000",
+                "nl": null
+            },
+            "message": "<p>Hi <b>there</b></p><script>alert(1)</script>",
+            "notes": "<p>Note</p>",
+            "total": "sent anyway",
+            "data": "sent anyway"
+        },
+        {
+            "price_cents": 100001,
+            "fee_cents": "1251",
+            "yen": 5001,
+            "dinar": "-2501",
+            "precise": "-1",
+            "pounds": "501",
+            "title": {
+                "en": "Hello"
+            },
+            "slug": {
+                "en": "hello"
+            },
+            "amounts": {
+                "en": "1001"
+            },
+            "message": "<p>Hi</p>"
+        },
+        {
+            "price_cents": "49",
+            "fee_cents": "12.50",
+            "yen": "abc",
+            "translated": "1",
+            "title": {
+                "nl": "Hallo",
+                "en": "x"
+            },
+            "summary": {
+                "en": "Sum"
+            },
+            "slug": {
+                "en": "s",
+                "nl": "s"
+            },
+            "message": "x"
+        },
+        {
+            "price_cents": 0,
+            "translated": "1",
+            "title": "Hello",
+            "summary": {
+                "nl": "Sam",
+                "de": "Summe"
+            },
+            "slug": {
+                "en": "s",
+                "nl": "s"
+            },
+            "message": "x",
+            "body": {
+                "en": "Body",
+                "nl": "Lijf",
+                "fy": "Liif"
+            }
+        },
+        {
+            "price_cents": "50",
+            "fee_cents": 1250,
+            "yen": "5000",
+            "dinar": -2500,
+            "precise": "100",
+            "pounds": 500,
+            "title": {
+                "en": "Hello",
+                "nl": "Hallo",
+                "fr": "Bonjour"
+            },
+            "slug": {
+                "en": "hello",
+                "nl": "hallo"
+            },
+            "amounts": [
+                "1000",
+                "5"
+            ],
+            "message": "<p>Hi <b>there</b></p><script>alert(1)</script>",
+            "notes": "<p>Note</p>",
+            "total": "sent anyway",
+            "data": "sent anyway",
+            "summary": null
+        },
+        {
+            "price_cents": "50",
+            "fee_cents": "-0",
+            "yen": "-0",
+            "dinar": "12\n",
+            "precise": "100",
+            "pounds": 500,
+            "title": {
+                "en": "Hello",
+                "nl": "Hallo",
+                "fr": "Bonjour"
+            },
+            "slug": {
+                "en": "hello",
+                "nl": "hallo"
+            },
+            "amounts": {
+                "en": "1000",
+                "nl": null
+            },
+            "message": "<p>Hi <b>there</b></p><script>alert(1)</script>",
+            "notes": "<p>Note</p>",
+            "total": "sent anyway",
+            "data": "sent anyway"
+        },
+        {
+            "price_cents": "99999999999999999999",
+            "fee_cents": "-99999999999999999999",
+            "yen": "5000",
+            "dinar": "-2501\n",
+            "precise": "100",
+            "pounds": 500,
+            "title": {
+                "en": "Hello",
+                "nl": "Hallo",
+                "fr": "Bonjour"
+            },
+            "slug": {
+                "en": "hello",
+                "nl": "hallo"
+            },
+            "amounts": {
+                "en": "1000",
+                "nl": null
+            },
+            "message": "<p>Hi <b>there</b></p><script>alert(1)</script>",
+            "notes": "<p>Note</p>",
+            "total": "sent anyway",
+            "data": "sent anyway"
         }
     ]
 }
