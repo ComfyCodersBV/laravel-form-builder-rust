@@ -14,15 +14,19 @@ pub(crate) async fn validated_values(
     attributes: &[(String, String)],
     mut input: Map<String, Value>,
 ) -> std::result::Result<Map<String, Value>, ValidationError> {
-    let rules = exclusion::exclude(rules, &mut input)
-        .map_err(|problem| failure(Error::Definition(problem)))?;
-    let validator = translate::validator(&rules, attributes).map_err(failure)?;
+    let exclusion =
+        exclusion::exclude(rules, &input).map_err(|problem| failure(Error::Definition(problem)))?;
+    let validator = translate::validator(&exclusion.kept, attributes).map_err(failure)?;
 
     validator.validate(&input).await?;
 
+    for name in &exclusion.excluded {
+        data::forget(&mut input, name);
+    }
+
     let mut validated = Map::new();
 
-    for (name, _) in &rules {
+    for (name, _) in &exclusion.kept {
         if let Some(value) = data::get(&input, name) {
             data::set(&mut validated, name, value.clone());
         }

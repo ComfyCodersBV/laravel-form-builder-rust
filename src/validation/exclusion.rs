@@ -4,10 +4,15 @@ use crate::data;
 use crate::php::loosely_equal;
 use crate::rule::FieldRule;
 
+pub(crate) struct Exclusion {
+    pub(crate) kept: Vec<(String, Vec<FieldRule>)>,
+    pub(crate) excluded: Vec<String>,
+}
+
 pub(crate) fn exclude(
     rules: Vec<(String, Vec<FieldRule>)>,
-    input: &mut Map<String, Value>,
-) -> std::result::Result<Vec<(String, Vec<FieldRule>)>, String> {
+    input: &Map<String, Value>,
+) -> std::result::Result<Exclusion, String> {
     let boolean_fields: Vec<String> = rules
         .iter()
         .filter(|(_, field_rules)| field_rules.iter().any(|rule| rule.name() == "boolean"))
@@ -33,7 +38,6 @@ pub(crate) fn exclude(
         }
 
         if excludes {
-            data::forget(input, &name);
             excluded.push(name);
             continue;
         }
@@ -46,7 +50,7 @@ pub(crate) fn exclude(
         kept.push((name, field_rules));
     }
 
-    Ok(kept)
+    Ok(Exclusion { kept, excluded })
 }
 
 fn is_exclusion(rule: &FieldRule) -> bool {
@@ -138,8 +142,8 @@ mod tests {
     use super::exclude;
     use crate::rule::FieldRule;
 
-    fn excluded(rules: &[(&str, &[&str])], input: Value) -> (Vec<String>, Value) {
-        let Value::Object(mut input) = input else {
+    fn kept(rules: &[(&str, &[&str])], input: Value) -> Vec<String> {
+        let Value::Object(input) = input else {
             unreachable!();
         };
         let rules = rules
@@ -152,38 +156,38 @@ mod tests {
             })
             .collect();
 
-        let kept = exclude(rules, &mut input)
+        exclude(rules, &input)
             .unwrap()
+            .kept
             .into_iter()
             .map(|(name, _)| name)
-            .collect();
-
-        (kept, Value::Object(input))
+            .collect()
     }
 
     #[test]
-    fn it_excludes_like_laravel_and_forgets_the_value() {
+    fn it_excludes_like_laravel_against_the_posted_values() {
         let rules: &[(&str, &[&str])] = &[
             ("action", &[]),
             ("destination", &["exclude_unless:action,rebook", "required"]),
             ("note", &["exclude_if:action,return"]),
             ("always", &["exclude"]),
+            ("after", &["exclude_unless:always,1"]),
+            ("always.nested", &[]),
         ];
 
-        let (kept, input) = excluded(
+        let names = kept(
             rules,
             json!({ "action": "return", "destination": "Lyon", "note": "x", "always": 1 }),
         );
 
-        assert_eq!(kept, ["action"]);
-        assert_eq!(input, json!({ "action": "return" }));
+        assert_eq!(names, ["action", "after"]);
     }
 
     #[test]
     fn it_matches_booleans_strictly_and_numbers_loosely() {
         let rules: &[(&str, &[&str])] = &[("extra_number", &["exclude_unless:extra,true,1"])];
 
-        for (sent, kept) in [
+        for (sent, validated) in [
             (json!(true), true),
             (json!("1"), true),
             (json!(1), true),
@@ -192,12 +196,12 @@ mod tests {
             (json!("0"), false),
             (json!(null), false),
         ] {
-            let (names, _) = excluded(rules, json!({ "extra": sent, "extra_number": "x" }));
+            let names = kept(rules, json!({ "extra": sent, "extra_number": "x" }));
 
-            assert_eq!(names.len() == 1, kept, "extra = {sent}");
+            assert_eq!(names.len() == 1, validated, "extra = {sent}");
         }
 
-        let (names, _) = excluded(rules, Value::Object(Map::new()));
+        let names = kept(rules, Value::Object(Map::new()));
 
         assert!(names.is_empty());
     }
@@ -209,8 +213,8 @@ mod tests {
             ("detail", &["exclude_unless:flag,false"]),
         ];
 
-        let (with_zero, _) = excluded(rules, json!({ "flag": "0", "detail": "x" }));
-        let (with_one, _) = excluded(rules, json!({ "flag": "1", "detail": "x" }));
+        let with_zero = kept(rules, json!({ "flag": "0", "detail": "x" }));
+        let with_one = kept(rules, json!({ "flag": "1", "detail": "x" }));
 
         assert_eq!(with_zero, ["flag", "detail"]);
         assert_eq!(with_one, ["flag"]);
