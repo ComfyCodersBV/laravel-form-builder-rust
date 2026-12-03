@@ -43,3 +43,4 @@ All notable changes to `tranquil-tools-form-builder` will be documented in this 
 * `validate` answers a precognitive request, such as the step check of a form with `validate_steps`, as Laravel's `HandlePrecognitiveRequests` middleware does: it validates only the fields in `Precognition-Validate-Only` and returns a `204` when they are valid, so a handler that calls `validate` before it saves does not save the form.
 * A tags field with a label that its condition hides is left out of validation, instead of failing with a `500`.
 * The demo profile form shows its fields in sections, with a public profile section that hides while the profile is private, and the demo has a booking wizard in steps that checks each step on the server.
+* The `422` of an invalid precognitive request has the `Precognition: true` and `Vary: Precognition` headers, as in Laravel.

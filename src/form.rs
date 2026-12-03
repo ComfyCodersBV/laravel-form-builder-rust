@@ -328,12 +328,23 @@ impl FormConfig {
             })
             .await;
 
-        match (result, &self.error_bag, precognition) {
-            (Err(ValidationError::Invalid(errors)), Some(bag), _) => {
+        let result = match (result, &self.error_bag) {
+            (Err(ValidationError::Invalid(errors)), Some(bag)) => {
                 Err(ValidationError::Invalid(errors.for_form(bag.clone())))
             }
-            (Ok(_), _, Some(_)) => Err(ValidationError::Failed(Precognition::success())),
-            (result, _, _) => result,
+            (result, _) => result,
+        };
+
+        if precognition.is_none() {
+            return result;
+        }
+
+        match result {
+            Ok(_) => Err(ValidationError::Failed(Precognition::success())),
+            Err(ValidationError::Invalid(errors)) => {
+                Err(ValidationError::Failed(Precognition::invalid(errors)))
+            }
+            Err(failed) => Err(failed),
         }
     }
 

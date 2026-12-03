@@ -45,6 +45,8 @@ async fn a_step_check_validates_only_the_fields_of_that_step(app: Application) {
         .json(json!({ "date": "", "email": "nope" }))
         .await
         .assert_status(422)
+        .assert_header("Precognition", "true")
+        .assert_header("Vary", "Precognition")
         .assert_exact_json(json!({
             "message": "The name field is required. (and 1 more error)",
             "errors": {

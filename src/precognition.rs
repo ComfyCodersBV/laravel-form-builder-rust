@@ -1,4 +1,5 @@
 use laravel::http::Request;
+use laravel::validation::InvalidInput;
 
 const PRECOGNITION: &str = "Precognition";
 const PRECOGNITION_SUCCESS: &str = "Precognition-Success";
@@ -40,6 +41,12 @@ impl Precognition {
         laravel::abort(204)
             .with_header(PRECOGNITION, "true")
             .with_header(PRECOGNITION_SUCCESS, "true")
+            .with_header(VARY, PRECOGNITION)
+    }
+
+    pub(crate) fn invalid(errors: InvalidInput) -> laravel::Error {
+        laravel::Error::from(errors)
+            .with_header(PRECOGNITION, "true")
             .with_header(VARY, PRECOGNITION)
     }
 }
