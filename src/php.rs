@@ -62,6 +62,57 @@ pub(crate) fn numeric_string(text: &str) -> Option<f64> {
     trimmed.parse::<f64>().ok()
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum PhpNumber {
+    Integer(i64),
+    Overflowed(f64),
+    Float(f64),
+}
+
+pub(crate) fn php_number(text: &str) -> Option<PhpNumber> {
+    let value = numeric_string(text)?;
+    let trimmed = text.trim_matches(|character: char| " \t\n\r\x0B\x0C".contains(character));
+
+    if trimmed.contains(['.', 'e', 'E']) {
+        return Some(PhpNumber::Float(value));
+    }
+
+    Some(
+        trimmed
+            .parse::<i64>()
+            .map_or(PhpNumber::Overflowed(value), PhpNumber::Integer),
+    )
+}
+
+pub(crate) fn loosely_equal_strings(left: &str, right: &str) -> bool {
+    let (Some(left_number), Some(right_number)) = (php_number(left), php_number(right)) else {
+        return left == right;
+    };
+
+    match (left_number, right_number) {
+        (PhpNumber::Integer(left), PhpNumber::Integer(right)) => left == right,
+        (PhpNumber::Integer(_), PhpNumber::Overflowed(_))
+        | (PhpNumber::Overflowed(_), PhpNumber::Integer(_)) => false,
+        (PhpNumber::Overflowed(left_value), PhpNumber::Overflowed(right_value))
+            if left_value == right_value =>
+        {
+            left == right
+        }
+        (PhpNumber::Integer(integer), PhpNumber::Float(float))
+        | (PhpNumber::Float(float), PhpNumber::Integer(integer)) => integer as f64 == float,
+        (
+            PhpNumber::Float(left_value) | PhpNumber::Overflowed(left_value),
+            PhpNumber::Float(right_value) | PhpNumber::Overflowed(right_value),
+        ) => {
+            if left_value == right_value && !left_value.is_finite() {
+                return left == right;
+            }
+
+            left_value == right_value
+        }
+    }
+}
+
 pub(crate) fn truthy(value: &Value) -> bool {
     match value {
         Value::Null => false,
@@ -78,12 +129,7 @@ pub(crate) fn loosely_equal(value: &Value, other: &Value) -> bool {
         (Value::Bool(_), _) | (_, Value::Bool(_)) => truthy(value) == truthy(other),
         (Value::Null, Value::Null) => true,
         (Value::Null, _) | (_, Value::Null) => !truthy(value) && !truthy(other),
-        (Value::String(left), Value::String(right)) => {
-            match (numeric_string(left), numeric_string(right)) {
-                (Some(left), Some(right)) => left == right,
-                _ => left == right,
-            }
-        }
+        (Value::String(left), Value::String(right)) => loosely_equal_strings(left, right),
         (Value::Number(number), Value::String(text))
         | (Value::String(text), Value::Number(number)) => {
             match (number.as_f64(), numeric_string(text)) {
@@ -185,8 +231,8 @@ mod tests {
     use serde_json::json;
 
     use super::{
-        array_key, empty_objects_as_lists, loosely_equal, numeric_string, php_arrays,
-        php_float_string,
+        array_key, empty_objects_as_lists, loosely_equal, loosely_equal_strings, numeric_string,
+        php_arrays, php_float_string,
     };
 
     #[test]
@@ -209,6 +255,46 @@ mod tests {
         assert!(!loosely_equal(&json!("abc"), &json!("ABC")));
         assert!(!loosely_equal(&json!(0), &json!("a")));
         assert!(!loosely_equal(&json!(["a"]), &json!("a")));
+    }
+
+    #[test]
+    fn it_compares_numeric_strings_like_php_8() {
+        let cases = [
+            ("9007199254740992", "9007199254740993", false),
+            ("9223372036854775808", "9223372036854775809", false),
+            ("9223372036854775808", "9223372036854775808 ", false),
+            ("9223372036854775808", " 9223372036854775808", false),
+            ("09223372036854775808", "9223372036854775808", false),
+            ("9223372036854775807", "9223372036854775808", false),
+            ("9223372036854775808", "9.223372036854775808e18", true),
+            ("9007199254740993", "9007199254740992.0", true),
+            ("1", "01", true),
+            ("1", "1.0", true),
+            ("1", " 1", true),
+            ("1", "1 ", true),
+            ("+1", "1", true),
+            ("-0", "0", true),
+            ("1e999", "2e999", false),
+            ("1e999", "1e999", true),
+            ("-9223372036854775808", "-9223372036854775808.0", true),
+            ("-9223372036854775809", "-9223372036854775810", false),
+            ("9223372036854775807", "09223372036854775807", true),
+            ("1e3", "1000", true),
+            ("-9223372036854775809", "9223372036854775809", false),
+        ];
+
+        for (left, right, equal) in cases {
+            assert_eq!(
+                loosely_equal_strings(left, right),
+                equal,
+                "{left:?} == {right:?}"
+            );
+            assert_eq!(
+                loosely_equal_strings(right, left),
+                equal,
+                "{right:?} == {left:?}"
+            );
+        }
     }
 
     #[test]

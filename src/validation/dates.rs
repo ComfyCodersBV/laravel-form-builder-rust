@@ -6,7 +6,7 @@ use laravel::validation::{Field, InputValue, Message, RuleError, ValidationRule}
 
 use crate::date::{AvailableDate, Crossed, DateBounds};
 use crate::moment::{Parsed, local_timestamp, parse};
-use crate::php::numeric_string;
+use crate::php::loosely_equal_strings;
 
 pub(crate) struct Availability {
     pub(crate) rule: AvailableDate,
@@ -87,7 +87,7 @@ impl ValidationRule for DateFormat {
             self.formats.iter().any(|format| {
                 Parsed::from_format(format, &text)
                     .and_then(|parsed| parsed.format(format))
-                    .is_some_and(|formatted| loosely_equal_text(&formatted, &text))
+                    .is_some_and(|formatted| loosely_equal_strings(&formatted, &text))
             })
         });
 
@@ -229,12 +229,5 @@ fn scalar_text(value: &InputValue) -> Option<String> {
         InputValue::String(text) => Some(text.clone()),
         InputValue::Number(number) => Some(number.as_str().to_owned()),
         _ => None,
-    }
-}
-
-fn loosely_equal_text(left: &str, right: &str) -> bool {
-    match (numeric_string(left), numeric_string(right)) {
-        (Some(left), Some(right)) => left == right,
-        _ => left == right,
     }
 }

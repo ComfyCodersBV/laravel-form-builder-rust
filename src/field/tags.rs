@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use serde_json::Value;
 
 use super::{Field, Variant, kind};
-use crate::php::{numeric_string, php_string};
+use crate::php::{PhpNumber, php_number, php_string};
 use crate::rule::FieldRule;
 
 const SEPARATORS: [char; 4] = [',', ';', '\r', '\n'];
@@ -115,7 +115,7 @@ pub(crate) fn normalize_tags(value: Value) -> Value {
 fn tag_list(entries: Vec<Value>) -> Value {
     let mut tags: Vec<Value> = Vec::new();
     let mut seen_texts: HashSet<String> = HashSet::new();
-    let mut seen_numbers: HashSet<u64> = HashSet::new();
+    let mut seen_numbers = SeenNumbers::default();
 
     for entry in entries {
         if !matches!(entry, Value::String(_) | Value::Number(_)) {
@@ -128,10 +128,12 @@ fn tag_list(entries: Vec<Value>) -> Value {
             continue;
         }
 
-        if let Some(number) = numeric_string(&tag)
-            && !seen_numbers.insert((number + 0.0).to_bits())
-        {
-            continue;
+        if let Some(number) = php_number(&tag) {
+            if seen_numbers.contains(number) {
+                continue;
+            }
+
+            seen_numbers.insert(number);
         }
 
         seen_texts.insert(tag.clone());
@@ -141,11 +143,61 @@ fn tag_list(entries: Vec<Value>) -> Value {
     Value::Array(tags)
 }
 
+#[derive(Default)]
+struct SeenNumbers {
+    integers: HashSet<i64>,
+    integers_as_floats: HashSet<u64>,
+    floats: HashSet<u64>,
+    overflowed: HashSet<u64>,
+}
+
+impl SeenNumbers {
+    fn contains(&self, number: PhpNumber) -> bool {
+        match number {
+            PhpNumber::Integer(integer) => {
+                self.integers.contains(&integer) || self.floats.contains(&float_key(integer as f64))
+            }
+            PhpNumber::Float(float) if float.is_finite() => {
+                let key = float_key(float);
+
+                self.integers_as_floats.contains(&key)
+                    || self.floats.contains(&key)
+                    || self.overflowed.contains(&key)
+            }
+            PhpNumber::Overflowed(float) if float.is_finite() => {
+                self.floats.contains(&float_key(float))
+            }
+            PhpNumber::Float(_) | PhpNumber::Overflowed(_) => false,
+        }
+    }
+
+    fn insert(&mut self, number: PhpNumber) {
+        match number {
+            PhpNumber::Integer(integer) => {
+                self.integers.insert(integer);
+                self.integers_as_floats.insert(float_key(integer as f64));
+            }
+            PhpNumber::Float(float) if float.is_finite() => {
+                self.floats.insert(float_key(float));
+            }
+            PhpNumber::Overflowed(float) if float.is_finite() => {
+                self.overflowed.insert(float_key(float));
+            }
+            PhpNumber::Float(_) | PhpNumber::Overflowed(_) => {}
+        }
+    }
+}
+
+fn float_key(float: f64) -> u64 {
+    (float + 0.0).to_bits()
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::json;
 
     use super::normalize_tags;
+    use crate::php::loosely_equal_strings;
 
     #[test]
     fn tags_are_deduplicated_with_loose_comparison() {
@@ -154,6 +206,96 @@ mod tests {
                 "1", " 01", "1.0", "abc", "ABC", "abc", 2, "2e0", "x", ""
             ])),
             json!(["1", "abc", "ABC", "2", "x"])
+        );
+    }
+
+    #[test]
+    fn large_numeric_tags_are_compared_like_php_8() {
+        assert_eq!(
+            normalize_tags(json!([
+                "9007199254740992",
+                "9007199254740993",
+                "9007199254740992.0",
+                "9223372036854775808",
+                "9223372036854775809",
+                "09223372036854775808",
+                "9.223372036854775808e18",
+                "9223372036854775807",
+                "1e999",
+                "2e999",
+                "1e999"
+            ])),
+            json!([
+                "9007199254740992",
+                "9007199254740993",
+                "9223372036854775808",
+                "9223372036854775809",
+                "09223372036854775808",
+                "9223372036854775807",
+                "1e999",
+                "2e999"
+            ])
+        );
+    }
+
+    #[test]
+    fn the_fast_path_keeps_the_same_tags_as_comparing_every_pair() {
+        let entries = [
+            "1",
+            "01",
+            "1.0",
+            "+1",
+            "-0",
+            "0",
+            "0.0",
+            "1e3",
+            "1000",
+            "abc",
+            "ABC",
+            "9007199254740992",
+            "9007199254740993",
+            "9007199254740993.0",
+            "9223372036854775807",
+            "09223372036854775807",
+            "9223372036854775808",
+            "9223372036854775808.0",
+            "09223372036854775808",
+            "-9223372036854775809",
+            "-9223372036854775809.0",
+            "1e999",
+            "1E999",
+            "-1e999",
+        ];
+        let mut expected: Vec<&str> = Vec::new();
+
+        for entry in entries {
+            if !expected
+                .iter()
+                .any(|kept| loosely_equal_strings(kept, entry))
+            {
+                expected.push(entry);
+            }
+        }
+
+        assert_eq!(normalize_tags(json!(entries)), json!(expected));
+        assert_eq!(
+            normalize_tags(json!(entries)),
+            json!([
+                "1",
+                "-0",
+                "1e3",
+                "abc",
+                "ABC",
+                "9007199254740992",
+                "9007199254740993",
+                "9223372036854775807",
+                "9223372036854775808",
+                "09223372036854775808",
+                "-9223372036854775809",
+                "1e999",
+                "1E999",
+                "-1e999"
+            ])
         );
     }
 }
