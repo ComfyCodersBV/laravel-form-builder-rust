@@ -306,7 +306,7 @@ impl FormConfig {
                 upsert(&mut attributes, field.name.clone(), label.to_owned());
             }
 
-            if let Some((name, label)) = field.entry_attribute() {
+            for (name, label) in field.extra_attributes(settings) {
                 upsert(&mut attributes, name, label);
             }
         }
@@ -453,8 +453,7 @@ impl FormConfig {
     }
 
     fn has_date_fields(&self) -> bool {
-        self.field_states()
-            .any(|field| field.date.is_some() || field.time_picker)
+        self.field_states().any(FieldState::uses_dates)
     }
 
     fn field_states(&self) -> impl Iterator<Item = &FieldState> {

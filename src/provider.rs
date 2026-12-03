@@ -31,6 +31,8 @@ pub struct FormSettings {
     wysiwyg_default_editor: String,
     wysiwyg_editors: Map<String, Value>,
     wysiwyg_profiles: Vec<(String, Vec<String>)>,
+    translatable_locales: Vec<String>,
+    translatable_locale_names: Vec<(String, String)>,
 }
 
 impl Default for FormSettings {
@@ -55,6 +57,8 @@ impl Default for FormSettings {
                 EMAIL_PROFILE.to_owned(),
                 EMAIL_FEATURES.map(str::to_owned).to_vec(),
             )],
+            translatable_locales: Vec::new(),
+            translatable_locale_names: Vec::new(),
         }
     }
 }
@@ -130,6 +134,17 @@ impl FormSettings {
         }
 
         (profile == EMAIL_PROFILE).then(|| EMAIL_FEATURES.map(str::to_owned).to_vec())
+    }
+
+    pub fn translatable_locales(&self) -> &[String] {
+        &self.translatable_locales
+    }
+
+    pub fn translatable_locale_name(&self, locale: &str) -> Option<&str> {
+        self.translatable_locale_names
+            .iter()
+            .find(|(known, _)| known == locale)
+            .map(|(_, name)| name.as_str())
     }
 
     pub fn check(&self) -> crate::Result<()> {
@@ -306,6 +321,27 @@ impl FormBuilderServiceProvider {
             None => self.settings.wysiwyg_profiles.push((profile, features)),
         }
 
+        self
+    }
+}
+
+impl FormBuilderServiceProvider {
+    pub fn translatable_locales(
+        mut self,
+        locales: impl IntoIterator<Item = impl Into<String>>,
+    ) -> Self {
+        self.settings.translatable_locales = locales.into_iter().map(Into::into).collect();
+        self
+    }
+
+    pub fn translatable_locale_names(
+        mut self,
+        names: impl IntoIterator<Item = (impl Into<String>, impl Into<String>)>,
+    ) -> Self {
+        self.settings.translatable_locale_names = names
+            .into_iter()
+            .map(|(locale, name)| (locale.into(), name.into()))
+            .collect();
         self
     }
 }

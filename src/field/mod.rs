@@ -11,6 +11,7 @@ mod select;
 mod tags;
 mod text;
 mod time;
+mod translatable;
 mod wysiwyg;
 
 use std::marker::PhantomData;
@@ -30,6 +31,7 @@ use radio::radio_schema;
 use select::SelectOptions;
 use tags::{TagsOptions, normalize_tags};
 use time::{add_time_defaults, time_rules};
+use translatable::TranslatableOptions;
 use wysiwyg::WysiwygOptions;
 
 pub use check::Checkable;
@@ -66,6 +68,7 @@ pub mod kind {
     pub struct Textarea;
     pub struct Time;
     pub struct Toggle;
+    pub struct Translatable;
     pub struct Wysiwyg;
 }
 
@@ -108,6 +111,7 @@ pub(crate) enum Variant {
     Display,
     Money(MoneyOptions),
     Wysiwyg(WysiwygOptions),
+    Translatable(Box<TranslatableOptions>),
 }
 
 #[derive(Debug, Clone)]
@@ -247,6 +251,11 @@ impl<K> Field<K> {
     }
 
     pub fn required(mut self, required: bool) -> Self {
+        if let Variant::Translatable(translatable) = &mut self.state.variant {
+            translatable.required = required;
+            return self;
+        }
+
         if required {
             self.state.rules.push(FieldRule::from("required"));
         }
@@ -371,11 +380,17 @@ impl FieldState {
             return mark;
         }
 
-        settings.required_indicator()
-            && self
-                .rules
-                .iter()
-                .any(|rule| rule.as_named() == Some("required"))
+        if !settings.required_indicator() {
+            return false;
+        }
+
+        if let Variant::Translatable(translatable) = &self.variant {
+            return !translatable.required_locales(settings).is_empty();
+        }
+
+        self.rules
+            .iter()
+            .any(|rule| rule.as_named() == Some("required"))
     }
 
     pub(crate) fn schema(
@@ -441,6 +456,9 @@ impl FieldState {
             Variant::Radio => radio_schema(&mut schema),
             Variant::Money(money) => money.extend_schema(&mut schema, settings),
             Variant::Wysiwyg(wysiwyg) => wysiwyg.extend_schema(&mut schema, settings),
+            Variant::Translatable(translatable) => {
+                translatable.extend_schema(&mut schema, settings);
+            }
             _ => {}
         }
 
@@ -473,6 +491,7 @@ impl FieldState {
             }
             Variant::Tags(tags) => return tags.rules(&self.rules),
             Variant::Money(money) => return money.rules(&self.rules, settings),
+            Variant::Translatable(translatable) => return translatable.rules(&self.rules),
             _ => {}
         }
 
@@ -495,6 +514,7 @@ impl FieldState {
         match &self.variant {
             Variant::Tags(_) => return Ok(normalize_tags(value)),
             Variant::Money(_) => return Ok(normalize_money(value)),
+            Variant::Translatable(translatable) => return translatable.normalize(value, settings),
             _ => {}
         }
 
@@ -522,19 +542,36 @@ impl FieldState {
         self.label.as_deref().filter(|label| !label.is_empty())
     }
 
-    pub(crate) fn entry_attribute(&self) -> Option<(String, String)> {
-        if !matches!(self.variant, Variant::Tags(_)) || self.name.is_empty() {
-            return None;
+    pub(crate) fn extra_attributes(&self, settings: &FormSettings) -> Vec<(String, String)> {
+        if let Variant::Translatable(translatable) = &self.variant {
+            return translatable.attributes(&self.name, self.label.as_deref(), settings);
         }
 
-        let label = self.label.as_ref().filter(|label| !label.is_empty())?;
+        if !matches!(self.variant, Variant::Tags(_)) || self.name.is_empty() {
+            return Vec::new();
+        }
 
-        Some((format!("{}.*", self.name), label.clone()))
+        let Some(label) = self.label.as_ref().filter(|label| !label.is_empty()) else {
+            return Vec::new();
+        };
+
+        vec![(format!("{}.*", self.name), label.clone())]
+    }
+
+    pub(crate) fn uses_dates(&self) -> bool {
+        if let Variant::Translatable(translatable) = &self.variant {
+            return translatable.inner().is_some_and(FieldState::uses_dates);
+        }
+
+        self.date.is_some() || self.time_picker
     }
 
     pub(crate) fn problem(&self) -> Option<String> {
         match &self.variant {
             Variant::Select(select) => select.problem(&self.name, &self.attributes),
+            Variant::Translatable(translatable) => {
+                translatable.inner().and_then(FieldState::problem)
+            }
             _ => None,
         }
     }
@@ -546,6 +583,9 @@ impl FieldState {
 
         match &self.variant {
             Variant::Wysiwyg(wysiwyg) => wysiwyg.problem(&self.name, settings),
+            Variant::Translatable(translatable) => translatable
+                .inner()
+                .and_then(|inner| inner.definition_problem(settings)),
             _ => None,
         }
     }
@@ -576,6 +616,10 @@ impl FieldState {
             && !self.name.is_empty()
         {
             rules.push((format!("{}.*", self.name), tags.entry_rules()));
+        }
+
+        if let Variant::Translatable(translatable) = &self.variant {
+            rules.extend(translatable.nested_rules(&self.name, settings));
         }
 
         let exclusions: Vec<FieldRule> = self

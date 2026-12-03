@@ -1,7 +1,8 @@
 use laravel::validation::ValidationError;
 use serde_json::{Map, Value, json};
 use tranquil_tools_form_builder::{
-    Display, FormBuilderServiceProvider, FormConfig, FormField, FormSettings, Money, Text, Wysiwyg,
+    Display, FormBuilderServiceProvider, FormConfig, FormField, FormSettings, Money, Text,
+    Textarea, Translatable, Wysiwyg,
 };
 
 fn schema(field: impl Into<FormField>) -> Value {
@@ -291,4 +292,194 @@ fn an_unknown_wysiwyg_profile_is_a_definition_error() {
 
     assert!(form.props(&FormSettings::default(), "").is_err());
     assert!(form.get_rules(&FormSettings::default()).is_err());
+}
+
+fn attributes(form: &FormConfig, settings: &FormSettings) -> Value {
+    form.get_attributes(settings)
+        .into_iter()
+        .map(|(name, label)| (name, Value::String(label)))
+        .collect::<Map<String, Value>>()
+        .into()
+}
+
+#[test]
+fn a_translatable_field_describes_its_locales_and_the_field_per_locale() {
+    let body = schema(
+        Translatable::make("body")
+            .locales(["en", "nl", "en"])
+            .locale_labels([("nl", "Nederlands")])
+            .field(Textarea::make("ignored").rows(3))
+            .stacked(true),
+    );
+
+    assert_eq!(body["type"], "translatable");
+    assert_eq!(
+        body["locales"],
+        json!([
+            { "value": "en", "label": "EN" },
+            { "value": "nl", "label": "Nederlands" },
+        ])
+    );
+    assert_eq!(body["defaultLocale"], "en");
+    assert_eq!(body["requiredLocales"], json!([]));
+    assert_eq!(body["field"]["type"], "textarea");
+    assert_eq!(body["field"]["rows"], 3);
+    assert_eq!(body["field"]["name"], Value::Null);
+    assert_eq!(body["display"], "stacked");
+    assert_eq!(schema(Translatable::make("body"))["field"]["type"], "text");
+}
+
+#[test]
+fn a_translatable_field_falls_back_to_the_provider_locales_and_then_the_application_locale() {
+    assert_eq!(
+        schema(Translatable::make("body"))["locales"],
+        json!([{ "value": "en", "label": "EN" }])
+    );
+
+    let provider = FormBuilderServiceProvider::new().translatable_locales(["nl", "de"]);
+
+    assert_eq!(
+        schema_with(Translatable::make("body"), &provider)["defaultLocale"],
+        "nl"
+    );
+    assert_eq!(
+        schema_with(Translatable::make("body").default_locale("de"), &provider)["defaultLocale"],
+        "de"
+    );
+    assert_eq!(
+        schema_with(Translatable::make("body").default_locale("fr"), &provider)["defaultLocale"],
+        "nl"
+    );
+}
+
+#[test]
+fn a_translatable_field_requires_its_default_locale_its_given_locales_or_every_locale() {
+    let settings = FormSettings::default();
+    let form = FormConfig::make([
+        FormField::from(
+            Translatable::make("title")
+                .locales(["en", "nl"])
+                .field(Text::make("").max_length(80))
+                .required(true),
+        ),
+        FormField::from(
+            Translatable::make("summary")
+                .locales(["en", "nl", "de"])
+                .required_locales(["de", "nl", "fr"]),
+        ),
+        FormField::from(
+            Translatable::make("slug")
+                .locales(["en", "nl"])
+                .field(Text::make("").required(true)),
+        ),
+    ]);
+
+    assert_eq!(
+        named_rules(&form, &settings),
+        json!({
+            "title": ["required", "array"],
+            "title.en": ["required", "max:80"],
+            "title.nl": ["nullable", "max:80"],
+            "summary": ["required", "array"],
+            "summary.en": ["nullable"],
+            "summary.nl": ["required"],
+            "summary.de": ["required"],
+            "slug": ["nullable", "array"],
+            "slug.en": ["required"],
+            "slug.nl": ["required"],
+        })
+    );
+
+    let summary = schema(
+        Translatable::make("summary")
+            .locales(["en", "nl", "de"])
+            .required_locales(["de", "nl"]),
+    );
+
+    assert_eq!(summary["requiredLocales"], json!(["nl", "de"]));
+    assert_eq!(summary["markRequired"], true);
+    assert_eq!(
+        schema(Translatable::make("summary").required_locales(Vec::<String>::new()))["markRequired"],
+        Value::Null
+    );
+}
+
+#[laravel::test]
+async fn a_translatable_field_validates_per_locale_and_keeps_only_its_own_locales() {
+    let required = FormConfig::make([Translatable::make("title")
+        .label("Title")
+        .locales(["en", "nl"])
+        .required(true)]);
+
+    assert_eq!(
+        validate(&required, json!({ "title": { "en": null, "nl": "Hallo" } })).await,
+        Err(json!({ "title.en": ["The Title (English) field is required."] }))
+    );
+
+    let prices = FormConfig::make([Translatable::make("price")
+        .locales(["en", "nl"])
+        .field(Money::make(""))]);
+
+    assert_eq!(
+        validate(&prices, json!({ "price": { "en": "100", "fr": "5" } })).await,
+        Ok(json!({ "price": { "en": 100, "nl": null } }))
+    );
+}
+
+#[laravel::test]
+async fn a_translatable_field_names_every_locale_after_its_label_and_locale() {
+    let form = FormConfig::make([
+        FormField::from(
+            Translatable::make("title")
+                .label("Title")
+                .locales(["nl", "en", "xx", "pt_BR", "xx-YY"])
+                .required_locales(["nl", "en"]),
+        ),
+        FormField::from(Translatable::make("meta_description").locales(["nl"])),
+        FormField::from(Text::make("slug").label("Slug")),
+    ]);
+    let settings = FormSettings::default();
+
+    assert_eq!(
+        attributes(&form, &settings),
+        json!({
+            "title.nl": "Title (Dutch)",
+            "title.en": "Title (English)",
+            "title.xx": "Title (XX)",
+            "title.pt_BR": "Title (Portuguese)",
+            "title.xx-YY": "Title (Xx)",
+            "meta_description.nl": "meta description (Dutch)",
+        })
+    );
+    assert_eq!(
+        validate(&form, json!({ "title": { "nl": "Hallo" } })).await,
+        Err(json!({ "title.en": ["The Title (English) field is required."] }))
+    );
+
+    let dutch = FormBuilderServiceProvider::new()
+        .locale("nl")
+        .translatable_locale_names([("en", "Brits")]);
+
+    assert_eq!(
+        attributes(&form, dutch.settings())["title.nl"],
+        "Title (Nederlands)"
+    );
+    assert_eq!(
+        attributes(&form, dutch.settings())["title.en"],
+        "Title (Brits)"
+    );
+    assert_eq!(
+        attributes(&form, dutch.settings())["title.pt_BR"],
+        "Title (Portugees)"
+    );
+
+    let own = FormConfig::make([Translatable::make("title")
+        .label("Title")
+        .locales(["nl", "de"])
+        .locale_labels([("nl", "Vlaams")])]);
+
+    assert_eq!(
+        attributes(&own, dutch.settings()),
+        json!({ "title.nl": "Title (Vlaams)", "title.de": "Title (Duits)" })
+    );
 }

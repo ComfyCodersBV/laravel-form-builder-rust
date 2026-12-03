@@ -52,6 +52,7 @@ pub type Text = Field<kind::Text>;
 pub type Textarea = Field<kind::Textarea>;
 pub type Time = Field<kind::Time>;
 pub type Toggle = Field<kind::Toggle>;
+pub type Translatable = Field<kind::Translatable>;
 pub type Wysiwyg = Field<kind::Wysiwyg>;
 
 pub type Result<T> = std::result::Result<T, Error>;
