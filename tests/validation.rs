@@ -103,6 +103,10 @@ async fn a_number_without_a_numeric_rule_is_measured_by_its_text_like_php() {
         validate(&numeric, json!({ "age": 150 })).await,
         Err(json!({ "age": ["The age field must not be greater than 3."] }))
     );
+    assert_eq!(
+        validate(&numeric, json!({ "age": "abc" })).await,
+        Err(json!({ "age": ["The age field must be a number."] }))
+    );
 }
 
 #[laravel::test]

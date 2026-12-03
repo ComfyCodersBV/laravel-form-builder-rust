@@ -1,18 +1,12 @@
 use laravel::validation::{Number, Rule, Rules};
 
-use super::types::{Boolean, Integer, List, Numeric, TextSize};
+use super::types::{Boolean, Integer, Limit, List, Numeric, Size, SizeType};
+use crate::php::numeric_string;
 use crate::rule::FieldRule;
 use crate::{Error, Result};
 
 const NUMERIC_RULES: [&str; 3] = ["decimal", "integer", "numeric"];
 const ARRAY_RULES: [&str; 2] = ["array", "list"];
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum SizeContext {
-    Text,
-    Numeric,
-    Array,
-}
 
 pub(crate) fn validator(
     rules: &[(String, Vec<FieldRule>)],
@@ -47,22 +41,22 @@ pub(crate) fn validator(
     Ok(validator)
 }
 
-fn size_context(rules: &[FieldRule]) -> SizeContext {
+fn size_context(rules: &[FieldRule]) -> SizeType {
     if rules
         .iter()
         .any(|rule| NUMERIC_RULES.contains(&rule.name()))
     {
-        return SizeContext::Numeric;
+        return SizeType::Numeric;
     }
 
     if rules.iter().any(|rule| ARRAY_RULES.contains(&rule.name())) {
-        return SizeContext::Array;
+        return SizeType::Array;
     }
 
-    SizeContext::Text
+    SizeType::Text
 }
 
-fn translate(rule: &FieldRule, context: SizeContext) -> std::result::Result<Rule, String> {
+fn translate(rule: &FieldRule, context: SizeType) -> std::result::Result<Rule, String> {
     let parameters = rule.parameters();
 
     let translated = match rule.name() {
@@ -73,9 +67,9 @@ fn translate(rule: &FieldRule, context: SizeContext) -> std::result::Result<Rule
         "array" => Rule::custom(List),
         "ascii" => Rule::ascii(),
         "bail" => Rule::bail(),
-        "between" if context == SizeContext::Numeric => {
-            let [min, max] = numbers::<2>(&parameters)?;
-            Rule::between(min, max)
+        "between" => {
+            let [min, max] = limits::<2>(&parameters)?;
+            Rule::custom(Size::Between(context, min, max))
         }
         "boolean" => Rule::custom(Boolean),
         "confirmed" => Rule::confirmed(),
@@ -112,17 +106,15 @@ fn translate(rule: &FieldRule, context: SizeContext) -> std::result::Result<Rule
         "lt" => Rule::lt(field(&parameters)?),
         "lte" => Rule::lte(field(&parameters)?),
         "mac_address" => Rule::mac_address(),
-        "max" => match context {
-            SizeContext::Numeric => Rule::max_value(number(&parameters)?),
-            SizeContext::Array => Rule::max_items(count(&parameters)?),
-            SizeContext::Text => Rule::custom(TextSize::Max(count(&parameters)?)),
-        },
+        "max" => {
+            let [max] = limits::<1>(&parameters)?;
+            Rule::custom(Size::Max(context, max))
+        }
         "max_digits" => Rule::max_digits(count(&parameters)?),
-        "min" => match context {
-            SizeContext::Numeric => Rule::min_value(number(&parameters)?),
-            SizeContext::Array => Rule::min_items(count(&parameters)?),
-            SizeContext::Text => Rule::custom(TextSize::Min(count(&parameters)?)),
-        },
+        "min" => {
+            let [min] = limits::<1>(&parameters)?;
+            Rule::custom(Size::Min(context, min))
+        }
         "min_digits" => Rule::min_digits(count(&parameters)?),
         "missing" => Rule::missing(),
         "multiple_of" => Rule::multiple_of(number(&parameters)?),
@@ -184,19 +176,25 @@ fn counts_of<const N: usize>(parameters: &[String]) -> std::result::Result<[usiz
 }
 
 fn number(parameters: &[String]) -> std::result::Result<Number, String> {
-    let [number] = numbers::<1>(parameters)?;
-
-    Ok(number)
+    match parameters {
+        [parameter] => parse_number(parameter.trim()).ok_or_else(|| "needs a number".to_owned()),
+        _ => Err("needs one number".to_owned()),
+    }
 }
 
-fn numbers<const N: usize>(parameters: &[String]) -> std::result::Result<[Number; N], String> {
-    let numbers: Vec<Number> = parameters
+fn limits<const N: usize>(parameters: &[String]) -> std::result::Result<[Limit; N], String> {
+    let limits: Vec<Limit> = parameters
         .iter()
-        .map(|parameter| parse_number(parameter.trim()))
+        .map(|parameter| {
+            numeric_string(parameter).map(|value| Limit {
+                value,
+                text: parameter.clone(),
+            })
+        })
         .collect::<Option<Vec<_>>>()
         .ok_or_else(|| "needs numbers".to_owned())?;
 
-    numbers
+    limits
         .try_into()
         .map_err(|_| format!("needs {N} number(s)"))
 }

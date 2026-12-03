@@ -10,9 +10,22 @@ pub(crate) struct Boolean;
 
 pub(crate) struct List;
 
-pub(crate) enum TextSize {
-    Min(usize),
-    Max(usize),
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum SizeType {
+    Text,
+    Numeric,
+    Array,
+}
+
+pub(crate) struct Limit {
+    pub(crate) value: f64,
+    pub(crate) text: String,
+}
+
+pub(crate) enum Size {
+    Min(SizeType, Limit),
+    Max(SizeType, Limit),
+    Between(SizeType, Limit, Limit),
 }
 
 impl ValidationRule for Numeric {
@@ -81,38 +94,81 @@ impl ValidationRule for List {
     }
 }
 
-impl ValidationRule for TextSize {
+impl ValidationRule for Size {
     async fn validate(&self, field: &Field<'_>) -> Result<(), RuleError> {
-        let Some(size) = field.value.and_then(size_of) else {
+        let Some(size) = field
+            .value
+            .and_then(|value| size_of(value, self.size_type()))
+        else {
             return Ok(());
         };
 
-        match *self {
-            Self::Min(min) if size < min => Err(field.reject(
-                Message::new("The :attribute field must be at least :min characters.")
-                    .with("min", min.to_string()),
-            )),
-            Self::Max(max) if size > max => Err(field.reject(
-                Message::new("The :attribute field must not be greater than :max characters.")
-                    .with("max", max.to_string()),
-            )),
-            _ => Ok(()),
+        let passes = match self {
+            Self::Min(_, min) => size >= min.value,
+            Self::Max(_, max) => size <= max.value,
+            Self::Between(_, min, max) => size >= min.value && size <= max.value,
+        };
+
+        if passes {
+            return Ok(());
+        }
+
+        Err(field.reject(self.message()))
+    }
+}
+
+impl Size {
+    fn size_type(&self) -> SizeType {
+        match self {
+            Self::Min(size_type, _) | Self::Max(size_type, _) | Self::Between(size_type, _, _) => {
+                *size_type
+            }
+        }
+    }
+
+    fn message(&self) -> Message {
+        match self {
+            Self::Min(size_type, min) => Message::new(match size_type {
+                SizeType::Text => "The :attribute field must be at least :min characters.",
+                SizeType::Numeric => "The :attribute field must be at least :min.",
+                SizeType::Array => "The :attribute field must have at least :min items.",
+            })
+            .with("min", min.text.clone()),
+            Self::Max(size_type, max) => Message::new(match size_type {
+                SizeType::Text => "The :attribute field must not be greater than :max characters.",
+                SizeType::Numeric => "The :attribute field must not be greater than :max.",
+                SizeType::Array => "The :attribute field must not have more than :max items.",
+            })
+            .with("max", max.text.clone()),
+            Self::Between(size_type, min, max) => Message::new(match size_type {
+                SizeType::Text => "The :attribute field must be between :min and :max characters.",
+                SizeType::Numeric => "The :attribute field must be between :min and :max.",
+                SizeType::Array => "The :attribute field must have between :min and :max items.",
+            })
+            .with("min", min.text.clone())
+            .with("max", max.text.clone()),
         }
     }
 }
 
-fn size_of(value: &InputValue) -> Option<usize> {
+fn size_of(value: &InputValue, size_type: SizeType) -> Option<f64> {
+    let numeric = size_type == SizeType::Numeric;
+
     match value {
-        InputValue::Null | InputValue::Bool(false) => Some(0),
-        InputValue::Bool(true) => Some(1),
-        InputValue::String(text) => Some(text.chars().count()),
+        InputValue::Number(number) if numeric => number.as_f64(),
+        InputValue::String(text) if numeric && numeric_string(text).is_some() => {
+            numeric_string(text)
+        }
+        InputValue::Null | InputValue::Bool(false) => Some(0.0),
+        InputValue::Bool(true) => Some(1.0),
+        InputValue::String(text) => Some(text.chars().count() as f64),
         InputValue::Number(number) => Some(
             number_text(number.as_i64(), number.as_f64())
                 .chars()
-                .count(),
+                .count() as f64,
         ),
-        InputValue::Array(items) => Some(items.len()),
-        InputValue::Object(object) => Some(object.len()),
+        InputValue::Array(items) => Some(items.len() as f64),
+        InputValue::Object(object) => Some(object.len() as f64),
         InputValue::File(_) => None,
     }
 }
