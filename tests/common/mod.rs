@@ -84,6 +84,8 @@ fn validation_form(name: &str) -> laravel::Result<FormConfig> {
         "conditions" => Ok(forms::conditions()),
         "definition" => Ok(demo_forms::ProfileForm.form()),
         "checkout" => Ok(forms::checkout()),
+        "dates" => Ok(forms::dates()),
+        "times" => Ok(forms::times()),
         _ => Err(laravel::abort(404)),
     }
 }

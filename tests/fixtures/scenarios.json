@@ -8,5 +8,9 @@
     "post_query_ignored": "title=Asked&tags[]=a&tags[]=b",
     "post_query_opted_in": "title=Asked&tags[]=a&tags[]=b",
     "themed_definition": "",
-    "themed_everything": ""
+    "themed_everything": "",
+    "dates": "",
+    "times": "",
+    "themed_dates": "",
+    "themed_times": ""
 }
