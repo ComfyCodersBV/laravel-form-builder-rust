@@ -4,7 +4,7 @@ All notable changes to `tranquil-tools-form-builder` will be documented in this 
 
 ## 0.1.0 - 2026-12-03
 * First release: a Laravel Rust port of the form options and simple fields of `tranquil-tools/laravel-form-builder`.
-  It renders the same props as the PHP package 1.26.2, so the Vue renderer `laravel-vue-form-builder` displays them unchanged.
+  It renders the same props as the PHP package 1.26.4, so the Vue renderer `laravel-vue-form-builder` displays them unchanged.
 * `FormConfig` with `id`, `action`, `method`, `class`, `fill`, `locale`, `reset_on_success`, `submit_on_change`, `validate_steps`, `fill_from_query`, `labels_as_attributes`, `columns`, `step_param` and `error_bag`, and schema version `1.20`.
 * `FormDefinition` derives the form id from its type name, as PHP does from the class name.
 * The text, textarea, email, password, hidden, number, checkbox, toggle and color fields, with every option the PHP fields send.
@@ -22,3 +22,10 @@ All notable changes to `tranquil-tools-form-builder` will be documented in this 
 * `FormBuilderServiceProvider` sets the application timezone and the `form-builder.dates` config: `date_display_format`, `date_timezone`, `validate_date_bounds`, `week_starts_on`, `week_numbers` and `marked_dates_url`.
 * `get_rules` takes the settings, as `get_attributes` does.
 * The demo profile form has a birthday, a call time and a next call date time.
+* The select, radio, radios, checkboxes, tags and key value fields, with every option the PHP fields send.
+* The `DependentOption` and `DisabledOption` rules, so a select accepts only an option of the value the field it depends on holds, and no disabled option.
+* Separate radios with a value and the same name become one `radios` group, as PHP's `Radio::normalize()` does.
+* `SafeHref::is_safe()` checks radio links as PHP 1.26.4 does: it drops control characters and spaces around a link and tabs and newlines inside it before it checks the scheme, so `"java\tscript:alert(1)"` is not safe. `SafeHref::is_safe_file_url()` also allows `data:image/` urls, for the file fields.
+* A tags field splits a text into entries before validation, validates every entry and returns its entries trimmed, without blanks and duplicates.
+* `FormBuilderServiceProvider::masked_key_pattern` sets the default masked key pattern of the key value fields.
+* The demo profile form has a country, a city that depends on it, contact checkboxes and interests as tags.

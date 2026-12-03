@@ -5,6 +5,7 @@ use super::{Field, kind};
 pub trait Checkable {}
 
 impl Checkable for kind::Checkbox {}
+impl Checkable for kind::Radio {}
 impl Checkable for kind::Toggle {}
 
 impl<K: Checkable> Field<K> {

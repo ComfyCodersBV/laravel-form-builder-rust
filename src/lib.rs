@@ -7,32 +7,43 @@ mod form;
 mod html;
 mod moment;
 mod naming;
+mod option;
 mod php;
 mod provider;
 mod query;
 mod rule;
+mod safe_href;
 mod translations;
 mod validation;
 
 pub use date::{AvailableDate, DateBounds, DisabledDate, MarkedDate};
 pub use error::Error;
 pub use field::{
-    Autocomplete, Checkable, DatePicker, Field, FormField, NumberValue, TextInput, Textfield, kind,
+    Autocomplete, Checkable, Choice, DatePicker, Field, FormField, Inline, NumberValue, TextInput,
+    Textfield, kind,
 };
 pub use form::{FormConfig, FormDefinition, RESERVED_FIELD_NAMES};
+pub use option::{DependentOption, DisabledOption};
 pub use provider::{FormBuilderServiceProvider, FormSettings};
 pub use rule::FieldRule;
+pub use safe_href::SafeHref;
 
 pub const SCHEMA_VERSION: &str = "1.20";
 
 pub type Checkbox = Field<kind::Checkbox>;
+pub type Checkboxes = Field<kind::Checkboxes>;
 pub type Color = Field<kind::Color>;
 pub type Date = Field<kind::Date>;
 pub type DateTime = Field<kind::DateTime>;
 pub type Email = Field<kind::Email>;
 pub type Hidden = Field<kind::Hidden>;
+pub type KeyValue = Field<kind::KeyValue>;
 pub type Number = Field<kind::Number>;
 pub type Password = Field<kind::Password>;
+pub type Radio = Field<kind::Radio>;
+pub type Radios = Field<kind::Radio>;
+pub type Select = Field<kind::Select>;
+pub type Tags = Field<kind::Tags>;
 pub type Text = Field<kind::Text>;
 pub type Textarea = Field<kind::Textarea>;
 pub type Time = Field<kind::Time>;

@@ -79,7 +79,13 @@
             "timezone": "Europe/Amsterdam",
             "birthday": "1990-05-17",
             "call_from": "09:30",
-            "next_call_at": "2026-12-07 10:00"
+            "next_call_at": "2026-12-07 10:00",
+            "country": "be",
+            "city": "bru",
+            "contact_by": [
+                "email"
+            ],
+            "interests": "rust, laravel; rust"
         },
         {
             "name": "Augusta Ada King, Countess of Lovelace, daughter of Lord Byron, who wrote the first published algorithm",
@@ -88,7 +94,23 @@
             "remove_password": "maybe",
             "birthday": "1850-01-01",
             "call_from": "07:00",
-            "next_call_at": "2026-12-05 10:00"
+            "next_call_at": "2026-12-05 10:00",
+            "country": "nl",
+            "city": "bru",
+            "interests": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "e",
+                "f"
+            ]
+        },
+        {
+            "name": "Ada",
+            "email": "ada@example.com",
+            "country": "be",
+            "city": "lie"
         }
     ],
     "themed_definition": [
@@ -317,6 +339,213 @@
             "lunch_at": "24:00",
             "after_open": "07:00",
             "late_at": "24:00"
+        }
+    ],
+    "selects": [
+        {},
+        {
+            "country": "nl",
+            "size": [
+                "S"
+            ],
+            "unit": "hall",
+            "unit_map": "1",
+            "direction": "income",
+            "category": "9",
+            "member": true,
+            "plan": "member",
+            "level": 1,
+            "tier": "silver",
+            "labels": [
+                "9",
+                "4"
+            ],
+            "post_id": 9
+        },
+        {
+            "country": "nl",
+            "unit": "attic",
+            "unit_map": 2,
+            "direction": "income",
+            "category": "4",
+            "member": false,
+            "plan": "member",
+            "level": "0",
+            "tier": "gold",
+            "labels": [
+                "9",
+                "1"
+            ],
+            "post_id": "4"
+        },
+        {
+            "country": "nl",
+            "direction": "expense",
+            "reason": "Rent",
+            "category": 7,
+            "unit": [
+                "hall",
+                "6"
+            ],
+            "post_id": null,
+            "member": "1",
+            "tier": null
+        },
+        {
+            "country": "nl",
+            "category": "2",
+            "direction": "expense",
+            "reason": "x",
+            "unit_map": "3",
+            "labels": "9"
+        },
+        {
+            "country": "nl",
+            "category": "7",
+            "tier": {
+                "a": "bronze"
+            },
+            "level": "0",
+            "plan": [
+                "guest"
+            ],
+            "member": 0,
+            "unit": true
+        }
+    ],
+    "choices": [
+        {},
+        {
+            "plan": "pro",
+            "unit": 1,
+            "perms": [
+                "read"
+            ],
+            "kind": "a",
+            "flag": true
+        },
+        {
+            "plan": "unknown",
+            "unit": "",
+            "perms": [],
+            "between": "x"
+        }
+    ],
+    "themed_choices": [
+        {},
+        {
+            "plan": "starter",
+            "unit": "2",
+            "perms": [
+                "write"
+            ]
+        }
+    ],
+    "tags": [
+        {},
+        {
+            "to": "jane@example.com; john@example.com,\n jane@example.com",
+            "labels": [
+                " urgent ",
+                "urgent",
+                "later",
+                "1",
+                "01"
+            ],
+            "contact": {
+                "cc": "ada@example.com, nope"
+            },
+            "meta": {
+                "a": "b"
+            },
+            "secrets": null
+        },
+        {
+            "to": [
+                "jane@example.com",
+                "jane@example.com"
+            ],
+            "labels": "a;b;;a",
+            "single": [
+                "one"
+            ],
+            "meta": {
+                "k": "v"
+            },
+            "plain": [],
+            "secrets": {
+                "apikey": "x"
+            }
+        },
+        {
+            "to": "",
+            "labels": null,
+            "single": [
+                "a",
+                "b"
+            ],
+            "meta": "text",
+            "plain": null
+        },
+        {
+            "to": [
+                "a@b.nl",
+                "c@d.nl",
+                "e@f.nl",
+                "g@h.nl",
+                "i@j.nl",
+                "k@l.nl"
+            ],
+            "labels": [
+                5,
+                null,
+                "x"
+            ],
+            "meta": []
+        },
+        {
+            "to": {
+                "first": "jane@example.com",
+                "second": "nope"
+            },
+            "meta": {
+                "k": "v"
+            },
+            "labels": true
+        },
+        {
+            "to": [
+                "x@y.nl"
+            ],
+            "labels": [
+                " urgent ",
+                "urgent",
+                "1",
+                "01",
+                " 1e0"
+            ],
+            "meta": {
+                "k": "v"
+            },
+            "contact": {
+                "cc": "a@b.nl; a@b.nl"
+            }
+        }
+    ],
+    "themed_tags": [
+        {},
+        {
+            "to": [
+                "nope"
+            ],
+            "contact": {
+                "cc": [
+                    "bad"
+                ]
+            },
+            "meta": {
+                "k": "v"
+            }
         }
     ]
 }

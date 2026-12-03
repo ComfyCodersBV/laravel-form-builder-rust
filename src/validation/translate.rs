@@ -1,9 +1,12 @@
 use laravel::validation::{Number, Rule, Rules};
+use serde_json::{Map, Value};
 
 use laravel::time::tz::TimeZone;
 
 use super::dates::{Availability, Bounds, Comparison, DateComparison, DateFormat};
+use super::options::{Dependent, Disabled};
 use super::types::{Boolean, Integer, Limit, List, Numeric, Size, SizeType};
+use crate::data;
 use crate::moment::{check_format, timezone};
 use crate::php::numeric_string;
 use crate::provider::FormSettings;
@@ -25,6 +28,7 @@ const ARRAY_RULES: [&str; 2] = ["array", "list"];
 pub(crate) fn validator(
     rules: &[(String, Vec<FieldRule>)],
     attributes: &[(String, String)],
+    input: &Map<String, Value>,
     settings: &FormSettings,
 ) -> Result<Rules> {
     let mut validator = Rules::new();
@@ -40,10 +44,14 @@ pub(crate) fn validator(
         };
         let mut translated = Vec::new();
 
+        let entries_of = entries_of(name);
+
         for rule in field_rules {
-            match rule.name() {
-                "nullable" => validator = validator.nullable(name.as_str()),
-                "sometimes" => validator = validator.sometimes(name.as_str()),
+            match (rule.name(), entries_of) {
+                ("nullable", Some(list)) => validator = validator.nullable_items(list),
+                ("nullable", None) => validator = validator.nullable(name.as_str()),
+                ("sometimes", Some(_)) => {}
+                ("sometimes", None) => validator = validator.sometimes(name.as_str()),
                 _ => translated.push(translate(rule, &context).map_err(|problem| {
                     Error::Definition(format!(
                         "the rule \"{}\" on field \"{name}\" {problem}",
@@ -53,14 +61,27 @@ pub(crate) fn validator(
             }
         }
 
-        validator = validator.field(name.as_str(), translated);
+        validator = match entries_of {
+            Some(list) if data::get(input, list).is_some_and(Value::is_object) => {
+                validator.keyed(list).each_value(list, translated)
+            }
+            Some(list) => validator.each_value(list, translated),
+            None => validator.field(name.as_str(), translated),
+        };
     }
 
     for (name, label) in attributes {
-        validator = validator.label(name.as_str(), label.as_str());
+        validator = match entries_of(name) {
+            Some(list) => validator.item_label(list, label.as_str()),
+            None => validator.label(name.as_str(), label.as_str()),
+        };
     }
 
     Ok(validator)
+}
+
+pub(crate) fn entries_of(name: &str) -> Option<&str> {
+    name.strip_suffix(".*").filter(|list| !list.contains('*'))
 }
 
 fn size_context(rules: &[FieldRule]) -> SizeType {
@@ -103,6 +124,8 @@ fn translate(rule: &FieldRule, context: &Context<'_>) -> std::result::Result<Rul
                 max_message: validation_translation(locale, "date-max"),
             }));
         }
+        FieldRule::DependentOption(rule) => return Ok(Rule::custom(Dependent(rule.clone()))),
+        FieldRule::DisabledOption(rule) => return Ok(Rule::custom(Disabled(rule.clone()))),
         FieldRule::Named(_) => {}
     }
 

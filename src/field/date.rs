@@ -102,7 +102,7 @@ impl<K: DatePicker> Field<K> {
     }
 
     pub fn disabled_weekdays(mut self, weekdays: impl IntoIterator<Item = i64>) -> Self {
-        self.options().disabled_weekdays = normalize_weekdays(weekdays);
+        self.date_options().disabled_weekdays = normalize_weekdays(weekdays);
         self
     }
 
@@ -111,7 +111,7 @@ impl<K: DatePicker> Field<K> {
         dates: impl IntoIterator<Item = impl Into<DisabledDate>>,
     ) -> Self {
         match normalize_disabled_dates(dates) {
-            Ok(dates) => self.options().disabled_dates.extend(dates),
+            Ok(dates) => self.date_options().disabled_dates.extend(dates),
             Err(problem) => self.add_problem(problem),
         }
 
@@ -121,7 +121,7 @@ impl<K: DatePicker> Field<K> {
     pub fn marked_dates(mut self, dates: impl IntoIterator<Item = impl Into<MarkedDate>>) -> Self {
         for date in dates {
             match date.into().normalized() {
-                Ok(marked) => self.options().marked_dates.push(marked),
+                Ok(marked) => self.date_options().marked_dates.push(marked),
                 Err(problem) => self.add_problem(problem),
             }
         }
@@ -132,7 +132,7 @@ impl<K: DatePicker> Field<K> {
     pub fn marked_dates_url(mut self, url: impl Into<String>) -> Self {
         let url = url.into();
 
-        self.options().marked_dates_url_set = true;
+        self.date_options().marked_dates_url_set = true;
 
         if url.is_empty() {
             self.state.attributes.shift_remove("markedDatesUrl");
@@ -143,7 +143,7 @@ impl<K: DatePicker> Field<K> {
     }
 
     pub fn validate_bounds(mut self, validate: bool) -> Self {
-        self.options().validate_bounds = Some(validate);
+        self.date_options().validate_bounds = Some(validate);
         self
     }
 
@@ -152,7 +152,7 @@ impl<K: DatePicker> Field<K> {
     }
 
     pub fn week_numbers(mut self, show: bool) -> Self {
-        self.options().week_numbers = Some(show);
+        self.date_options().week_numbers = Some(show);
         self
     }
 
@@ -172,7 +172,7 @@ impl<K: DatePicker> Field<K> {
             return self;
         }
 
-        self.options().timezone = Some(timezone);
+        self.date_options().timezone = Some(timezone);
         self
     }
 
@@ -190,7 +190,7 @@ impl<K: DatePicker> Field<K> {
             .and_then(|options| options.bounds_rule(&self.state.attributes, settings))
     }
 
-    fn options(&mut self) -> &mut DateOptions {
+    fn date_options(&mut self) -> &mut DateOptions {
         self.state.date.get_or_insert_with(Box::default)
     }
 

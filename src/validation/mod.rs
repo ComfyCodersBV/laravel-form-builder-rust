@@ -1,9 +1,10 @@
 mod dates;
 mod exclusion;
+mod options;
 mod translate;
 mod types;
 
-use laravel::validation::ValidationError;
+use laravel::validation::{InvalidInput, ValidationError};
 use serde_json::{Map, Value};
 
 use crate::data;
@@ -19,23 +20,84 @@ pub(crate) async fn validated_values(
 ) -> std::result::Result<Map<String, Value>, ValidationError> {
     let exclusion =
         exclusion::exclude(rules, &input).map_err(|problem| failure(Error::Definition(problem)))?;
-    let validator = translate::validator(&exclusion.kept, attributes, settings).map_err(failure)?;
+    let validator =
+        translate::validator(&exclusion.kept, attributes, &input, settings).map_err(failure)?;
 
-    validator.validate(&input).await?;
+    if let Err(error) = validator.validate(&input).await {
+        return Err(match error {
+            ValidationError::Invalid(errors) => {
+                ValidationError::Invalid(entries_last(errors, &exclusion.kept))
+            }
+            other => other,
+        });
+    }
 
     for name in &exclusion.excluded {
         data::forget(&mut input, name);
     }
 
+    let lists: Vec<&str> = exclusion
+        .kept
+        .iter()
+        .filter_map(|(name, _)| translate::entries_of(name))
+        .collect();
+    let has_entries = |name: &str, rules: &[FieldRule]| {
+        lists.contains(&name)
+            && rules.iter().any(|rule| rule.as_named() == Some("array"))
+            && data::get(&input, name).is_some_and(|value| match value {
+                Value::Array(items) => !items.is_empty(),
+                Value::Object(items) => !items.is_empty(),
+                _ => false,
+            })
+    };
+    let (with_entries, plain): (Vec<_>, Vec<_>) = exclusion
+        .kept
+        .iter()
+        .partition(|(name, rules)| has_entries(name, rules));
+    let mut with_entries: Vec<&String> = with_entries.into_iter().map(|(name, _)| name).collect();
+
+    with_entries.sort_by_key(|name| lists.iter().position(|list| list == name));
+
     let mut validated = Map::new();
 
-    for (name, _) in &exclusion.kept {
+    for name in plain.into_iter().map(|(name, _)| name).chain(with_entries) {
         if let Some(value) = data::get(&input, name) {
             data::set(&mut validated, name, value.clone());
         }
     }
 
     Ok(validated)
+}
+
+fn entries_last(errors: InvalidInput, rules: &[(String, Vec<FieldRule>)]) -> InvalidInput {
+    let lists: Vec<String> = rules
+        .iter()
+        .filter_map(|(name, _)| translate::entries_of(name))
+        .map(|list| format!("{list}."))
+        .collect();
+
+    if lists.is_empty() {
+        return errors;
+    }
+
+    let list_of = |field: &str| {
+        lists
+            .iter()
+            .position(|list| field.starts_with(list.as_str()))
+    };
+    let mut ordered: Vec<(&String, &Vec<String>)> = errors.errors().iter().collect();
+
+    ordered.sort_by_key(|(field, _)| list_of(field).map_or(0, |position| position + 1));
+
+    let mut reordered = InvalidInput::new();
+
+    for (field, messages) in ordered {
+        for message in messages {
+            reordered.add(field.clone(), message.clone());
+        }
+    }
+
+    reordered
 }
 
 pub(crate) fn failure(error: Error) -> ValidationError {

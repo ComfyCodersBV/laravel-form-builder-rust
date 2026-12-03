@@ -10,13 +10,19 @@ use Illuminate\Validation\ValidationException;
 use Orchestra\Testbench\Foundation\Application;
 use TranquilTools\FormBuilder\AbstractForm;
 use TranquilTools\FormBuilder\Fields\Checkbox;
+use TranquilTools\FormBuilder\Fields\Checkboxes;
 use TranquilTools\FormBuilder\Fields\Color;
 use TranquilTools\FormBuilder\Fields\Date;
 use TranquilTools\FormBuilder\Fields\DateTime;
 use TranquilTools\FormBuilder\Fields\Email;
 use TranquilTools\FormBuilder\Fields\Hidden;
+use TranquilTools\FormBuilder\Fields\KeyValue;
 use TranquilTools\FormBuilder\Fields\Number;
 use TranquilTools\FormBuilder\Fields\Password;
+use TranquilTools\FormBuilder\Fields\Radio;
+use TranquilTools\FormBuilder\Fields\Radios;
+use TranquilTools\FormBuilder\Fields\Select;
+use TranquilTools\FormBuilder\Fields\Tags;
 use TranquilTools\FormBuilder\Fields\Text;
 use TranquilTools\FormBuilder\Fields\Textarea;
 use TranquilTools\FormBuilder\Fields\Time;
@@ -67,6 +73,19 @@ final class ProfileForm extends AbstractForm
             Date::make('birthday')->label('Birthday')->minDate('1900-01-01')->maxDate('2026-12-31')->validateBounds(),
             Time::make('call_from')->label('Call me from')->min('08:00')->max('18:00'),
             DateTime::make('next_call_at')->label('Next call')->disabledWeekdays([0, 6]),
+            Select::make('country')->label('Country')->options(['nl' => 'Netherlands', 'be' => 'Belgium'])->required(),
+            Select::make('city')
+                ->label('City')
+                ->optionsFor('country', [
+                    'nl' => ['ams' => 'Amsterdam', 'rtm' => 'Rotterdam'],
+                    'be' => [
+                        ['id' => 'bru', 'name' => 'Brussels'],
+                        ['id' => 'lie', 'name' => 'Liège', 'disabled' => true],
+                    ],
+                ])
+                ->required(),
+            Checkboxes::make('contact_by')->label('Contact me by')->options(['email' => 'Email', 'phone' => 'Phone'])->inline(),
+            Tags::make('interests')->label('Interests')->max(5)->columnSpanFull(),
         ];
     }
 
@@ -320,6 +339,194 @@ function timesForm(): FormConfig
     ]);
 }
 
+function selectsForm(): FormConfig
+{
+    return FormConfig::make([
+        Select::make('country')
+            ->label('Country')
+            ->options(['nl' => 'Netherlands', 'be' => 'Belgium'])
+            ->clearable()
+            ->searchable()
+            ->required(),
+        Select::make('size')->options(['S', 'M', 'L'])->multiple()->multiple(false)->clearable(false),
+        Select::make('renter_id')
+            ->options([12 => 'Anna', 3 => 'Bram', 'x' => 'Cor'])
+            ->optionLabel('full_name')
+            ->optionValue('uuid'),
+        Select::make('indexed')->options([0 => 'Zero', 1 => 'One']),
+        Select::make('post_id')
+            ->label('Post')
+            ->optionGroups([
+                'Costs' => [7 => 'Rent', 2 => 'Energy'],
+                'Income' => collect([
+                    ['id' => 9, 'name' => 'Bar'],
+                    ['id' => 4, 'name' => 'Old bar', 'disabled' => true],
+                ]),
+                3 => ['Lone', null, true, 1.5],
+            ]),
+        Select::make('unit')->options([
+            ['value' => 'hall', 'label' => 'Hall'],
+            Select::separator(),
+            ['value' => 'attic', 'label' => 'Attic', 'disabled' => true],
+            ['id' => 5, 'name' => 'Cellar', 'disabled' => true],
+            ['id' => null, 'value' => 6, 'disabled' => 1],
+            ['id' => 7, 'name' => 'Garage', 'disabled' => true, 'separator' => true],
+            ['name' => 'Shed', 'disabled' => true],
+        ]),
+        Select::make('unit_map')->options([
+            1 => 'Hall',
+            2 => ['label' => 'Attic', 'disabled' => true],
+            3 => ['label' => 'Loft', 'disabled' => '0'],
+        ]),
+        Select::make('direction')->options(['expense' => 'Expense', 'income' => 'Income']),
+        Select::make('reason')->if('direction', 'expense')->options(['Rent', 'Energy']),
+        Select::make('category')
+            ->label('Category')
+            ->options([['id' => '2', 'name' => 'Energy', 'disabled' => true]])
+            ->optionsFor('direction', [
+                'expense' => [7 => 'Rent', 2 => 'Energy'],
+                'income' => [
+                    ['id' => 9, 'name' => 'Bar', 'code' => '8010'],
+                    ['id' => 4, 'name' => 'Old bar', 'disabled' => true],
+                    Select::separator(),
+                ],
+                'empty' => [],
+            ])
+            ->optionCode()
+            ->required(),
+        Select::make('plan')->optionsFor('member', [
+            1 => ['member' => 'Member price'],
+            0 => ['guest' => 'Guest price'],
+        ]),
+        Select::make('tier')
+            ->optionsFor('level', [['bronze'], ['silver', 'gold']])
+            ->optionValue('value')
+            ->optionLabel('label'),
+        Select::make('labels')->multiple()->optionsFor('direction', ['income' => [9 => 'Bar', 4 => 'Rent']]),
+        Select::make('accessor')
+            ->options([1 => 'Alice'])
+            ->searchUrl('/accessors')
+            ->minSearchLength(0)
+            ->selected(8010, '', '8010'),
+        Select::make('owner')
+            ->searchUrl('/owners')
+            ->selected('user:5', 'Jane')
+            ->selected(null, 'Ignored')
+            ->searchUrl(null)
+            ->selected(7, '')
+            ->selected('x', 'X', ''),
+        Select::make('styled')
+            ->attributes(['searchPlaceholder' => 'Filter...', 'clearLabel' => 'Clear it'])
+            ->clearable()
+            ->optionCode('number')
+            ->optionCode(''),
+    ]);
+}
+
+function choicesForm(): FormConfig
+{
+    return FormConfig::make([
+        Radio::make('plan')->value('starter')->label('Starter')->inline()->help('A <b>hint</b>'),
+        Text::make('between')->label('Between'),
+        Radio::make('plan')
+            ->value('pro')
+            ->label('Pro')
+            ->disabled()
+            ->description('Monthly')
+            ->link('/plans/pro', 'Details')
+            ->openLinksInNewTab()
+            ->tiles(),
+        Radio::make('plan')->value('evil')->link('javascript:alert(1)', 'Bad', '_self'),
+        Radio::make('unit')
+            ->label('Unit')
+            ->options([
+                [
+                    'value' => 1,
+                    'label' => 'Hall',
+                    'description' => 'Ground floor',
+                    'href' => '/units/1',
+                    'linkLabel' => 'Move',
+                    'help' => null,
+                    'extra' => 'dropped',
+                ],
+                [
+                    'value' => 2,
+                    'label' => 'Attic',
+                    'href' => ' JavaScript:alert(1)',
+                    'linkLabel' => 'Bad',
+                    'target' => '_self',
+                ],
+                ['value' => 3, 'label' => null, 'disabled' => false],
+                ['label' => 'No value'],
+                'loose',
+                5,
+                true,
+                null,
+                ['nested'],
+            ])
+            ->tiles()
+            ->openLinksInNewTab()
+            ->required(),
+        Radios::make('kind')->label('Kind')->options(['a' => 'A', 'b' => 'B'])->inline(),
+        Radio::make('keyed')->options([
+            'hall' => ['label' => 'Hall', 'href' => 'https://example.com/hall', 'linkLabel' => 'View'],
+            'attic' => 'Attic',
+            12 => ['value' => 'override'],
+            13 => ['x'],
+            14 => 7.5,
+        ]),
+        Radio::make('linked')->link('data:text/html,x', 'Bad', '_blank')->options(['a', 'b']),
+        Radio::make('mail')->link('mailto:info@example.com', 'Mail')->openLinksInNewTab(),
+        Radio::make('flag')->value(false)->label('Off'),
+        Radio::make('flag')->value(true)->inline(false),
+        Checkboxes::make('perms')
+            ->label('Permissions')
+            ->options(['read' => 'Read', 'write' => 'Write'])
+            ->buttons()
+            ->inline()
+            ->columns(['name' => 'Name', 'scope' => 'Scope'])
+            ->selectAll()
+            ->optionLabel('title')
+            ->optionValue('key')
+            ->searchable(false)
+            ->required(),
+        Checkboxes::make('extras')
+            ->options(['a', 'b'])
+            ->buttons(false)
+            ->columns(['x' => 'X'])
+            ->columns([])
+            ->selectAll()
+            ->selectAll(false),
+    ]);
+}
+
+function tagsForm(): FormConfig
+{
+    return FormConfig::make([
+        Tags::make('to')->label('To')->emails()->suggestions('/addresses')->max(5)->required(),
+        Tags::make('labels')->emails()->emails(false)->suggestions('/labels')->suggestions(''),
+        Tags::make('single')->max(0)->rules(['nullable']),
+        Tags::make('contact.cc')->label('Cc')->emails(),
+        KeyValue::make('meta')
+            ->label('Meta')
+            ->keyLabel('Key')
+            ->valueLabel('Value')
+            ->keyPlaceholder('name')
+            ->valuePlaceholder('value')
+            ->maskedValuePlaceholder('••••')
+            ->addActionLabel('Add row')
+            ->editableKeys(false)
+            ->editableValues()
+            ->addable(false)
+            ->deletable(false)
+            ->reorderable()
+            ->readonlyValueKeys(['locked'])
+            ->required(),
+        KeyValue::make('secrets')->maskedKeyPattern('apikey|token'),
+        KeyValue::make('plain')->rules(['nullable']),
+    ]);
+}
+
 function validationForm(string $scenario): FormConfig
 {
     return match ($scenario) {
@@ -329,6 +536,9 @@ function validationForm(string $scenario): FormConfig
         'checkout' => checkoutForm(),
         'dates', 'themed_dates' => datesForm(),
         'times', 'themed_times' => timesForm(),
+        'selects', 'themed_selects' => selectsForm(),
+        'choices', 'themed_choices' => choicesForm(),
+        'tags', 'themed_tags' => tagsForm(),
     };
 }
 
@@ -359,6 +569,9 @@ function scenarioForm(string $scenario): array
         'post_query_opted_in' => queryForm('POST', true)->jsonSerialize(),
         'dates', 'themed_dates' => datesForm()->jsonSerialize(),
         'times', 'themed_times' => timesForm()->jsonSerialize(),
+        'selects', 'themed_selects' => selectsForm()->jsonSerialize(),
+        'choices', 'themed_choices' => choicesForm()->jsonSerialize(),
+        'tags', 'themed_tags' => tagsForm()->jsonSerialize(),
     };
 }
 
@@ -384,6 +597,7 @@ function configureScenario(\Illuminate\Foundation\Application $app, string $scen
         'week_numbers' => $themed,
         'marked_dates_route' => $themed ? 'calendar.marked' : null,
     ]);
+    $app['config']->set('form-builder.key_value.masked_key_pattern', $themed ? 'apikey|secret' : 'password|secret|token');
     $app->setLocale($themed ? 'nl' : 'en');
 }
 

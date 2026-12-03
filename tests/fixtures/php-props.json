@@ -677,6 +677,95 @@
                     0,
                     6
                 ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Country",
+                "name": "country",
+                "rules": [
+                    "required"
+                ],
+                "type": "select",
+                "markRequired": true,
+                "options": {
+                    "nl": "Netherlands",
+                    "be": "Belgium"
+                },
+                "searchPlaceholder": "Search...",
+                "noResultsLabel": "No results",
+                "choosePlaceholder": "Choose an option",
+                "optionOrder": [
+                    "nl",
+                    "be"
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "City",
+                "name": "city",
+                "rules": [
+                    "required"
+                ],
+                "type": "select",
+                "markRequired": true,
+                "searchPlaceholder": "Search...",
+                "noResultsLabel": "No results",
+                "choosePlaceholder": "Choose an option",
+                "dependentOptions": {
+                    "field": "country",
+                    "options": {
+                        "nl": [
+                            {
+                                "id": "ams",
+                                "name": "Amsterdam"
+                            },
+                            {
+                                "id": "rtm",
+                                "name": "Rotterdam"
+                            }
+                        ],
+                        "be": [
+                            {
+                                "id": "bru",
+                                "name": "Brussels"
+                            },
+                            {
+                                "id": "lie",
+                                "name": "Liège",
+                                "disabled": true
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Contact me by",
+                "name": "contact_by",
+                "rules": [],
+                "type": "checkboxes",
+                "options": {
+                    "email": "Email",
+                    "phone": "Phone"
+                },
+                "inline": true
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Interests",
+                "name": "interests",
+                "rules": [
+                    "nullable",
+                    "array",
+                    "max:5"
+                ],
+                "type": "tags",
+                "max": 5,
+                "columnSpan": "full"
             }
         ],
         "formClass": [],
@@ -1154,6 +1243,93 @@
                 "weekStartsOn": 0,
                 "timezone": "browser",
                 "serverTimezone": "Europe/Amsterdam"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Country",
+                "name": "country",
+                "rules": [
+                    "required"
+                ],
+                "type": "select",
+                "options": {
+                    "nl": "Netherlands",
+                    "be": "Belgium"
+                },
+                "searchPlaceholder": "Zoeken...",
+                "noResultsLabel": "Geen resultaten",
+                "choosePlaceholder": "Kies een optie",
+                "optionOrder": [
+                    "nl",
+                    "be"
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "City",
+                "name": "city",
+                "rules": [
+                    "required"
+                ],
+                "type": "select",
+                "searchPlaceholder": "Zoeken...",
+                "noResultsLabel": "Geen resultaten",
+                "choosePlaceholder": "Kies een optie",
+                "dependentOptions": {
+                    "field": "country",
+                    "options": {
+                        "nl": [
+                            {
+                                "id": "ams",
+                                "name": "Amsterdam"
+                            },
+                            {
+                                "id": "rtm",
+                                "name": "Rotterdam"
+                            }
+                        ],
+                        "be": [
+                            {
+                                "id": "bru",
+                                "name": "Brussels"
+                            },
+                            {
+                                "id": "lie",
+                                "name": "Liège",
+                                "disabled": true
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Contact me by",
+                "name": "contact_by",
+                "rules": [],
+                "type": "checkboxes",
+                "options": {
+                    "email": "Email",
+                    "phone": "Phone"
+                },
+                "inline": true
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Interests",
+                "name": "interests",
+                "rules": [
+                    "nullable",
+                    "array",
+                    "max:5"
+                ],
+                "type": "tags",
+                "max": 5,
+                "columnSpan": "full"
             }
         ],
         "formClass": [],
@@ -1998,6 +2174,1565 @@
                 "step": 15,
                 "clearable": true,
                 "clearLabel": "Veld leegmaken"
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": {
+            "wrapper": "space-y-2",
+            "label": "font-bold"
+        },
+        "locale": "nl",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
+    },
+    "selects": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {},
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": "Country",
+                "name": "country",
+                "rules": [
+                    "required"
+                ],
+                "type": "select",
+                "markRequired": true,
+                "options": {
+                    "nl": "Netherlands",
+                    "be": "Belgium"
+                },
+                "clearable": true,
+                "searchable": true,
+                "clearLabel": "Clear field",
+                "searchPlaceholder": "Search...",
+                "noResultsLabel": "No results",
+                "choosePlaceholder": "Choose an option",
+                "optionOrder": [
+                    "nl",
+                    "be"
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "size",
+                "rules": [],
+                "type": "select",
+                "options": [
+                    "S",
+                    "M",
+                    "L"
+                ],
+                "multiple": true,
+                "clearable": false,
+                "searchPlaceholder": "Search...",
+                "noResultsLabel": "No results",
+                "choosePlaceholder": "Choose an option"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "renter_id",
+                "rules": [],
+                "type": "select",
+                "options": {
+                    "12": "Anna",
+                    "3": "Bram",
+                    "x": "Cor"
+                },
+                "optionLabel": "full_name",
+                "optionValue": "uuid",
+                "searchPlaceholder": "Search...",
+                "noResultsLabel": "No results",
+                "choosePlaceholder": "Choose an option",
+                "optionOrder": [
+                    "12",
+                    "3",
+                    "x"
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "indexed",
+                "rules": [],
+                "type": "select",
+                "options": [
+                    "Zero",
+                    "One"
+                ],
+                "searchPlaceholder": "Search...",
+                "noResultsLabel": "No results",
+                "choosePlaceholder": "Choose an option"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Post",
+                "name": "post_id",
+                "rules": [],
+                "type": "select",
+                "searchPlaceholder": "Search...",
+                "noResultsLabel": "No results",
+                "choosePlaceholder": "Choose an option",
+                "options": [
+                    {
+                        "id": "7",
+                        "name": "Rent",
+                        "group": "Costs"
+                    },
+                    {
+                        "id": "2",
+                        "name": "Energy",
+                        "group": "Costs"
+                    },
+                    {
+                        "id": 9,
+                        "name": "Bar",
+                        "group": "Income"
+                    },
+                    {
+                        "id": 4,
+                        "name": "Old bar",
+                        "disabled": true,
+                        "group": "Income"
+                    },
+                    {
+                        "id": "Lone",
+                        "name": "Lone",
+                        "group": "3"
+                    },
+                    {
+                        "id": "",
+                        "name": "",
+                        "group": "3"
+                    },
+                    {
+                        "id": "1",
+                        "name": "1",
+                        "group": "3"
+                    },
+                    {
+                        "id": "1.5",
+                        "name": "1.5",
+                        "group": "3"
+                    }
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "unit",
+                "rules": [],
+                "type": "select",
+                "options": [
+                    {
+                        "value": "hall",
+                        "label": "Hall"
+                    },
+                    {
+                        "separator": true,
+                        "disabled": true
+                    },
+                    {
+                        "value": "attic",
+                        "label": "Attic",
+                        "disabled": true
+                    },
+                    {
+                        "id": 5,
+                        "name": "Cellar",
+                        "disabled": true
+                    },
+                    {
+                        "id": null,
+                        "value": 6,
+                        "disabled": 1
+                    },
+                    {
+                        "id": 7,
+                        "name": "Garage",
+                        "disabled": true,
+                        "separator": true
+                    },
+                    {
+                        "name": "Shed",
+                        "disabled": true
+                    }
+                ],
+                "searchPlaceholder": "Search...",
+                "noResultsLabel": "No results",
+                "choosePlaceholder": "Choose an option"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "unit_map",
+                "rules": [],
+                "type": "select",
+                "options": {
+                    "1": "Hall",
+                    "2": {
+                        "label": "Attic",
+                        "disabled": true
+                    },
+                    "3": {
+                        "label": "Loft",
+                        "disabled": "0"
+                    }
+                },
+                "searchPlaceholder": "Search...",
+                "noResultsLabel": "No results",
+                "choosePlaceholder": "Choose an option",
+                "optionOrder": [
+                    "1",
+                    "2",
+                    "3"
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "direction",
+                "rules": [],
+                "type": "select",
+                "options": {
+                    "expense": "Expense",
+                    "income": "Income"
+                },
+                "searchPlaceholder": "Search...",
+                "noResultsLabel": "No results",
+                "choosePlaceholder": "Choose an option",
+                "optionOrder": [
+                    "expense",
+                    "income"
+                ]
+            },
+            {
+                "condition": "!Array.isArray(form[\"direction\"]) && [\"expense\"].includes(String(form[\"direction\"] === '' ? null : (form[\"direction\"] ?? null)))",
+                "when": {
+                    "field": "direction",
+                    "values": [
+                        "expense"
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "reason",
+                "rules": [],
+                "type": "select",
+                "options": [
+                    "Rent",
+                    "Energy"
+                ],
+                "searchPlaceholder": "Search...",
+                "noResultsLabel": "No results",
+                "choosePlaceholder": "Choose an option"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Category",
+                "name": "category",
+                "rules": [
+                    "required"
+                ],
+                "type": "select",
+                "markRequired": true,
+                "optionCode": "code",
+                "searchPlaceholder": "Search...",
+                "noResultsLabel": "No results",
+                "choosePlaceholder": "Choose an option",
+                "dependentOptions": {
+                    "field": "direction",
+                    "options": {
+                        "expense": [
+                            {
+                                "id": "7",
+                                "name": "Rent"
+                            },
+                            {
+                                "id": "2",
+                                "name": "Energy"
+                            }
+                        ],
+                        "income": [
+                            {
+                                "id": 9,
+                                "name": "Bar",
+                                "code": "8010"
+                            },
+                            {
+                                "id": 4,
+                                "name": "Old bar",
+                                "disabled": true
+                            },
+                            {
+                                "separator": true,
+                                "disabled": true
+                            }
+                        ],
+                        "empty": []
+                    }
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "plan",
+                "rules": [],
+                "type": "select",
+                "searchPlaceholder": "Search...",
+                "noResultsLabel": "No results",
+                "choosePlaceholder": "Choose an option",
+                "dependentOptions": {
+                    "field": "member",
+                    "options": {
+                        "1": [
+                            {
+                                "id": "member",
+                                "name": "Member price"
+                            }
+                        ],
+                        "0": [
+                            {
+                                "id": "guest",
+                                "name": "Guest price"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "tier",
+                "rules": [],
+                "type": "select",
+                "optionValue": "value",
+                "optionLabel": "label",
+                "searchPlaceholder": "Search...",
+                "noResultsLabel": "No results",
+                "choosePlaceholder": "Choose an option",
+                "dependentOptions": {
+                    "field": "level",
+                    "options": [
+                        [
+                            {
+                                "value": "bronze",
+                                "label": "bronze"
+                            }
+                        ],
+                        [
+                            {
+                                "value": "silver",
+                                "label": "silver"
+                            },
+                            {
+                                "value": "gold",
+                                "label": "gold"
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "labels",
+                "rules": [],
+                "type": "select",
+                "multiple": true,
+                "searchPlaceholder": "Search...",
+                "noResultsLabel": "No results",
+                "choosePlaceholder": "Choose an option",
+                "dependentOptions": {
+                    "field": "direction",
+                    "options": {
+                        "income": [
+                            {
+                                "id": "9",
+                                "name": "Bar"
+                            },
+                            {
+                                "id": "4",
+                                "name": "Rent"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "accessor",
+                "rules": [],
+                "type": "select",
+                "searchUrl": "/accessors",
+                "minSearchLength": 1,
+                "selected": {
+                    "value": 8010,
+                    "label": "8010",
+                    "code": "8010"
+                },
+                "searchPlaceholder": "Search...",
+                "noResultsLabel": "No results",
+                "choosePlaceholder": "Choose an option"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "owner",
+                "rules": [],
+                "type": "select",
+                "selected": {
+                    "value": "x",
+                    "label": "X"
+                },
+                "searchPlaceholder": "Search...",
+                "noResultsLabel": "No results",
+                "choosePlaceholder": "Choose an option"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "styled",
+                "rules": [],
+                "type": "select",
+                "searchPlaceholder": "Filter...",
+                "clearLabel": "Clear it",
+                "clearable": true,
+                "noResultsLabel": "No results",
+                "choosePlaceholder": "Choose an option"
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": [],
+        "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
+    },
+    "choices": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {},
+        "fields": [
+            {
+                "type": "radios",
+                "name": "plan",
+                "label": null,
+                "inline": true,
+                "options": [
+                    {
+                        "value": "starter",
+                        "label": "Starter",
+                        "help": "A &lt;b&gt;hint&lt;/b&gt;"
+                    },
+                    {
+                        "value": "pro",
+                        "label": "Pro",
+                        "description": "Monthly",
+                        "disabled": true,
+                        "href": "/plans/pro",
+                        "linkLabel": "Details",
+                        "target": "_blank"
+                    },
+                    {
+                        "value": "evil",
+                        "label": "evil"
+                    }
+                ],
+                "tiles": true
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Between",
+                "name": "between",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Unit",
+                "name": "unit",
+                "rules": [
+                    "required"
+                ],
+                "type": "radio",
+                "markRequired": true,
+                "options": [
+                    {
+                        "value": 1,
+                        "label": "Hall",
+                        "description": "Ground floor",
+                        "href": "/units/1",
+                        "linkLabel": "Move",
+                        "target": "_blank"
+                    },
+                    {
+                        "value": 2,
+                        "label": "Attic"
+                    },
+                    {
+                        "value": 3,
+                        "label": "3",
+                        "disabled": false
+                    },
+                    {
+                        "value": "loose",
+                        "label": "loose"
+                    },
+                    {
+                        "value": 5,
+                        "label": "5"
+                    }
+                ],
+                "tiles": true
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Kind",
+                "name": "kind",
+                "rules": [],
+                "type": "radio",
+                "options": {
+                    "a": "A",
+                    "b": "B"
+                },
+                "inline": true
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "keyed",
+                "rules": [],
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "hall",
+                        "label": "Hall",
+                        "href": "https://example.com/hall",
+                        "linkLabel": "View"
+                    },
+                    {
+                        "value": "attic",
+                        "label": "Attic"
+                    },
+                    {
+                        "value": "override",
+                        "label": "override"
+                    },
+                    {
+                        "value": 13,
+                        "label": "13"
+                    },
+                    {
+                        "value": 14,
+                        "label": "7.5"
+                    }
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "linked",
+                "rules": [],
+                "type": "radio",
+                "options": [
+                    "a",
+                    "b"
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "mail",
+                "rules": [],
+                "type": "radio",
+                "href": "mailto:info@example.com",
+                "linkLabel": "Mail",
+                "linkTarget": "_blank"
+            },
+            {
+                "type": "radios",
+                "name": "flag",
+                "label": null,
+                "inline": false,
+                "options": [
+                    {
+                        "label": "Off"
+                    },
+                    {
+                        "value": true,
+                        "label": "1"
+                    }
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Permissions",
+                "name": "perms",
+                "rules": [
+                    "required"
+                ],
+                "type": "checkboxes",
+                "markRequired": true,
+                "options": {
+                    "read": "Read",
+                    "write": "Write"
+                },
+                "buttons": true,
+                "inline": true,
+                "optionColumns": [
+                    {
+                        "key": "name",
+                        "label": "Name"
+                    },
+                    {
+                        "key": "scope",
+                        "label": "Scope"
+                    }
+                ],
+                "selectAll": true,
+                "optionLabel": "title",
+                "optionValue": "key",
+                "searchable": false
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "extras",
+                "rules": [],
+                "type": "checkboxes",
+                "options": [
+                    "a",
+                    "b"
+                ],
+                "buttons": false
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": [],
+        "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
+    },
+    "tags": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {},
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": "To",
+                "name": "to",
+                "rules": [
+                    "required",
+                    "array",
+                    "max:5"
+                ],
+                "type": "tags",
+                "markRequired": true,
+                "emails": true,
+                "suggestionsUrl": "/addresses",
+                "max": 5
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "labels",
+                "rules": [
+                    "nullable",
+                    "array"
+                ],
+                "type": "tags"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "single",
+                "rules": [
+                    "nullable",
+                    "array",
+                    "max:1"
+                ],
+                "type": "tags",
+                "max": 1
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Cc",
+                "name": "contact.cc",
+                "rules": [
+                    "nullable",
+                    "array"
+                ],
+                "type": "tags",
+                "emails": true
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Meta",
+                "name": "meta",
+                "rules": [
+                    "required",
+                    "array"
+                ],
+                "type": "keyvalue",
+                "markRequired": true,
+                "maskedKeyPattern": "password|secret|token",
+                "keyLabel": "Key",
+                "valueLabel": "Value",
+                "keyPlaceholder": "name",
+                "valuePlaceholder": "value",
+                "maskedValuePlaceholder": "••••",
+                "addActionLabel": "Add row",
+                "editableKeys": false,
+                "editableValues": true,
+                "addable": false,
+                "deletable": false,
+                "reorderable": true,
+                "readonlyValueKeys": [
+                    "locked"
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "secrets",
+                "rules": [
+                    "array"
+                ],
+                "type": "keyvalue",
+                "maskedKeyPattern": "apikey|token"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "plain",
+                "rules": [
+                    "nullable",
+                    "array"
+                ],
+                "type": "keyvalue",
+                "maskedKeyPattern": "password|secret|token"
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": [],
+        "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
+    },
+    "themed_selects": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {},
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": "Country",
+                "name": "country",
+                "rules": [
+                    "required"
+                ],
+                "type": "select",
+                "options": {
+                    "nl": "Netherlands",
+                    "be": "Belgium"
+                },
+                "clearable": true,
+                "searchable": true,
+                "clearLabel": "Veld leegmaken",
+                "searchPlaceholder": "Zoeken...",
+                "noResultsLabel": "Geen resultaten",
+                "choosePlaceholder": "Kies een optie",
+                "optionOrder": [
+                    "nl",
+                    "be"
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "size",
+                "rules": [],
+                "type": "select",
+                "options": [
+                    "S",
+                    "M",
+                    "L"
+                ],
+                "multiple": true,
+                "clearable": false,
+                "searchPlaceholder": "Zoeken...",
+                "noResultsLabel": "Geen resultaten",
+                "choosePlaceholder": "Kies een optie"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "renter_id",
+                "rules": [],
+                "type": "select",
+                "options": {
+                    "12": "Anna",
+                    "3": "Bram",
+                    "x": "Cor"
+                },
+                "optionLabel": "full_name",
+                "optionValue": "uuid",
+                "searchPlaceholder": "Zoeken...",
+                "noResultsLabel": "Geen resultaten",
+                "choosePlaceholder": "Kies een optie",
+                "optionOrder": [
+                    "12",
+                    "3",
+                    "x"
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "indexed",
+                "rules": [],
+                "type": "select",
+                "options": [
+                    "Zero",
+                    "One"
+                ],
+                "searchPlaceholder": "Zoeken...",
+                "noResultsLabel": "Geen resultaten",
+                "choosePlaceholder": "Kies een optie"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Post",
+                "name": "post_id",
+                "rules": [],
+                "type": "select",
+                "searchPlaceholder": "Zoeken...",
+                "noResultsLabel": "Geen resultaten",
+                "choosePlaceholder": "Kies een optie",
+                "options": [
+                    {
+                        "id": "7",
+                        "name": "Rent",
+                        "group": "Costs"
+                    },
+                    {
+                        "id": "2",
+                        "name": "Energy",
+                        "group": "Costs"
+                    },
+                    {
+                        "id": 9,
+                        "name": "Bar",
+                        "group": "Income"
+                    },
+                    {
+                        "id": 4,
+                        "name": "Old bar",
+                        "disabled": true,
+                        "group": "Income"
+                    },
+                    {
+                        "id": "Lone",
+                        "name": "Lone",
+                        "group": "3"
+                    },
+                    {
+                        "id": "",
+                        "name": "",
+                        "group": "3"
+                    },
+                    {
+                        "id": "1",
+                        "name": "1",
+                        "group": "3"
+                    },
+                    {
+                        "id": "1.5",
+                        "name": "1.5",
+                        "group": "3"
+                    }
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "unit",
+                "rules": [],
+                "type": "select",
+                "options": [
+                    {
+                        "value": "hall",
+                        "label": "Hall"
+                    },
+                    {
+                        "separator": true,
+                        "disabled": true
+                    },
+                    {
+                        "value": "attic",
+                        "label": "Attic",
+                        "disabled": true
+                    },
+                    {
+                        "id": 5,
+                        "name": "Cellar",
+                        "disabled": true
+                    },
+                    {
+                        "id": null,
+                        "value": 6,
+                        "disabled": 1
+                    },
+                    {
+                        "id": 7,
+                        "name": "Garage",
+                        "disabled": true,
+                        "separator": true
+                    },
+                    {
+                        "name": "Shed",
+                        "disabled": true
+                    }
+                ],
+                "searchPlaceholder": "Zoeken...",
+                "noResultsLabel": "Geen resultaten",
+                "choosePlaceholder": "Kies een optie"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "unit_map",
+                "rules": [],
+                "type": "select",
+                "options": {
+                    "1": "Hall",
+                    "2": {
+                        "label": "Attic",
+                        "disabled": true
+                    },
+                    "3": {
+                        "label": "Loft",
+                        "disabled": "0"
+                    }
+                },
+                "searchPlaceholder": "Zoeken...",
+                "noResultsLabel": "Geen resultaten",
+                "choosePlaceholder": "Kies een optie",
+                "optionOrder": [
+                    "1",
+                    "2",
+                    "3"
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "direction",
+                "rules": [],
+                "type": "select",
+                "options": {
+                    "expense": "Expense",
+                    "income": "Income"
+                },
+                "searchPlaceholder": "Zoeken...",
+                "noResultsLabel": "Geen resultaten",
+                "choosePlaceholder": "Kies een optie",
+                "optionOrder": [
+                    "expense",
+                    "income"
+                ]
+            },
+            {
+                "condition": "!Array.isArray(form[\"direction\"]) && [\"expense\"].includes(String(form[\"direction\"] === '' ? null : (form[\"direction\"] ?? null)))",
+                "when": {
+                    "field": "direction",
+                    "values": [
+                        "expense"
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "reason",
+                "rules": [],
+                "type": "select",
+                "options": [
+                    "Rent",
+                    "Energy"
+                ],
+                "searchPlaceholder": "Zoeken...",
+                "noResultsLabel": "Geen resultaten",
+                "choosePlaceholder": "Kies een optie"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Category",
+                "name": "category",
+                "rules": [
+                    "required"
+                ],
+                "type": "select",
+                "optionCode": "code",
+                "searchPlaceholder": "Zoeken...",
+                "noResultsLabel": "Geen resultaten",
+                "choosePlaceholder": "Kies een optie",
+                "dependentOptions": {
+                    "field": "direction",
+                    "options": {
+                        "expense": [
+                            {
+                                "id": "7",
+                                "name": "Rent"
+                            },
+                            {
+                                "id": "2",
+                                "name": "Energy"
+                            }
+                        ],
+                        "income": [
+                            {
+                                "id": 9,
+                                "name": "Bar",
+                                "code": "8010"
+                            },
+                            {
+                                "id": 4,
+                                "name": "Old bar",
+                                "disabled": true
+                            },
+                            {
+                                "separator": true,
+                                "disabled": true
+                            }
+                        ],
+                        "empty": []
+                    }
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "plan",
+                "rules": [],
+                "type": "select",
+                "searchPlaceholder": "Zoeken...",
+                "noResultsLabel": "Geen resultaten",
+                "choosePlaceholder": "Kies een optie",
+                "dependentOptions": {
+                    "field": "member",
+                    "options": {
+                        "1": [
+                            {
+                                "id": "member",
+                                "name": "Member price"
+                            }
+                        ],
+                        "0": [
+                            {
+                                "id": "guest",
+                                "name": "Guest price"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "tier",
+                "rules": [],
+                "type": "select",
+                "optionValue": "value",
+                "optionLabel": "label",
+                "searchPlaceholder": "Zoeken...",
+                "noResultsLabel": "Geen resultaten",
+                "choosePlaceholder": "Kies een optie",
+                "dependentOptions": {
+                    "field": "level",
+                    "options": [
+                        [
+                            {
+                                "value": "bronze",
+                                "label": "bronze"
+                            }
+                        ],
+                        [
+                            {
+                                "value": "silver",
+                                "label": "silver"
+                            },
+                            {
+                                "value": "gold",
+                                "label": "gold"
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "labels",
+                "rules": [],
+                "type": "select",
+                "multiple": true,
+                "searchPlaceholder": "Zoeken...",
+                "noResultsLabel": "Geen resultaten",
+                "choosePlaceholder": "Kies een optie",
+                "dependentOptions": {
+                    "field": "direction",
+                    "options": {
+                        "income": [
+                            {
+                                "id": "9",
+                                "name": "Bar"
+                            },
+                            {
+                                "id": "4",
+                                "name": "Rent"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "accessor",
+                "rules": [],
+                "type": "select",
+                "searchUrl": "/accessors",
+                "minSearchLength": 1,
+                "selected": {
+                    "value": 8010,
+                    "label": "8010",
+                    "code": "8010"
+                },
+                "searchPlaceholder": "Zoeken...",
+                "noResultsLabel": "Geen resultaten",
+                "choosePlaceholder": "Kies een optie"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "owner",
+                "rules": [],
+                "type": "select",
+                "selected": {
+                    "value": "x",
+                    "label": "X"
+                },
+                "searchPlaceholder": "Zoeken...",
+                "noResultsLabel": "Geen resultaten",
+                "choosePlaceholder": "Kies een optie"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "styled",
+                "rules": [],
+                "type": "select",
+                "searchPlaceholder": "Filter...",
+                "clearLabel": "Clear it",
+                "clearable": true,
+                "noResultsLabel": "Geen resultaten",
+                "choosePlaceholder": "Kies een optie"
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": {
+            "wrapper": "space-y-2",
+            "label": "font-bold"
+        },
+        "locale": "nl",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
+    },
+    "themed_choices": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {},
+        "fields": [
+            {
+                "type": "radios",
+                "name": "plan",
+                "label": null,
+                "inline": true,
+                "options": [
+                    {
+                        "value": "starter",
+                        "label": "Starter",
+                        "help": "A &lt;b&gt;hint&lt;/b&gt;"
+                    },
+                    {
+                        "value": "pro",
+                        "label": "Pro",
+                        "description": "Monthly",
+                        "disabled": true,
+                        "href": "/plans/pro",
+                        "linkLabel": "Details",
+                        "target": "_blank"
+                    },
+                    {
+                        "value": "evil",
+                        "label": "evil"
+                    }
+                ],
+                "tiles": true
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Between",
+                "name": "between",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Unit",
+                "name": "unit",
+                "rules": [
+                    "required"
+                ],
+                "type": "radio",
+                "options": [
+                    {
+                        "value": 1,
+                        "label": "Hall",
+                        "description": "Ground floor",
+                        "href": "/units/1",
+                        "linkLabel": "Move",
+                        "target": "_blank"
+                    },
+                    {
+                        "value": 2,
+                        "label": "Attic"
+                    },
+                    {
+                        "value": 3,
+                        "label": "3",
+                        "disabled": false
+                    },
+                    {
+                        "value": "loose",
+                        "label": "loose"
+                    },
+                    {
+                        "value": 5,
+                        "label": "5"
+                    }
+                ],
+                "tiles": true
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Kind",
+                "name": "kind",
+                "rules": [],
+                "type": "radio",
+                "options": {
+                    "a": "A",
+                    "b": "B"
+                },
+                "inline": true
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "keyed",
+                "rules": [],
+                "type": "radio",
+                "options": [
+                    {
+                        "value": "hall",
+                        "label": "Hall",
+                        "href": "https://example.com/hall",
+                        "linkLabel": "View"
+                    },
+                    {
+                        "value": "attic",
+                        "label": "Attic"
+                    },
+                    {
+                        "value": "override",
+                        "label": "override"
+                    },
+                    {
+                        "value": 13,
+                        "label": "13"
+                    },
+                    {
+                        "value": 14,
+                        "label": "7.5"
+                    }
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "linked",
+                "rules": [],
+                "type": "radio",
+                "options": [
+                    "a",
+                    "b"
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "mail",
+                "rules": [],
+                "type": "radio",
+                "href": "mailto:info@example.com",
+                "linkLabel": "Mail",
+                "linkTarget": "_blank"
+            },
+            {
+                "type": "radios",
+                "name": "flag",
+                "label": null,
+                "inline": false,
+                "options": [
+                    {
+                        "label": "Off"
+                    },
+                    {
+                        "value": true,
+                        "label": "1"
+                    }
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Permissions",
+                "name": "perms",
+                "rules": [
+                    "required"
+                ],
+                "type": "checkboxes",
+                "options": {
+                    "read": "Read",
+                    "write": "Write"
+                },
+                "buttons": true,
+                "inline": true,
+                "optionColumns": [
+                    {
+                        "key": "name",
+                        "label": "Name"
+                    },
+                    {
+                        "key": "scope",
+                        "label": "Scope"
+                    }
+                ],
+                "selectAll": true,
+                "optionLabel": "title",
+                "optionValue": "key",
+                "searchable": false
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "extras",
+                "rules": [],
+                "type": "checkboxes",
+                "options": [
+                    "a",
+                    "b"
+                ],
+                "buttons": false
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": {
+            "wrapper": "space-y-2",
+            "label": "font-bold"
+        },
+        "locale": "nl",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
+    },
+    "themed_tags": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {},
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": "To",
+                "name": "to",
+                "rules": [
+                    "required",
+                    "array",
+                    "max:5"
+                ],
+                "type": "tags",
+                "emails": true,
+                "suggestionsUrl": "/addresses",
+                "max": 5
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "labels",
+                "rules": [
+                    "nullable",
+                    "array"
+                ],
+                "type": "tags"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "single",
+                "rules": [
+                    "nullable",
+                    "array",
+                    "max:1"
+                ],
+                "type": "tags",
+                "max": 1
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Cc",
+                "name": "contact.cc",
+                "rules": [
+                    "nullable",
+                    "array"
+                ],
+                "type": "tags",
+                "emails": true
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Meta",
+                "name": "meta",
+                "rules": [
+                    "required",
+                    "array"
+                ],
+                "type": "keyvalue",
+                "maskedKeyPattern": "apikey|secret",
+                "keyLabel": "Key",
+                "valueLabel": "Value",
+                "keyPlaceholder": "name",
+                "valuePlaceholder": "value",
+                "maskedValuePlaceholder": "••••",
+                "addActionLabel": "Add row",
+                "editableKeys": false,
+                "editableValues": true,
+                "addable": false,
+                "deletable": false,
+                "reorderable": true,
+                "readonlyValueKeys": [
+                    "locked"
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "secrets",
+                "rules": [
+                    "array"
+                ],
+                "type": "keyvalue",
+                "maskedKeyPattern": "apikey|token"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "plain",
+                "rules": [
+                    "nullable",
+                    "array"
+                ],
+                "type": "keyvalue",
+                "maskedKeyPattern": "apikey|secret"
             }
         ],
         "formClass": [],

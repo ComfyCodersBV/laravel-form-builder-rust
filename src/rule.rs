@@ -1,6 +1,7 @@
 use serde::{Serialize, Serializer};
 
 use crate::date::{AvailableDate, DateBounds};
+use crate::option::{DependentOption, DisabledOption};
 
 const PRESENCE_RULES: [&str; 4] = ["filled", "nullable", "required", "sometimes"];
 
@@ -21,6 +22,8 @@ pub enum FieldRule {
     Named(String),
     AvailableDate(AvailableDate),
     DateBounds(DateBounds),
+    DependentOption(DependentOption),
+    DisabledOption(DisabledOption),
 }
 
 impl FieldRule {
@@ -45,6 +48,8 @@ impl FieldRule {
             Self::Named(rule) => rule.split_once(':').map_or(rule.as_str(), |(name, _)| name),
             Self::AvailableDate(_) => "available_date",
             Self::DateBounds(_) => "date_bounds",
+            Self::DependentOption(_) => "dependent_option",
+            Self::DisabledOption(_) => "disabled_option",
         }
     }
 
@@ -73,6 +78,8 @@ impl Serialize for FieldRule {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         match self {
             Self::Named(rule) => serializer.serialize_str(rule),
+            Self::DependentOption(rule) => rule.serialize(serializer),
+            Self::DisabledOption(rule) => rule.serialize(serializer),
             _ => serializer.serialize_str(self.name()),
         }
     }
@@ -87,6 +94,18 @@ impl From<AvailableDate> for FieldRule {
 impl From<DateBounds> for FieldRule {
     fn from(rule: DateBounds) -> Self {
         Self::DateBounds(rule)
+    }
+}
+
+impl From<DependentOption> for FieldRule {
+    fn from(rule: DependentOption) -> Self {
+        Self::DependentOption(rule)
+    }
+}
+
+impl From<DisabledOption> for FieldRule {
+    fn from(rule: DisabledOption) -> Self {
+        Self::DisabledOption(rule)
     }
 }
 

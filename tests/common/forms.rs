@@ -1,8 +1,9 @@
 use laravel::time::civil::date;
 use serde_json::{Value, json};
 use tranquil_tools_form_builder::{
-    Checkbox, Color, Date, DateTime, DisabledDate, Email, FormConfig, Hidden, MarkedDate, Number,
-    Password, Text, Textarea, Time, Toggle,
+    Checkbox, Checkboxes, Color, Date, DateTime, DisabledDate, Email, FormConfig, FormField,
+    Hidden, KeyValue, MarkedDate, Number, Password, Radio, Radios, Select, Tags, Text, Textarea,
+    Time, Toggle,
 };
 
 pub fn scenario(name: &str) -> Option<FormConfig> {
@@ -12,6 +13,9 @@ pub fn scenario(name: &str) -> Option<FormConfig> {
         "conditions" => conditions(),
         "dates" => dates(),
         "times" => times(),
+        "selects" => selects(),
+        "choices" => choices(),
+        "tags" => tags(),
         "get_query" => query_form("get", None),
         "get_query_opted_out" => query_form("GET", Some(false)),
         "post_query_ignored" => query_form("POST", None),
@@ -358,5 +362,254 @@ pub fn times() -> FormConfig {
             .clearable(false),
         Time::make("after_open").rules(["after:opens_at"]),
         Time::make("late_at").max("24:00"),
+    ])
+}
+
+pub fn selects() -> FormConfig {
+    FormConfig::make([
+        Select::make("country")
+            .label("Country")
+            .options(json!({ "nl": "Netherlands", "be": "Belgium" }))
+            .clearable(true)
+            .searchable(true)
+            .required(true),
+        Select::make("size")
+            .options(["S", "M", "L"])
+            .multiple(true)
+            .multiple(false)
+            .clearable(false),
+        Select::make("renter_id")
+            .options(json!({ "12": "Anna", "3": "Bram", "x": "Cor" }))
+            .option_label("full_name")
+            .option_value("uuid"),
+        Select::make("indexed").options(json!({ "0": "Zero", "1": "One" })),
+        Select::make("post_id").label("Post").option_groups(json!({
+            "Costs": { "7": "Rent", "2": "Energy" },
+            "Income": [
+                { "id": 9, "name": "Bar" },
+                { "id": 4, "name": "Old bar", "disabled": true },
+            ],
+            "3": ["Lone", null, true, 1.5],
+        })),
+        Select::make("unit").options(json!([
+            { "value": "hall", "label": "Hall" },
+            Select::separator(),
+            { "value": "attic", "label": "Attic", "disabled": true },
+            { "id": 5, "name": "Cellar", "disabled": true },
+            { "id": null, "value": 6, "disabled": 1 },
+            { "id": 7, "name": "Garage", "disabled": true, "separator": true },
+            { "name": "Shed", "disabled": true },
+        ])),
+        Select::make("unit_map").options(json!({
+            "1": "Hall",
+            "2": { "label": "Attic", "disabled": true },
+            "3": { "label": "Loft", "disabled": "0" },
+        })),
+        Select::make("direction").options(json!({ "expense": "Expense", "income": "Income" })),
+        Select::make("reason")
+            .when("direction", "expense")
+            .options(["Rent", "Energy"]),
+        Select::make("category")
+            .label("Category")
+            .options(json!([{ "id": "2", "name": "Energy", "disabled": true }]))
+            .options_for(
+                "direction",
+                json!({
+                    "expense": { "7": "Rent", "2": "Energy" },
+                    "income": [
+                        { "id": 9, "name": "Bar", "code": "8010" },
+                        { "id": 4, "name": "Old bar", "disabled": true },
+                        Select::separator(),
+                    ],
+                    "empty": [],
+                }),
+            )
+            .option_code("code")
+            .required(true),
+        Select::make("plan").options_for(
+            "member",
+            json!({
+                "1": { "member": "Member price" },
+                "0": { "guest": "Guest price" },
+            }),
+        ),
+        Select::make("tier")
+            .options_for("level", json!([["bronze"], ["silver", "gold"]]))
+            .option_value("value")
+            .option_label("label"),
+        Select::make("labels").multiple(true).options_for(
+            "direction",
+            json!({ "income": { "9": "Bar", "4": "Rent" } }),
+        ),
+        Select::make("accessor")
+            .options(json!({ "1": "Alice" }))
+            .search_url("/accessors")
+            .min_search_length(0)
+            .selected_with_code(8010, "", "8010"),
+        Select::make("owner")
+            .search_url("/owners")
+            .selected("user:5", "Jane")
+            .selected(Value::Null, "Ignored")
+            .search_url("")
+            .selected(7, "")
+            .selected_with_code("x", "X", ""),
+        Select::make("styled")
+            .attributes([
+                ("searchPlaceholder", json!("Filter...")),
+                ("clearLabel", json!("Clear it")),
+            ])
+            .clearable(true)
+            .option_code("number")
+            .option_code(""),
+    ])
+}
+
+pub fn choices() -> FormConfig {
+    FormConfig::make([
+        FormField::from(
+            Radio::make("plan")
+                .value("starter")
+                .label("Starter")
+                .inline(true)
+                .help("A <b>hint</b>"),
+        ),
+        FormField::from(Text::make("between").label("Between")),
+        FormField::from(
+            Radio::make("plan")
+                .value("pro")
+                .label("Pro")
+                .disabled(true)
+                .description("Monthly")
+                .link("/plans/pro", "Details")
+                .open_links_in_new_tab(true)
+                .tiles(true),
+        ),
+        FormField::from(
+            Radio::make("plan")
+                .value("evil")
+                .link("javascript:alert(1)", "Bad")
+                .link_target("_self"),
+        ),
+        FormField::from(
+            Radio::make("unit")
+                .label("Unit")
+                .options(json!([
+                    {
+                        "value": 1,
+                        "label": "Hall",
+                        "description": "Ground floor",
+                        "href": "/units/1",
+                        "linkLabel": "Move",
+                        "help": null,
+                        "extra": "dropped",
+                    },
+                    {
+                        "value": 2,
+                        "label": "Attic",
+                        "href": " JavaScript:alert(1)",
+                        "linkLabel": "Bad",
+                        "target": "_self",
+                    },
+                    { "value": 3, "label": null, "disabled": false },
+                    { "label": "No value" },
+                    "loose",
+                    5,
+                    true,
+                    null,
+                    ["nested"],
+                ]))
+                .tiles(true)
+                .open_links_in_new_tab(true)
+                .required(true),
+        ),
+        FormField::from(
+            Radios::make("kind")
+                .label("Kind")
+                .options(json!({ "a": "A", "b": "B" }))
+                .inline(true),
+        ),
+        FormField::from(Radio::make("keyed").options(json!({
+            "hall": { "label": "Hall", "href": "https://example.com/hall", "linkLabel": "View" },
+            "attic": "Attic",
+            "12": { "value": "override" },
+            "13": ["x"],
+            "14": 7.5,
+        }))),
+        FormField::from(
+            Radio::make("linked")
+                .link("data:text/html,x", "Bad")
+                .link_target("_blank")
+                .options(["a", "b"]),
+        ),
+        FormField::from(
+            Radio::make("mail")
+                .link("mailto:info@example.com", "Mail")
+                .open_links_in_new_tab(true),
+        ),
+        FormField::from(Radio::make("flag").value(false).label("Off")),
+        FormField::from(Radio::make("flag").value(true).inline(false)),
+        FormField::from(
+            Checkboxes::make("perms")
+                .label("Permissions")
+                .options(json!({ "read": "Read", "write": "Write" }))
+                .buttons(true)
+                .inline(true)
+                .columns([("name", "Name"), ("scope", "Scope")])
+                .select_all(true)
+                .option_label("title")
+                .option_value("key")
+                .searchable(false)
+                .required(true),
+        ),
+        FormField::from(
+            Checkboxes::make("extras")
+                .options(["a", "b"])
+                .buttons(false)
+                .columns([("x", "X")])
+                .columns(Vec::<(String, String)>::new())
+                .select_all(true)
+                .select_all(false),
+        ),
+    ])
+}
+
+pub fn tags() -> FormConfig {
+    FormConfig::make([
+        FormField::from(
+            Tags::make("to")
+                .label("To")
+                .emails(true)
+                .suggestions("/addresses")
+                .max(5)
+                .required(true),
+        ),
+        FormField::from(
+            Tags::make("labels")
+                .emails(true)
+                .emails(false)
+                .suggestions("/labels")
+                .suggestions(""),
+        ),
+        FormField::from(Tags::make("single").max(0).rules(["nullable"])),
+        FormField::from(Tags::make("contact.cc").label("Cc").emails(true)),
+        FormField::from(
+            KeyValue::make("meta")
+                .label("Meta")
+                .key_label("Key")
+                .value_label("Value")
+                .key_placeholder("name")
+                .value_placeholder("value")
+                .masked_value_placeholder("••••")
+                .add_action_label("Add row")
+                .editable_keys(false)
+                .editable_values(true)
+                .addable(false)
+                .deletable(false)
+                .reorderable(true)
+                .readonly_value_keys(["locked"])
+                .required(true),
+        ),
+        FormField::from(KeyValue::make("secrets").masked_key_pattern("apikey|token")),
+        FormField::from(KeyValue::make("plain").rules(["nullable"])),
     ])
 }

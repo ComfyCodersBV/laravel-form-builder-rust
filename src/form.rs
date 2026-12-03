@@ -7,7 +7,7 @@ use serde_json::{Map, Value};
 
 use crate::condition::inherited_visibility;
 use crate::data;
-use crate::field::{FieldState, FormField, MAX_COLUMNS};
+use crate::field::{FieldState, FormField, MAX_COLUMNS, group_radios};
 use crate::naming::{snake_case, type_basename};
 use crate::php::empty_objects_as_lists;
 use crate::provider::FormSettings;
@@ -297,19 +297,17 @@ impl FormConfig {
             .labels_as_attributes
             .unwrap_or_else(|| settings.labels_as_attributes());
 
-        if !uses_labels {
-            return Vec::new();
-        }
-
         let mut attributes = Vec::new();
 
         for field in self.field_states() {
-            let Some(label) = field.label.as_ref().filter(|label| !label.is_empty()) else {
-                continue;
-            };
+            if let Some(label) = field.validation_label().filter(|_| uses_labels)
+                && !field.name.is_empty()
+            {
+                upsert(&mut attributes, field.name.clone(), label.to_owned());
+            }
 
-            if !field.name.is_empty() {
-                upsert(&mut attributes, field.name.clone(), label.clone());
+            if let Some((name, label)) = field.entry_attribute() {
+                upsert(&mut attributes, name, label);
             }
         }
 
@@ -373,12 +371,14 @@ impl FormConfig {
     fn prepared_input(&self, input: &Map<String, Value>) -> Map<String, Value> {
         let mut prepared = input.clone();
 
-        for field in self.field_states().filter(|field| field.uppercases()) {
-            if let Some(Value::String(text)) = data::get(&prepared, &field.name) {
-                let uppercased = text.to_uppercase();
+        for field in self.field_states() {
+            let Some(prepared_value) =
+                data::get(&prepared, &field.name).and_then(|value| field.prepare_value(value))
+            else {
+                continue;
+            };
 
-                data::set(&mut prepared, &field.name, Value::String(uppercased));
-            }
+            data::set(&mut prepared, &field.name, prepared_value);
         }
 
         prepared
@@ -412,13 +412,13 @@ impl FormConfig {
 
         props.insert(
             "fields".to_owned(),
-            Value::Array(
+            Value::Array(group_radios(
                 fields
                     .iter()
                     .zip(&inherited)
-                    .map(|(field, inherited)| Value::Object(field.schema(settings, inherited)))
+                    .map(|(field, inherited)| field.schema(settings, inherited))
                     .collect(),
-            ),
+            )),
         );
         props.insert("formClass".to_owned(), self.class.clone());
         props.insert("method".to_owned(), self.method.clone().into());
@@ -473,6 +473,10 @@ impl FormConfig {
 
         for field in self.field_states() {
             let name = field.name.as_str();
+
+            if let Some(problem) = field.problem() {
+                return Err(Error::Definition(problem));
+            }
 
             if RESERVED_FIELD_NAMES.contains(&name) {
                 return Err(Error::Definition(format!(

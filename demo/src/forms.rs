@@ -1,7 +1,7 @@
 use serde_json::json;
 use tranquil_tools_form_builder::{
-    Checkbox, Color, Date, DateTime, Email, FormConfig, FormDefinition, Hidden, Number, Password,
-    Text, Textarea, Time, Toggle,
+    Checkbox, Checkboxes, Color, Date, DateTime, Email, FormConfig, FormDefinition, Hidden, Number,
+    Password, Select, Tags, Text, Textarea, Time, Toggle,
 };
 
 pub struct ProfileForm;
@@ -55,6 +55,39 @@ impl FormDefinition for ProfileForm {
                 DateTime::make("next_call_at")
                     .label("Next call")
                     .disabled_weekdays([0, 6]),
+            )
+            .field(
+                Select::make("country")
+                    .label("Country")
+                    .options(json!({ "nl": "Netherlands", "be": "Belgium" }))
+                    .required(true),
+            )
+            .field(
+                Select::make("city")
+                    .label("City")
+                    .options_for(
+                        "country",
+                        json!({
+                            "nl": { "ams": "Amsterdam", "rtm": "Rotterdam" },
+                            "be": [
+                                { "id": "bru", "name": "Brussels" },
+                                { "id": "lie", "name": "Liège", "disabled": true },
+                            ],
+                        }),
+                    )
+                    .required(true),
+            )
+            .field(
+                Checkboxes::make("contact_by")
+                    .label("Contact me by")
+                    .options(json!({ "email": "Email", "phone": "Phone" }))
+                    .inline(true),
+            )
+            .field(
+                Tags::make("interests")
+                    .label("Interests")
+                    .max(5)
+                    .column_span_full(),
             )
             .action("/profile")
             .method("PUT")

@@ -7,6 +7,7 @@ use crate::moment::timezone;
 
 const DEFAULT_LOCALE: &str = "en";
 const DEFAULT_TIMEZONE: &str = "UTC";
+const DEFAULT_MASKED_KEY_PATTERN: &str = "password|secret|token";
 
 #[derive(Debug, Clone)]
 pub struct FormSettings {
@@ -21,6 +22,7 @@ pub struct FormSettings {
     week_starts_on: Option<u8>,
     week_numbers: bool,
     marked_dates_url: Option<String>,
+    masked_key_pattern: String,
 }
 
 impl Default for FormSettings {
@@ -37,6 +39,7 @@ impl Default for FormSettings {
             week_starts_on: None,
             week_numbers: false,
             marked_dates_url: None,
+            masked_key_pattern: DEFAULT_MASKED_KEY_PATTERN.to_owned(),
         }
     }
 }
@@ -84,6 +87,10 @@ impl FormSettings {
 
     pub fn marked_dates_url(&self) -> Option<&str> {
         self.marked_dates_url.as_deref()
+    }
+
+    pub fn masked_key_pattern(&self) -> &str {
+        &self.masked_key_pattern
     }
 
     pub fn check(&self) -> crate::Result<()> {
@@ -187,6 +194,13 @@ impl FormBuilderServiceProvider {
 
     pub fn marked_dates_url(mut self, url: impl Into<String>) -> Self {
         self.settings.marked_dates_url = non_empty(url.into());
+        self
+    }
+}
+
+impl FormBuilderServiceProvider {
+    pub fn masked_key_pattern(mut self, pattern: impl Into<String>) -> Self {
+        self.settings.masked_key_pattern = pattern.into();
         self
     }
 }
