@@ -7,6 +7,8 @@ use crate::provider::FormSettings;
 use crate::rule::FieldRule;
 
 const MAX_DECIMALS: u32 = 4;
+const LOWEST_WHOLE_FLOAT: f64 = -9_223_372_036_854_775_808.0;
+const PAST_HIGHEST_WHOLE_FLOAT: f64 = 9_223_372_036_854_775_808.0;
 
 const ZERO_DECIMAL_CURRENCIES: [&str; 17] = [
     "BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG", "RWF", "UGX", "UYI", "VND",
@@ -175,18 +177,31 @@ impl MoneyOptions {
     }
 }
 
-pub(crate) fn normalize_money(value: Value) -> Value {
+pub(crate) fn normalize_money(value: Value) -> Result<Value, String> {
     match value {
-        Value::String(text) if text.is_empty() => Value::Null,
-        Value::Number(number) if number.is_f64() => number
-            .as_f64()
-            .map_or(Value::Number(number), |float| (float.round() as i64).into()),
-        Value::String(text) => match numeric_string(&text) {
-            Some(number) => (number.round() as i64).into(),
-            None => Value::String(text),
+        Value::String(text) if text.is_empty() => Ok(Value::Null),
+        Value::Number(number) if number.is_f64() => match number.as_f64() {
+            Some(float) => whole_number(float).map(Value::from),
+            None => Ok(Value::Number(number)),
         },
-        other => other,
+        Value::String(text) => match numeric_string(&text) {
+            Some(number) => whole_number(number).map(Value::from),
+            None => Ok(Value::String(text)),
+        },
+        other => Ok(other),
     }
+}
+
+fn whole_number(float: f64) -> Result<i64, String> {
+    let rounded = float.round();
+
+    if !rounded.is_finite() || rounded < LOWEST_WHOLE_FLOAT || rounded >= PAST_HIGHEST_WHOLE_FLOAT {
+        return Err(format!(
+            "the amount {float} is not representable as a whole number of minor units"
+        ));
+    }
+
+    Ok(rounded as i64)
 }
 
 fn currency_decimals(currency: &str) -> u32 {
@@ -199,4 +214,39 @@ fn currency_decimals(currency: &str) -> u32 {
     }
 
     2
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::{Value, json};
+
+    use super::normalize_money;
+
+    #[test]
+    fn it_rounds_amounts_to_whole_minor_units_as_php_does() {
+        assert_eq!(normalize_money(json!("1250")), Ok(json!(1250)));
+        assert_eq!(normalize_money(json!("-0")), Ok(json!(0)));
+        assert_eq!(normalize_money(json!("12\n")), Ok(json!(12)));
+        assert_eq!(normalize_money(json!(12.5)), Ok(json!(13)));
+        assert_eq!(
+            normalize_money(json!(9.2e18)),
+            Ok(json!(9_200_000_000_000_000_000_i64))
+        );
+        assert_eq!(
+            normalize_money(json!("9007199254740993")),
+            Ok(json!(9_007_199_254_740_992_i64))
+        );
+        assert_eq!(normalize_money(json!("")), Ok(Value::Null));
+        assert_eq!(normalize_money(json!(true)), Ok(json!(true)));
+    }
+
+    #[test]
+    fn it_refuses_amounts_php_cannot_cast_to_an_integer() {
+        for amount in [json!(9.3e18), json!(-1e20), json!("1e400"), json!("-1e400")] {
+            assert!(
+                normalize_money(amount.clone()).is_err(),
+                "{amount} should be refused"
+            );
+        }
+    }
 }
