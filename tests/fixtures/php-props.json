@@ -766,6 +766,41 @@
                 "type": "tags",
                 "max": 5,
                 "columnSpan": "full"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Hourly rate",
+                "name": "hourly_rate_cents",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "EUR",
+                "decimals": 2,
+                "min": 1000,
+                "max": 50000
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Email signature",
+                "name": "signature",
+                "rules": [],
+                "type": "wysiwyg",
+                "editor": "quill",
+                "options": [],
+                "columnSpan": "full",
+                "profile": "email",
+                "features": [
+                    "bold",
+                    "italic",
+                    "underline",
+                    "link",
+                    "list",
+                    "blockquote"
+                ]
             }
         ],
         "formClass": [],
@@ -1330,6 +1365,37 @@
                 "type": "tags",
                 "max": 5,
                 "columnSpan": "full"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Hourly rate",
+                "name": "hourly_rate_cents",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "GBP",
+                "decimals": 2,
+                "min": 1000,
+                "max": 50000
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Email signature",
+                "name": "signature",
+                "rules": [],
+                "type": "wysiwyg",
+                "editor": "trix",
+                "options": [],
+                "columnSpan": "full",
+                "profile": "email",
+                "features": [
+                    "bold",
+                    "link"
+                ]
             }
         ],
         "formClass": [],

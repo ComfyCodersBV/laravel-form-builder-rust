@@ -241,7 +241,13 @@
             ],
             "interests.*": [
                 "string"
-            ]
+            ],
+            "hourly_rate_cents": [
+                "nullable",
+                "integer",
+                "money_bounds:1000,50000"
+            ],
+            "signature": []
         },
         "attributes": {
             "interests.*": "Interests"
@@ -284,6 +290,8 @@
                     "contact_by": [
                         "email"
                     ],
+                    "hourly_rate_cents": 2500,
+                    "signature": "<p><b>Ada</b></p>",
                     "interests": [
                         "rust",
                         "laravel"
@@ -316,6 +324,9 @@
                     ],
                     "interests": [
                         "The interests field must not have more than 5 items."
+                    ],
+                    "hourly_rate_cents": [
+                        "The hourly rate cents must be at least €10.00."
                     ]
                 }
             },
@@ -392,7 +403,13 @@
             ],
             "interests.*": [
                 "string"
-            ]
+            ],
+            "hourly_rate_cents": [
+                "nullable",
+                "integer",
+                "money_bounds:1000,50000"
+            ],
+            "signature": []
         },
         "attributes": {
             "name": "Name",
@@ -409,7 +426,9 @@
             "city": "City",
             "contact_by": "Contact me by",
             "interests": "Interests",
-            "interests.*": "Interests"
+            "interests.*": "Interests",
+            "hourly_rate_cents": "Hourly rate",
+            "signature": "Email signature"
         },
         "results": [
             {

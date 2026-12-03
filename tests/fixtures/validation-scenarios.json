@@ -85,7 +85,9 @@
             "contact_by": [
                 "email"
             ],
-            "interests": "rust, laravel; rust"
+            "interests": "rust, laravel; rust",
+            "hourly_rate_cents": "2500",
+            "signature": "<p><b>Ada</b></p>"
         },
         {
             "name": "Augusta Ada King, Countess of Lovelace, daughter of Lord Byron, who wrote the first published algorithm",
@@ -104,7 +106,8 @@
                 "d",
                 "e",
                 "f"
-            ]
+            ],
+            "hourly_rate_cents": 900
         },
         {
             "name": "Ada",

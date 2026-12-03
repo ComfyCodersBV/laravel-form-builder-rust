@@ -35,3 +35,4 @@ All notable changes to `tranquil-tools-form-builder` will be documented in this 
 * The wysiwyg field, with its editor, options and profiles.
 * The display field, which shows content and sends no value.
 * `FormBuilderServiceProvider` sets the `money`, `translatable` and `wysiwyg` config: `money_currency`, `translatable_locales`, `translatable_locale_names`, `wysiwyg_editor`, `wysiwyg_editor_options` and `wysiwyg_profile`.
+* The demo profile form has an hourly rate as a money field and an email signature as a wysiwyg field.

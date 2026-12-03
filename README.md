@@ -246,7 +246,7 @@ Without arguments it overwrites `tests/fixtures/php-props.json` and `tests/fixtu
 
 ## Demo
 
-`demo/` is a Laravel Rust + Inertia + Vue app. It shows the profile form from `demo/src/forms.rs`, with a city select that depends on the country and a tags field, the same definition the parity test uses.
+`demo/` is a Laravel Rust + Inertia + Vue app. It shows the profile form from `demo/src/forms.rs`, with a city select that depends on the country, a tags field, an hourly rate as a money field and an email signature as a wysiwyg field, the same definition the parity test uses.
 
 The demo needs `laravel-vue-form-builder` as a sibling checkout of this repository:
 

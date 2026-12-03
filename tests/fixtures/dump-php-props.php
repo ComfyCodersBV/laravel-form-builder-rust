@@ -90,6 +90,8 @@ final class ProfileForm extends AbstractForm
                 ->required(),
             Checkboxes::make('contact_by')->label('Contact me by')->options(['email' => 'Email', 'phone' => 'Phone'])->inline(),
             Tags::make('interests')->label('Interests')->max(5)->columnSpanFull(),
+            Money::make('hourly_rate_cents')->label('Hourly rate')->minValue(10)->maxValue(500),
+            Wysiwyg::make('signature')->label('Email signature')->profile('email')->columnSpanFull(),
         ];
     }
 
