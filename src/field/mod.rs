@@ -11,6 +11,7 @@ mod select;
 mod tags;
 mod text;
 mod time;
+mod wysiwyg;
 
 use std::marker::PhantomData;
 
@@ -29,6 +30,7 @@ use radio::radio_schema;
 use select::SelectOptions;
 use tags::{TagsOptions, normalize_tags};
 use time::{add_time_defaults, time_rules};
+use wysiwyg::WysiwygOptions;
 
 pub use check::Checkable;
 pub use choice::{Choice, Inline};
@@ -64,6 +66,7 @@ pub mod kind {
     pub struct Textarea;
     pub struct Time;
     pub struct Toggle;
+    pub struct Wysiwyg;
 }
 
 #[must_use]
@@ -104,6 +107,7 @@ pub(crate) enum Variant {
     KeyValue,
     Display,
     Money(MoneyOptions),
+    Wysiwyg(WysiwygOptions),
 }
 
 #[derive(Debug, Clone)]
@@ -436,6 +440,7 @@ impl FieldState {
             Variant::Select(select) => select.extend_schema(&mut schema, &self.attributes),
             Variant::Radio => radio_schema(&mut schema),
             Variant::Money(money) => money.extend_schema(&mut schema, settings),
+            Variant::Wysiwyg(wysiwyg) => wysiwyg.extend_schema(&mut schema, settings),
             _ => {}
         }
 
@@ -534,6 +539,17 @@ impl FieldState {
         }
     }
 
+    pub(crate) fn definition_problem(&self, settings: &FormSettings) -> Option<String> {
+        if let Some(problem) = self.problems.first() {
+            return Some(problem.clone());
+        }
+
+        match &self.variant {
+            Variant::Wysiwyg(wysiwyg) => wysiwyg.problem(&self.name, settings),
+            _ => None,
+        }
+    }
+
     pub(crate) fn validation_rules(
         &self,
         inherited: &[Visibility],
@@ -604,6 +620,7 @@ impl FieldState {
         match &self.variant {
             Variant::Select(_) => self.add_select_defaults(&mut attributes, settings.locale()),
             Variant::KeyValue => add_masked_key_pattern(&mut attributes, settings),
+            Variant::Wysiwyg(wysiwyg) => wysiwyg.add_defaults(&mut attributes, settings),
             _ => {}
         }
 

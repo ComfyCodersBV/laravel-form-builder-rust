@@ -277,7 +277,7 @@ impl FormConfig {
     }
 
     pub fn get_rules(&self, settings: &FormSettings) -> Result<Vec<(String, Vec<FieldRule>)>> {
-        self.guard_against_field_problems()?;
+        self.guard_against_field_problems(settings)?;
 
         let fields: Vec<&FieldState> = self.field_states().collect();
         let inherited = inherited_visibility(&fields);
@@ -399,7 +399,7 @@ impl FormConfig {
             settings.check()?;
         }
 
-        self.guard_against_problems()?;
+        self.guard_against_problems(settings)?;
 
         let mut props = Map::new();
 
@@ -465,15 +465,18 @@ impl FormConfig {
         self.field_states().filter(|field| field.submits_value())
     }
 
-    fn guard_against_field_problems(&self) -> Result<()> {
-        match self.field_states().find_map(|field| field.problems.first()) {
-            Some(problem) => Err(Error::Definition(problem.clone())),
+    fn guard_against_field_problems(&self, settings: &FormSettings) -> Result<()> {
+        match self
+            .field_states()
+            .find_map(|field| field.definition_problem(settings))
+        {
+            Some(problem) => Err(Error::Definition(problem)),
             None => Ok(()),
         }
     }
 
-    fn guard_against_problems(&self) -> Result<()> {
-        self.guard_against_field_problems()?;
+    fn guard_against_problems(&self, settings: &FormSettings) -> Result<()> {
+        self.guard_against_field_problems(settings)?;
 
         for field in self.field_states() {
             let name = field.name.as_str();

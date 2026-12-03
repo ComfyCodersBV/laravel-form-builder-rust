@@ -1,7 +1,7 @@
 use laravel::validation::ValidationError;
 use serde_json::{Map, Value, json};
 use tranquil_tools_form_builder::{
-    Display, FormBuilderServiceProvider, FormConfig, FormField, FormSettings, Money, Text,
+    Display, FormBuilderServiceProvider, FormConfig, FormField, FormSettings, Money, Text, Wysiwyg,
 };
 
 fn schema(field: impl Into<FormField>) -> Value {
@@ -211,4 +211,84 @@ async fn a_money_field_returns_whole_minor_units_or_null() {
             "tip_cents": ["The tip cents must be at least €0.00."],
         }))
     );
+}
+
+fn schema_with(field: impl Into<FormField>, provider: &FormBuilderServiceProvider) -> Value {
+    Value::Object(field.into().to_schema(provider.settings()))
+}
+
+#[test]
+fn a_wysiwyg_field_takes_its_editor_and_its_options_from_the_provider() {
+    let body = schema(Wysiwyg::make("body"));
+
+    assert_eq!(body["type"], "wysiwyg");
+    assert_eq!(body["editor"], "quill");
+    assert_eq!(body["options"]["theme"], "snow");
+
+    let trix = schema(Wysiwyg::make("body").editor("trix"));
+
+    assert_eq!(trix["editor"], "trix");
+    assert_eq!(trix["options"]["theme"], "snow");
+    assert_eq!(
+        schema(Wysiwyg::make("body").options(json!({ "theme": "bubble" })))["options"],
+        json!({ "theme": "bubble" })
+    );
+
+    let provider = FormBuilderServiceProvider::new()
+        .wysiwyg_editor("tiptap")
+        .wysiwyg_editor_options("tiptap", json!({ "menu": true }));
+
+    assert_eq!(
+        schema_with(Wysiwyg::make("body"), &provider)["options"],
+        json!({ "menu": true })
+    );
+
+    let without_options =
+        FormBuilderServiceProvider::new().wysiwyg_editor_options("quill", Value::Null);
+    let keys: Vec<String> = schema_with(Wysiwyg::make("body"), &without_options)
+        .as_object()
+        .unwrap()
+        .keys()
+        .cloned()
+        .collect();
+
+    assert!(!keys.contains(&"options".to_owned()));
+}
+
+#[test]
+fn a_wysiwyg_profile_sends_its_features_and_lets_explicit_options_win() {
+    let provider =
+        FormBuilderServiceProvider::new().wysiwyg_profile("email", ["bold", "italic", "bold"]);
+    let profiled = schema_with(Wysiwyg::make("body").profile("email"), &provider);
+
+    assert_eq!(profiled["profile"], "email");
+    assert_eq!(profiled["features"], json!(["bold", "italic"]));
+    assert_eq!(profiled["options"], json!([]));
+
+    for field in [
+        Wysiwyg::make("body")
+            .options(json!({ "theme": "bubble" }))
+            .profile("email"),
+        Wysiwyg::make("body")
+            .profile("email")
+            .options(json!({ "theme": "bubble" })),
+    ] {
+        let schema = schema_with(field, &provider);
+
+        assert_eq!(schema["options"], json!({ "theme": "bubble" }));
+        assert_eq!(schema["features"], json!(["bold", "italic"]));
+    }
+
+    assert_eq!(
+        schema(Wysiwyg::make("body").profile("email"))["features"],
+        json!(["bold", "italic", "underline", "link", "list", "blockquote"])
+    );
+}
+
+#[test]
+fn an_unknown_wysiwyg_profile_is_a_definition_error() {
+    let form = FormConfig::make([Wysiwyg::make("body").profile("unknown")]);
+
+    assert!(form.props(&FormSettings::default(), "").is_err());
+    assert!(form.get_rules(&FormSettings::default()).is_err());
 }
