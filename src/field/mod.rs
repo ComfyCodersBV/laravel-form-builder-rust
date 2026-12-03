@@ -1,3 +1,6 @@
+mod check;
+mod number;
+mod plain;
 mod text;
 
 use std::marker::PhantomData;
@@ -9,7 +12,10 @@ use crate::html::escape;
 use crate::php::empty_objects_as_lists;
 use crate::provider::FormSettings;
 use crate::rule::{FieldRule, presence_first};
+use crate::translations::field_translation;
 
+pub use check::Checkable;
+pub use number::NumberValue;
 pub use text::{Autocomplete, TextInput, Textfield};
 
 pub(crate) const MAX_COLUMNS: u32 = 12;
@@ -18,7 +24,15 @@ const VUE_DIRECTIVE_PREFIXES: [&str; 4] = ["@", ":", "v-on:", "v-bind:"];
 const COLUMN_WIDTH_UNITS: [&str; 5] = ["px", "rem", "em", "ch", "%"];
 
 pub mod kind {
+    pub struct Checkbox;
+    pub struct Color;
+    pub struct Email;
+    pub struct Hidden;
+    pub struct Number;
+    pub struct Password;
     pub struct Text;
+    pub struct Textarea;
+    pub struct Toggle;
 }
 
 #[must_use]
@@ -60,6 +74,8 @@ pub(crate) struct FieldState {
     pub(crate) attributes: Map<String, Value>,
     pub(crate) default: Value,
     pub(crate) mark_required: Option<bool>,
+    pub(crate) remove_flag: Option<String>,
+    pub(crate) step_labels: bool,
     pub(crate) problems: Vec<String>,
 }
 
@@ -76,6 +92,8 @@ impl<K> Field<K> {
                 attributes: Map::new(),
                 default: Value::Null,
                 mark_required: None,
+                remove_flag: None,
+                step_labels: false,
                 problems: Vec::new(),
             },
             kind: PhantomData,
@@ -347,8 +365,12 @@ impl FieldState {
             schema.insert("markRequired".to_owned(), Value::Bool(true));
         }
 
-        for (key, value) in &self.attributes {
+        for (key, value) in &self.schema_attributes(settings) {
             schema.insert(key.clone(), empty_objects_as_lists(value));
+        }
+
+        if let Some(flag) = &self.remove_flag {
+            schema.insert("removeFlag".to_owned(), Value::String(flag.clone()));
         }
 
         schema
@@ -356,6 +378,28 @@ impl FieldState {
 }
 
 impl FieldState {
+    fn schema_attributes(&self, settings: &FormSettings) -> Map<String, Value> {
+        let mut attributes = self.attributes.clone();
+
+        if !self.step_labels {
+            return attributes;
+        }
+
+        for (attribute, key) in [
+            ("decrementLabel", "decrement"),
+            ("incrementLabel", "increment"),
+        ] {
+            if !attributes.contains_key(attribute) {
+                attributes.insert(
+                    attribute.to_owned(),
+                    Value::String(field_translation(settings.locale(), key)),
+                );
+            }
+        }
+
+        attributes
+    }
+
     fn schema_condition(&self, inherited: &[Visibility]) -> Value {
         let Some(own) = &self.visible_when else {
             return self.condition.clone().into();

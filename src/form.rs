@@ -332,6 +332,16 @@ impl FormConfig {
                     "the field \"{name}\" uses a name the Inertia form (useForm) reserves for a property or method of its own. The renderer keeps every value on that form, so the field would show and send that property instead of its value. Rename the field, for example to \"{name}_value\", and map it in your controller"
                 )));
             }
+
+            if let Some(flag) = field
+                .remove_flag
+                .as_deref()
+                .filter(|flag| RESERVED_FIELD_NAMES.contains(flag))
+            {
+                return Err(Error::Definition(format!(
+                    "the remove flag \"{flag}\" of field \"{name}\" uses a name the Inertia form (useForm) reserves for a property or method of its own. Pass another flag name to remove_flag()"
+                )));
+            }
         }
 
         Ok(())

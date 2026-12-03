@@ -1,5 +1,7 @@
 use serde_json::json;
-use tranquil_tools_form_builder::{Error, FormConfig, FormDefinition, FormSettings, Text};
+use tranquil_tools_form_builder::{
+    Error, FormConfig, FormDefinition, FormSettings, Password, Text,
+};
 
 struct ProfileForm;
 
@@ -56,6 +58,16 @@ fn a_get_form_fills_its_fields_from_the_query_unless_told_not_to() {
 #[test]
 fn a_reserved_field_name_is_a_definition_error() {
     assert!(problem(FormConfig::make([Text::make("errors")])).contains("\"errors\""));
+}
+
+#[test]
+fn a_reserved_remove_flag_is_a_definition_error() {
+    assert!(
+        problem(FormConfig::make([
+            Password::make("secret").remove_flag("reset")
+        ]))
+        .contains("remove flag \"reset\"")
+    );
 }
 
 #[test]

@@ -10,7 +10,11 @@ pub trait Textfield {}
 pub trait TextInput: Textfield {}
 
 impl Textfield for kind::Text {}
+impl Textfield for kind::Email {}
+impl Textfield for kind::Password {}
 impl TextInput for kind::Text {}
+impl TextInput for kind::Email {}
+impl TextInput for kind::Password {}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Autocomplete {
@@ -55,6 +59,32 @@ impl Field<kind::Text> {
 
     pub fn password(self) -> Self {
         self.input_type("password")
+    }
+}
+
+impl Field<kind::Email> {
+    pub fn make(name: impl Into<String>) -> Self {
+        Self::of_type("email", name)
+    }
+}
+
+impl Field<kind::Password> {
+    pub fn make(name: impl Into<String>) -> Self {
+        Self::of_type("password", name)
+    }
+
+    pub fn stored(self, stored: bool) -> Self {
+        self.attribute("stored", stored)
+    }
+
+    pub fn removable(mut self, removable: bool) -> Self {
+        self.state.remove_flag = removable.then(|| format!("remove_{}", self.state.name));
+        self
+    }
+
+    pub fn remove_flag(mut self, flag: impl Into<String>) -> Self {
+        self.state.remove_flag = Some(flag.into());
+        self
     }
 }
 
