@@ -2,7 +2,9 @@ use laravel::Application;
 use laravel::http::{Json, Request};
 use laravel::testing::prelude::*;
 use serde_json::{Value, json};
-use tranquil_tools_form_builder::{Email, FormConfig, FormDefinition, Step, Text};
+use tranquil_tools_form_builder::{
+    Email, FormConfig, FormDefinition, Number, Radio, Section, Step, Text,
+};
 
 struct BookingForm;
 
@@ -20,6 +22,36 @@ impl FormDefinition for BookingForm {
     }
 }
 
+struct StayForm;
+
+impl FormDefinition for StayForm {
+    fn form(&self) -> FormConfig {
+        FormConfig::new()
+            .field(
+                Step::make("when").field(
+                    Radio::make("kind")
+                        .options(json!({ "day": "Day", "week": "Week" }))
+                        .required(true),
+                ),
+            )
+            .field(
+                Step::make("extra").field(
+                    Section::make("")
+                        .when("kind", "week")
+                        .field(Number::make("nights").required(true).min_value(7)),
+                ),
+            )
+            .validate_steps(true)
+            .error_bag("stay")
+    }
+}
+
+async fn stay(request: Request) -> laravel::Result<Json<Value>> {
+    let values = StayForm.validate(&request).await?;
+
+    Ok(Json(json!({ "saved": values })))
+}
+
 async fn book(request: Request) -> laravel::Result<Json<Value>> {
     let values = BookingForm.validate(&request).await?;
 
@@ -32,6 +64,7 @@ fn app() -> Application {
         .with_routing(|routing, _| {
             routing.web(|route| {
                 route.post("/bookings", book);
+                route.post("/stays", stay);
             });
         })
         .create()
@@ -98,4 +131,79 @@ async fn the_submit_validates_every_step(app: Application) {
         .assert_exact_json(json!({
             "saved": { "date": "2026-12-04", "name": "Ada", "email": "ada@example.com" },
         }));
+}
+
+#[laravel::test(app = app)]
+async fn validate_only_without_precognition_is_an_ordinary_request(app: Application) {
+    for precognition in [None, Some("false"), Some("1")] {
+        let request = app
+            .post("/bookings")
+            .header("Precognition-Validate-Only", "date");
+        let request = match precognition {
+            Some(value) => request.header("Precognition", value),
+            None => request,
+        };
+
+        request
+            .json(json!({ "date": "2026-12-04", "name": "Ada", "email": "ada@example.com" }))
+            .await
+            .assert_ok()
+            .assert_exact_json(json!({
+                "saved": { "date": "2026-12-04", "name": "Ada", "email": "ada@example.com" },
+            }));
+    }
+}
+
+#[laravel::test(app = app)]
+async fn a_precognitive_request_never_returns_the_values(app: Application) {
+    app.post("/bookings")
+        .header("Precognition", "true")
+        .json(json!({ "date": "2026-12-04", "name": "Ada", "email": "ada@example.com" }))
+        .await
+        .assert_status(204)
+        .assert_header("Precognition-Success", "true");
+}
+
+#[laravel::test(app = app)]
+async fn an_empty_validate_only_header_validates_nothing(app: Application) {
+    app.post("/bookings")
+        .header("Precognition", "true")
+        .header("Precognition-Validate-Only", "")
+        .json(json!({}))
+        .await
+        .assert_status(204);
+}
+
+#[laravel::test(app = app)]
+async fn a_step_check_names_a_field_inside_a_section_by_its_own_name(app: Application) {
+    app.post("/stays")
+        .header("Precognition", "true")
+        .header("Precognition-Validate-Only", "nights")
+        .json(json!({ "kind": "week", "nights": "2" }))
+        .await
+        .assert_status(422)
+        .assert_invalid(&["nights"])
+        .assert_valid(&["kind"]);
+}
+
+#[laravel::test(app = app)]
+async fn a_step_check_reads_the_condition_of_a_field_outside_the_step(app: Application) {
+    app.post("/stays")
+        .header("Precognition", "true")
+        .header("Precognition-Validate-Only", "nights")
+        .json(json!({ "kind": "day", "nights": "2" }))
+        .await
+        .assert_status(204);
+}
+
+#[laravel::test(app = app)]
+async fn a_step_check_puts_its_errors_in_the_error_bag_of_the_form(app: Application) {
+    app.post("/stays")
+        .from("/stays")
+        .header("Precognition", "true")
+        .header("Precognition-Validate-Only", "nights")
+        .form([("kind", "week"), ("nights", "2")])
+        .await
+        .assert_redirect_back()
+        .assert_invalid_in("stay", &["nights"]);
 }
