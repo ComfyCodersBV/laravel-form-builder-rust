@@ -1,0 +1,23 @@
+use laravel::inertia::{self, Page, Props, props};
+use laravel::prelude::*;
+use tranquil_tools_form_builder::FormDefinition;
+
+use crate::forms::ProfileForm;
+
+pub struct HandleInertiaRequests;
+
+impl inertia::Middleware for HandleInertiaRequests {
+    async fn share(&self, _request: &Request) -> laravel::Result<Props> {
+        Ok(props! {})
+    }
+}
+
+pub async fn profile(request: Request) -> laravel::Result<Page> {
+    let form = ProfileForm.render(&request).await?;
+
+    Ok(inertia::render("Profile", props! { form => form }))
+}
+
+pub async fn update_profile() -> Redirect {
+    Redirect::to("/profile")
+}
