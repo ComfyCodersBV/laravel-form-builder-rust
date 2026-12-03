@@ -7,7 +7,7 @@ use serde_json::{Map, Value};
 
 use crate::condition::inherited_visibility;
 use crate::data;
-use crate::field::{FieldState, FormField, MAX_COLUMNS};
+use crate::field::{FieldState, FormField, MAX_COLUMNS, group_radios};
 use crate::naming::{snake_case, type_basename};
 use crate::php::empty_objects_as_lists;
 use crate::provider::FormSettings;
@@ -304,12 +304,10 @@ impl FormConfig {
         let mut attributes = Vec::new();
 
         for field in self.field_states() {
-            let Some(label) = field.label.as_ref().filter(|label| !label.is_empty()) else {
-                continue;
-            };
-
-            if !field.name.is_empty() {
-                upsert(&mut attributes, field.name.clone(), label.clone());
+            if let Some(label) = field.validation_label()
+                && !field.name.is_empty()
+            {
+                upsert(&mut attributes, field.name.clone(), label.to_owned());
             }
         }
 
@@ -412,13 +410,13 @@ impl FormConfig {
 
         props.insert(
             "fields".to_owned(),
-            Value::Array(
+            Value::Array(group_radios(
                 fields
                     .iter()
                     .zip(&inherited)
-                    .map(|(field, inherited)| Value::Object(field.schema(settings, inherited)))
+                    .map(|(field, inherited)| field.schema(settings, inherited))
                     .collect(),
-            ),
+            )),
         );
         props.insert("formClass".to_owned(), self.class.clone());
         props.insert("method".to_owned(), self.method.clone().into());

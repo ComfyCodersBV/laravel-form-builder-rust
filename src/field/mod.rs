@@ -3,6 +3,7 @@ mod choice;
 mod date;
 mod number;
 mod plain;
+mod radio;
 mod select;
 mod text;
 mod time;
@@ -18,14 +19,16 @@ use crate::provider::FormSettings;
 use crate::rule::{FieldRule, presence_first};
 use crate::translations::field_translation;
 use date::DateOptions;
+use radio::radio_schema;
 use select::SelectOptions;
 use time::{add_time_defaults, time_rules};
 
 pub use check::Checkable;
-pub use choice::Choice;
+pub use choice::{Choice, Inline};
 pub use date::DatePicker;
 pub(crate) use date::picker_timezone;
 pub use number::NumberValue;
+pub(crate) use radio::group_radios;
 pub use text::{Autocomplete, TextInput, Textfield};
 
 pub(crate) const MAX_COLUMNS: u32 = 12;
@@ -35,6 +38,7 @@ const COLUMN_WIDTH_UNITS: [&str; 5] = ["px", "rem", "em", "ch", "%"];
 
 pub mod kind {
     pub struct Checkbox;
+    pub struct Checkboxes;
     pub struct Color;
     pub struct Date;
     pub struct DateTime;
@@ -42,6 +46,7 @@ pub mod kind {
     pub struct Hidden;
     pub struct Number;
     pub struct Password;
+    pub struct Radio;
     pub struct Select;
     pub struct Text;
     pub struct Textarea;
@@ -82,6 +87,7 @@ pub(crate) enum Variant {
     #[default]
     Plain,
     Select(Box<SelectOptions>),
+    Radio,
 }
 
 #[derive(Debug, Clone)]
@@ -406,8 +412,10 @@ impl FieldState {
             options.extend_schema(&mut schema, &self.attributes, settings);
         }
 
-        if let Variant::Select(select) = &self.variant {
-            select.extend_schema(&mut schema, &self.attributes);
+        match &self.variant {
+            Variant::Select(select) => select.extend_schema(&mut schema, &self.attributes),
+            Variant::Radio => radio_schema(&mut schema),
+            Variant::Plain => {}
         }
 
         schema
@@ -492,8 +500,16 @@ impl FieldState {
     pub(crate) fn problem(&self) -> Option<String> {
         match &self.variant {
             Variant::Select(select) => select.problem(&self.name, &self.attributes),
-            Variant::Plain => None,
+            _ => None,
         }
+    }
+
+    pub(crate) fn validation_label(&self) -> Option<&str> {
+        if matches!(self.variant, Variant::Radio) && self.attributes.contains_key("value") {
+            return None;
+        }
+
+        self.label.as_deref().filter(|label| !label.is_empty())
     }
 
     pub(crate) fn uppercases(&self) -> bool {

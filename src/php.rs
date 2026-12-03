@@ -110,6 +110,13 @@ pub(crate) fn is_scalar(value: &Value) -> bool {
     matches!(value, Value::Bool(_) | Value::Number(_) | Value::String(_))
 }
 
+pub(crate) fn array_key(key: &str) -> Value {
+    match integer_key(key) {
+        Some(integer) => Value::from(integer),
+        None => Value::String(key.to_owned()),
+    }
+}
+
 pub(crate) fn php_arrays(value: Value) -> Value {
     match value {
         Value::Array(items) => Value::Array(items.into_iter().map(php_arrays).collect()),
@@ -177,7 +184,10 @@ fn integer_key(key: &str) -> Option<i64> {
 mod tests {
     use serde_json::json;
 
-    use super::{empty_objects_as_lists, loosely_equal, numeric_string, php_float_string};
+    use super::{
+        array_key, empty_objects_as_lists, loosely_equal, numeric_string, php_arrays,
+        php_float_string,
+    };
 
     #[test]
     fn it_reads_numeric_strings_like_is_numeric() {
@@ -215,5 +225,27 @@ mod tests {
         assert_eq!(php_float_string(-0.0), "-0");
         assert_eq!(php_float_string(1.5), "1.5");
         assert_eq!(php_float_string(0.1 + 0.2), "0.3");
+    }
+
+    #[test]
+    fn it_reads_maps_with_the_keys_of_a_list_as_lists_like_php_arrays() {
+        assert_eq!(
+            php_arrays(json!({ "0": "a", "1": { "0": "b" }, "x": 1 })),
+            json!({ "0": "a", "1": ["b"], "x": 1 })
+        );
+        assert_eq!(
+            php_arrays(json!({ "0": "a", "1": { "1": "b" } })),
+            json!(["a", { "1": "b" }])
+        );
+        assert_eq!(
+            php_arrays(json!({ "1": "a", "0": "b" })),
+            json!({ "1": "a", "0": "b" })
+        );
+        assert_eq!(array_key("12"), json!(12));
+        assert_eq!(array_key("-3"), json!(-3));
+
+        for text in ["012", "-0", "1.5", "x", "", "99999999999999999999"] {
+            assert_eq!(array_key(text), json!(text), "{text} stays a string key");
+        }
     }
 }

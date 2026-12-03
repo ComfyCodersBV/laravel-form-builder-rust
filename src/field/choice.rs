@@ -7,6 +7,13 @@ use crate::php::{is_array, php_arrays};
 pub trait Choice {}
 
 impl Choice for kind::Select {}
+impl Choice for kind::Radio {}
+impl Choice for kind::Checkboxes {}
+
+pub trait Inline {}
+
+impl Inline for kind::Radio {}
+impl Inline for kind::Checkboxes {}
 
 impl<K: Choice> Field<K> {
     pub fn options(mut self, options: impl Serialize) -> Self {
@@ -29,6 +36,12 @@ impl<K: Choice> Field<K> {
     }
 }
 
+impl<K: Inline> Field<K> {
+    pub fn inline(self, inline: bool) -> Self {
+        self.attribute("inline", inline)
+    }
+}
+
 impl<K> Field<K> {
     pub(crate) fn php_array(&mut self, what: &str, value: impl Serialize) -> Option<Value> {
         let problem = match serde_json::to_value(value) {
@@ -43,5 +56,41 @@ impl<K> Field<K> {
             .push(format!("the {what} of field \"{name}\" {problem}"));
 
         None
+    }
+}
+
+impl Field<kind::Checkboxes> {
+    pub fn make(name: impl Into<String>) -> Self {
+        Self::of_type("checkboxes", name)
+    }
+
+    pub fn buttons(self, buttons: bool) -> Self {
+        self.attribute("buttons", buttons)
+    }
+
+    pub fn columns(
+        mut self,
+        columns: impl IntoIterator<Item = (impl Into<String>, impl Into<String>)>,
+    ) -> Self {
+        let columns: Vec<Value> = columns
+            .into_iter()
+            .map(|(key, label)| serde_json::json!({ "key": key.into(), "label": label.into() }))
+            .collect();
+
+        if columns.is_empty() {
+            self.state.attributes.shift_remove("optionColumns");
+            return self;
+        }
+
+        self.attribute("optionColumns", columns)
+    }
+
+    pub fn select_all(mut self, select_all: bool) -> Self {
+        if select_all {
+            return self.attribute("selectAll", true);
+        }
+
+        self.state.attributes.shift_remove("selectAll");
+        self
     }
 }
