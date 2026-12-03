@@ -1,7 +1,7 @@
 use laravel::validation::ValidationError;
 use serde_json::{Map, Value, json};
 use tranquil_tools_form_builder::{
-    DependentOption, Error, FieldRule, FormConfig, FormSettings, Select, Tags, Text,
+    DependentOption, Error, FieldRule, FormConfig, FormField, FormSettings, Select, Tags, Text,
 };
 
 fn problem(form: FormConfig) -> String {
@@ -30,8 +30,14 @@ fn a_select_that_searches_on_the_server_cannot_select_several_options_or_depend_
         .options_for("direction", json!({ "income": { "9": "Bar" } }))
         .search_url("/posts")]);
 
-    assert!(problem(multiple).contains("select multiple options"));
-    assert!(problem(dependent).contains("depend on \"direction\""));
+    assert_eq!(
+        problem(multiple),
+        "the select \"owners\" cannot search on the server and select multiple options"
+    );
+    assert_eq!(
+        problem(dependent),
+        "the select \"post_id\" cannot search on the server and depend on \"direction\""
+    );
 }
 
 #[test]
@@ -73,6 +79,47 @@ async fn a_dependent_option_reads_the_field_it_depends_on_next_to_its_own_name()
         validate(&form, line("expense")).await,
         Err(json!({ "line.post_id": ["The selected line.post id is invalid."] }))
     );
+}
+
+#[laravel::test]
+async fn a_dependent_option_compares_a_boolean_or_number_as_php_text() {
+    let rule = DependentOption::new("post_id", "kind", [("1", ["9"])]);
+    let form = FormConfig::make([Text::make("post_id").rules([FieldRule::from(rule)])]);
+
+    assert!(
+        validate(&form, json!({ "kind": true, "post_id": "9" }))
+            .await
+            .is_ok()
+    );
+    assert!(
+        validate(&form, json!({ "kind": 1.0, "post_id": "9" }))
+            .await
+            .is_ok()
+    );
+    assert_eq!(
+        validate(&form, json!({ "kind": 2, "post_id": "9" })).await,
+        Err(json!({ "post_id": ["The selected post id is invalid."] }))
+    );
+}
+
+#[laravel::test]
+async fn the_entry_errors_of_every_tags_field_come_after_the_other_errors() {
+    let form = FormConfig::make([
+        FormField::from(Tags::make("to").emails(true)),
+        FormField::from(Tags::make("cc").emails(true)),
+        FormField::from(Text::make("subject").required(true)),
+    ]);
+    let errors = validate(
+        &form,
+        json!({ "to": ["jane@example.com", "nope"], "cc": ["bad"] }),
+    )
+    .await
+    .expect_err("the form must fail");
+    let keys: Vec<&String> = errors
+        .as_object()
+        .map_or_else(Vec::new, |errors| errors.keys().collect());
+
+    assert_eq!(keys, ["subject", "to.1", "cc.0"]);
 }
 
 #[laravel::test]
