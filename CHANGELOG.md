@@ -29,3 +29,9 @@ All notable changes to `tranquil-tools-form-builder` will be documented in this 
 * A tags field splits a text into entries before validation, validates every entry and returns its entries trimmed, without blanks and duplicates.
 * `FormBuilderServiceProvider::masked_key_pattern` sets the default masked key pattern of the key value fields.
 * The demo profile form has a country, a city that depends on it, contact checkboxes and interests as tags.
+* The money field, with its currency, decimals, locale and bounds in minor units, and the `MoneyBounds` rule with its English and Dutch messages.
+  The bounds are named with the currency symbols and patterns of ICU for English and Dutch locales.
+* The translatable field, with its locales, required locales, the field per locale, its nested rules and the names of its locales in the messages.
+* The wysiwyg field, with its editor, options and profiles.
+* The display field, which shows content and sends no value.
+* `FormBuilderServiceProvider` sets the `money`, `translatable` and `wysiwyg` config: `money_currency`, `translatable_locales`, `translatable_locale_names`, `wysiwyg_editor`, `wysiwyg_editor_options` and `wysiwyg_profile`.
