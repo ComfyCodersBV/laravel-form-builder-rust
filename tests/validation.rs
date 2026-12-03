@@ -105,6 +105,7 @@ async fn a_bounded_number_is_compared_as_a_number() {
     );
     assert!(validate(&form, json!({ "age": "42" })).await.is_ok());
     assert!(validate(&form, json!({ "age": null })).await.is_ok());
+    assert!(validate(&form, json!({ "age": "" })).await.is_ok());
     assert_eq!(
         validate(&required, json!({ "age": null })).await,
         Err(json!({ "age": ["The age field is required."] }))
