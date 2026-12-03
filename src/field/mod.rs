@@ -3,6 +3,7 @@ mod choice;
 mod date;
 mod display;
 mod key_value;
+mod money;
 mod number;
 mod plain;
 mod radio;
@@ -23,6 +24,7 @@ use crate::rule::{FieldRule, presence_first};
 use crate::translations::field_translation;
 use date::DateOptions;
 use key_value::add_masked_key_pattern;
+use money::{MoneyOptions, normalize_money};
 use radio::radio_schema;
 use select::SelectOptions;
 use tags::{TagsOptions, normalize_tags};
@@ -52,6 +54,7 @@ pub mod kind {
     pub struct Email;
     pub struct Hidden;
     pub struct KeyValue;
+    pub struct Money;
     pub struct Number;
     pub struct Password;
     pub struct Radio;
@@ -100,6 +103,7 @@ pub(crate) enum Variant {
     Tags(TagsOptions),
     KeyValue,
     Display,
+    Money(MoneyOptions),
 }
 
 #[derive(Debug, Clone)]
@@ -431,6 +435,7 @@ impl FieldState {
         match &self.variant {
             Variant::Select(select) => select.extend_schema(&mut schema, &self.attributes),
             Variant::Radio => radio_schema(&mut schema),
+            Variant::Money(money) => money.extend_schema(&mut schema, settings),
             _ => {}
         }
 
@@ -462,6 +467,7 @@ impl FieldState {
                     .collect();
             }
             Variant::Tags(tags) => return tags.rules(&self.rules),
+            Variant::Money(money) => return money.rules(&self.rules, settings),
             _ => {}
         }
 
@@ -481,8 +487,10 @@ impl FieldState {
         value: Value,
         settings: &FormSettings,
     ) -> Result<Value, String> {
-        if matches!(self.variant, Variant::Tags(_)) {
-            return Ok(normalize_tags(value));
+        match &self.variant {
+            Variant::Tags(_) => return Ok(normalize_tags(value)),
+            Variant::Money(_) => return Ok(normalize_money(value)),
+            _ => {}
         }
 
         match &self.date {

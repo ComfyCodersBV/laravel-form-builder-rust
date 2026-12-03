@@ -7,6 +7,11 @@ const FIELDS: [(&str, &str); 2] = [
     ("nl", include_str!("../resources/lang/nl/fields.json")),
 ];
 
+const MONEY: [(&str, &str); 2] = [
+    ("en", include_str!("../resources/lang/en/money.json")),
+    ("nl", include_str!("../resources/lang/nl/money.json")),
+];
+
 const VALIDATION: [(&str, &str); 2] = [
     ("en", include_str!("../resources/lang/en/validation.json")),
     ("nl", include_str!("../resources/lang/nl/validation.json")),
@@ -14,6 +19,10 @@ const VALIDATION: [(&str, &str); 2] = [
 
 pub(crate) fn field_translation(locale: &str, key: &str) -> String {
     translation(&FIELDS, "fields", locale, key)
+}
+
+pub(crate) fn money_translation(locale: &str, key: &str) -> String {
+    translation(&MONEY, "money", locale, key)
 }
 
 pub(crate) fn validation_translation(locale: &str, key: &str) -> String {

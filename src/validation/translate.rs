@@ -4,6 +4,7 @@ use serde_json::{Map, Value};
 use laravel::time::tz::TimeZone;
 
 use super::dates::{Availability, Bounds, Comparison, DateComparison, DateFormat};
+use super::money::MoneyRange;
 use super::options::{Dependent, Disabled};
 use super::types::{Boolean, Integer, Limit, List, Numeric, Size, SizeType};
 use crate::data;
@@ -126,6 +127,12 @@ fn translate(rule: &FieldRule, context: &Context<'_>) -> std::result::Result<Rul
         }
         FieldRule::DependentOption(rule) => return Ok(Rule::custom(Dependent(rule.clone()))),
         FieldRule::DisabledOption(rule) => return Ok(Rule::custom(Disabled(rule.clone()))),
+        FieldRule::MoneyBounds(bounds) => {
+            return Ok(Rule::custom(MoneyRange {
+                rule: bounds.clone(),
+                locale: context.settings.locale().to_owned(),
+            }));
+        }
         FieldRule::Named(_) => {}
     }
 

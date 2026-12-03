@@ -1,0 +1,202 @@
+use serde_json::{Map, Value};
+
+use super::{Field, NumberValue, Variant, kind};
+use crate::money::MoneyBounds;
+use crate::php::numeric_string;
+use crate::provider::FormSettings;
+use crate::rule::FieldRule;
+
+const MAX_DECIMALS: u32 = 4;
+
+const ZERO_DECIMAL_CURRENCIES: [&str; 17] = [
+    "BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG", "RWF", "UGX", "UYI", "VND",
+    "VUV", "XAF", "XOF", "XPF",
+];
+
+const THREE_DECIMAL_CURRENCIES: [&str; 7] = ["BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND"];
+
+#[derive(Debug, Clone, Default)]
+pub(crate) struct MoneyOptions {
+    currency: Option<String>,
+    locale: Option<String>,
+    decimals: Option<u32>,
+    min: Option<Amount>,
+    max: Option<Amount>,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct Amount {
+    major_units: f64,
+    decimals: Option<u32>,
+}
+
+impl Field<kind::Money> {
+    pub fn make(name: impl Into<String>) -> Self {
+        let mut field = Self::of_type("money", name);
+        field.state.variant = Variant::Money(MoneyOptions::default());
+        field
+    }
+
+    pub fn currency(self, currency: impl AsRef<str>) -> Self {
+        let currency = currency.as_ref().to_ascii_uppercase();
+
+        self.with_money(|money| money.currency = Some(currency))
+    }
+
+    pub fn locale(self, locale: impl Into<String>) -> Self {
+        let locale = Some(locale.into()).filter(|locale| !locale.is_empty());
+
+        self.with_money(|money| money.locale = locale)
+    }
+
+    pub fn decimals(self, decimals: u32) -> Self {
+        self.with_money(|money| money.decimals = Some(decimals.min(MAX_DECIMALS)))
+    }
+
+    pub fn min_value(self, amount: impl Into<NumberValue>) -> Self {
+        let amount = amount.into();
+
+        self.with_money(|money| money.min = Some(money.amount(amount)))
+    }
+
+    pub fn max_value(self, amount: impl Into<NumberValue>) -> Self {
+        let amount = amount.into();
+
+        self.with_money(|money| money.max = Some(money.amount(amount)))
+    }
+
+    pub fn unsigned(self) -> Self {
+        self.min_value(0)
+    }
+
+    fn with_money(mut self, change: impl FnOnce(&mut MoneyOptions)) -> Self {
+        if let Variant::Money(money) = &mut self.state.variant {
+            change(money);
+        }
+
+        self
+    }
+}
+
+impl MoneyOptions {
+    fn amount(&self, amount: NumberValue) -> Amount {
+        let major_units = match amount {
+            NumberValue::Integer(integer) => integer as f64,
+            NumberValue::Float(float) => float,
+        };
+
+        Amount {
+            major_units,
+            decimals: self.known_decimals(),
+        }
+    }
+
+    fn known_decimals(&self) -> Option<u32> {
+        if self.decimals.is_some() {
+            return self.decimals;
+        }
+
+        self.currency.as_deref().map(currency_decimals)
+    }
+
+    pub(crate) fn currency_code(&self, settings: &FormSettings) -> String {
+        self.currency
+            .clone()
+            .unwrap_or_else(|| settings.money_currency().to_owned())
+    }
+
+    pub(crate) fn decimals(&self, settings: &FormSettings) -> u32 {
+        self.known_decimals()
+            .unwrap_or_else(|| currency_decimals(settings.money_currency()))
+    }
+
+    fn minor_units(amount: Option<Amount>, settings: &FormSettings) -> Option<i64> {
+        let amount = amount?;
+        let decimals = amount
+            .decimals
+            .unwrap_or_else(|| currency_decimals(settings.money_currency()));
+
+        Some((amount.major_units * 10f64.powi(decimals as i32)).round() as i64)
+    }
+
+    pub(crate) fn rules(&self, rules: &[FieldRule], settings: &FormSettings) -> Vec<FieldRule> {
+        let required = rules.iter().any(|rule| rule.as_named() == Some("required"));
+        let presence = (!required).then(|| FieldRule::from("nullable"));
+        let mut combined: Vec<FieldRule> = Vec::new();
+
+        for rule in presence
+            .into_iter()
+            .chain(rules.iter().cloned())
+            .chain(std::iter::once(FieldRule::from("integer")))
+        {
+            if !combined.contains(&rule) {
+                combined.push(rule);
+            }
+        }
+
+        combined.extend(self.bounds_rule(settings).map(FieldRule::from));
+        combined
+    }
+
+    pub(crate) fn bounds_rule(&self, settings: &FormSettings) -> Option<MoneyBounds> {
+        let min = Self::minor_units(self.min, settings);
+        let max = Self::minor_units(self.max, settings);
+
+        if min.is_none() && max.is_none() {
+            return None;
+        }
+
+        let bounds = MoneyBounds::new(min, max)
+            .currency(self.currency_code(settings))
+            .decimals(self.decimals(settings));
+
+        Some(match &self.locale {
+            Some(locale) => bounds.locale(locale.clone()),
+            None => bounds,
+        })
+    }
+
+    pub(crate) fn extend_schema(&self, schema: &mut Map<String, Value>, settings: &FormSettings) {
+        schema.insert(
+            "currency".to_owned(),
+            Value::String(self.currency_code(settings)),
+        );
+        schema.insert("decimals".to_owned(), self.decimals(settings).into());
+
+        if let Some(locale) = &self.locale {
+            schema.insert("locale".to_owned(), Value::String(locale.clone()));
+        }
+
+        for (key, amount) in [("min", self.min), ("max", self.max)] {
+            if let Some(minor_units) = Self::minor_units(amount, settings) {
+                schema.insert(key.to_owned(), minor_units.into());
+            }
+        }
+    }
+}
+
+pub(crate) fn normalize_money(value: Value) -> Value {
+    match value {
+        Value::String(text) if text.is_empty() => Value::Null,
+        Value::Number(number) if number.is_f64() => number
+            .as_f64()
+            .map_or(Value::Number(number), |float| (float.round() as i64).into()),
+        Value::String(text) => match numeric_string(&text) {
+            Some(number) => (number.round() as i64).into(),
+            None => Value::String(text),
+        },
+        other => other,
+    }
+}
+
+fn currency_decimals(currency: &str) -> u32 {
+    if ZERO_DECIMAL_CURRENCIES.contains(&currency) {
+        return 0;
+    }
+
+    if THREE_DECIMAL_CURRENCIES.contains(&currency) {
+        return 3;
+    }
+
+    2
+}

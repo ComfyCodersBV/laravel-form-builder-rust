@@ -8,6 +8,7 @@ use crate::moment::timezone;
 const DEFAULT_LOCALE: &str = "en";
 const DEFAULT_TIMEZONE: &str = "UTC";
 const DEFAULT_MASKED_KEY_PATTERN: &str = "password|secret|token";
+const DEFAULT_CURRENCY: &str = "EUR";
 
 #[derive(Debug, Clone)]
 pub struct FormSettings {
@@ -23,6 +24,7 @@ pub struct FormSettings {
     week_numbers: bool,
     marked_dates_url: Option<String>,
     masked_key_pattern: String,
+    money_currency: String,
 }
 
 impl Default for FormSettings {
@@ -40,6 +42,7 @@ impl Default for FormSettings {
             week_numbers: false,
             marked_dates_url: None,
             masked_key_pattern: DEFAULT_MASKED_KEY_PATTERN.to_owned(),
+            money_currency: DEFAULT_CURRENCY.to_owned(),
         }
     }
 }
@@ -91,6 +94,10 @@ impl FormSettings {
 
     pub fn masked_key_pattern(&self) -> &str {
         &self.masked_key_pattern
+    }
+
+    pub fn money_currency(&self) -> &str {
+        &self.money_currency
     }
 
     pub fn check(&self) -> crate::Result<()> {
@@ -201,6 +208,19 @@ impl FormBuilderServiceProvider {
 impl FormBuilderServiceProvider {
     pub fn masked_key_pattern(mut self, pattern: impl Into<String>) -> Self {
         self.settings.masked_key_pattern = pattern.into();
+        self
+    }
+}
+
+impl FormBuilderServiceProvider {
+    pub fn money_currency(mut self, currency: impl AsRef<str>) -> Self {
+        let currency = currency.as_ref().to_ascii_uppercase();
+
+        self.settings.money_currency = if currency.is_empty() {
+            DEFAULT_CURRENCY.to_owned()
+        } else {
+            currency
+        };
         self
     }
 }

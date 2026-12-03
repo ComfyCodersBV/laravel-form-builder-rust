@@ -6,6 +6,7 @@ mod field;
 mod form;
 mod html;
 mod moment;
+mod money;
 mod naming;
 mod option;
 mod php;
@@ -23,6 +24,7 @@ pub use field::{
     Textfield, kind,
 };
 pub use form::{FormConfig, FormDefinition, RESERVED_FIELD_NAMES};
+pub use money::MoneyBounds;
 pub use option::{DependentOption, DisabledOption};
 pub use provider::{FormBuilderServiceProvider, FormSettings};
 pub use rule::FieldRule;
@@ -39,6 +41,7 @@ pub type Display = Field<kind::Display>;
 pub type Email = Field<kind::Email>;
 pub type Hidden = Field<kind::Hidden>;
 pub type KeyValue = Field<kind::KeyValue>;
+pub type Money = Field<kind::Money>;
 pub type Number = Field<kind::Number>;
 pub type Password = Field<kind::Password>;
 pub type Radio = Field<kind::Radio>;
