@@ -86,6 +86,7 @@ The form options of `FormConfig`, with the props of `jsonSerialize()` in the sam
 
 - `id`, `action`, `method`, `class` or `classes`, `locale`, `reset_on_success`, `submit_on_change`, `validate_steps`, `step_param`, `error_bag` and `columns`, which is limited to 1 to 6 or a 12 column grid as in PHP.
 - `fill` with any value that serializes to a map. A field with a dotted name, such as `user.name`, gets its value from the nested data.
+- `labels_as_attributes`, which PHP does not send in the props. It is kept for validation.
 - `fill_from_query`: a `GET` form fills its fields from the query string, other methods when they opt in.
 - The theme of the provider and schema version `1.20`.
 
@@ -102,7 +103,7 @@ Reserved field names, reserved remove flags, Vue directives as attributes and co
 
 ### Not ported yet
 
-- Validation: `getRules`, `validate`, `getAttributes`, `labelsAsAttributes`, `normalizeValues` and the server side of `uppercase`. The fields keep their rules, so validation can build on them.
+- Validation: `getRules`, `validate`, `getAttributes`, the use of `labelsAsAttributes`, `normalizeValues` and the server side of `uppercase`. The fields keep their rules, so validation can build on them.
 - `charset` on text fields, because it needs a rule object.
 - Sections, steps, buttons, the select, radio, date, file, money, tags, repeater, translatable, key value, wysiwyg, display and recaptcha fields.
 - The `make:form` commands and the legacy `vue-form-builder` config.

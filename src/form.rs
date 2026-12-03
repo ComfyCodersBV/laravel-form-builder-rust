@@ -101,6 +101,7 @@ pub struct FormConfig {
     submit_on_change: bool,
     validate_steps: bool,
     fill_from_query: Option<bool>,
+    labels_as_attributes: Option<bool>,
     columns: Option<u32>,
     step_param: Option<String>,
     error_bag: Option<String>,
@@ -127,6 +128,7 @@ impl FormConfig {
             submit_on_change: false,
             validate_steps: false,
             fill_from_query: None,
+            labels_as_attributes: None,
             columns: None,
             step_param: None,
             error_bag: None,
@@ -220,6 +222,11 @@ impl FormConfig {
         self
     }
 
+    pub fn labels_as_attributes(mut self, labels: bool) -> Self {
+        self.labels_as_attributes = Some(labels);
+        self
+    }
+
     pub fn columns(mut self, columns: u32) -> Self {
         self.columns = Some(normalize_columns(columns));
         self
@@ -245,6 +252,10 @@ impl FormConfig {
 
     pub fn get_error_bag(&self) -> Option<&str> {
         self.error_bag.as_deref()
+    }
+
+    pub fn get_labels_as_attributes(&self) -> Option<bool> {
+        self.labels_as_attributes
     }
 
     pub fn get_fields(&self) -> &[FormField] {
