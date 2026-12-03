@@ -17,7 +17,7 @@ mod validation;
 pub use date::{AvailableDate, DateBounds, DisabledDate, MarkedDate};
 pub use error::Error;
 pub use field::{
-    Autocomplete, Checkable, Field, FormField, NumberValue, TextInput, Textfield, kind,
+    Autocomplete, Checkable, DatePicker, Field, FormField, NumberValue, TextInput, Textfield, kind,
 };
 pub use form::{FormConfig, FormDefinition, RESERVED_FIELD_NAMES};
 pub use provider::{FormBuilderServiceProvider, FormSettings};
@@ -27,12 +27,15 @@ pub const SCHEMA_VERSION: &str = "1.20";
 
 pub type Checkbox = Field<kind::Checkbox>;
 pub type Color = Field<kind::Color>;
+pub type Date = Field<kind::Date>;
+pub type DateTime = Field<kind::DateTime>;
 pub type Email = Field<kind::Email>;
 pub type Hidden = Field<kind::Hidden>;
 pub type Number = Field<kind::Number>;
 pub type Password = Field<kind::Password>;
 pub type Text = Field<kind::Text>;
 pub type Textarea = Field<kind::Textarea>;
+pub type Time = Field<kind::Time>;
 pub type Toggle = Field<kind::Toggle>;
 
 pub type Result<T> = std::result::Result<T, Error>;

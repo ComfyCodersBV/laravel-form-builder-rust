@@ -1,9 +1,23 @@
 use laravel::validation::{Number, Rule, Rules};
 
+use laravel::time::tz::TimeZone;
+
+use super::dates::{Availability, Bounds, Comparison, DateComparison, DateFormat};
 use super::types::{Boolean, Integer, Limit, List, Numeric, Size, SizeType};
+use crate::moment::{check_format, timezone};
 use crate::php::numeric_string;
+use crate::provider::FormSettings;
 use crate::rule::FieldRule;
+use crate::translations::validation_translation;
 use crate::{Error, Result};
+
+struct Context<'a> {
+    size: SizeType,
+    format: Option<String>,
+    rules: &'a [(String, Vec<FieldRule>)],
+    timezone: &'a TimeZone,
+    settings: &'a FormSettings,
+}
 
 const NUMERIC_RULES: [&str; 3] = ["decimal", "integer", "numeric"];
 const ARRAY_RULES: [&str; 2] = ["array", "list"];
@@ -11,21 +25,29 @@ const ARRAY_RULES: [&str; 2] = ["array", "list"];
 pub(crate) fn validator(
     rules: &[(String, Vec<FieldRule>)],
     attributes: &[(String, String)],
+    settings: &FormSettings,
 ) -> Result<Rules> {
     let mut validator = Rules::new();
+    let application_timezone = timezone(settings.timezone()).map_err(Error::Definition)?;
 
     for (name, field_rules) in rules {
-        let context = size_context(field_rules);
+        let context = Context {
+            size: size_context(field_rules),
+            format: date_format(field_rules),
+            rules,
+            timezone: &application_timezone,
+            settings,
+        };
         let mut translated = Vec::new();
 
         for rule in field_rules {
             match rule.name() {
                 "nullable" => validator = validator.nullable(name.as_str()),
                 "sometimes" => validator = validator.sometimes(name.as_str()),
-                _ => translated.push(translate(rule, context).map_err(|problem| {
+                _ => translated.push(translate(rule, &context).map_err(|problem| {
                     Error::Definition(format!(
                         "the rule \"{}\" on field \"{name}\" {problem}",
-                        rule.as_named().unwrap_or_default()
+                        rule.as_named().unwrap_or(rule.name())
                     ))
                 })?),
             }
@@ -56,8 +78,54 @@ fn size_context(rules: &[FieldRule]) -> SizeType {
     SizeType::Text
 }
 
-fn translate(rule: &FieldRule, context: SizeType) -> std::result::Result<Rule, String> {
+fn date_format(rules: &[FieldRule]) -> Option<String> {
+    rules
+        .iter()
+        .find(|rule| rule.name() == "date_format")
+        .and_then(|rule| rule.parameters().into_iter().next())
+}
+
+fn translate(rule: &FieldRule, context: &Context<'_>) -> std::result::Result<Rule, String> {
+    match rule {
+        FieldRule::AvailableDate(available) => {
+            return Ok(Rule::custom(Availability {
+                rule: available.clone(),
+                message: validation_translation(context.settings.locale(), "date-unavailable"),
+            }));
+        }
+        FieldRule::DateBounds(bounds) => {
+            let locale = context.settings.locale();
+
+            return Ok(Rule::custom(Bounds {
+                rule: bounds.clone(),
+                timezone: timezone(bounds.resolved_timezone(context.settings.timezone()))?,
+                min_message: validation_translation(locale, "date-min"),
+                max_message: validation_translation(locale, "date-max"),
+            }));
+        }
+        FieldRule::Named(_) => {}
+    }
+
     let parameters = rule.parameters();
+
+    if let Some(comparison) = Comparison::of(rule.name()) {
+        let other = field(&parameters)
+            .map_err(|_| "needs a date or the name of one other field".to_owned())?;
+
+        return Ok(Rule::custom(DateComparison {
+            comparison,
+            other_format: context
+                .rules
+                .iter()
+                .find(|(name, _)| *name == other)
+                .and_then(|(_, rules)| date_format(rules)),
+            other,
+            format: context.format.clone(),
+            timezone: context.timezone.clone(),
+        }));
+    }
+
+    let size = context.size;
 
     let translated = match rule.name() {
         "accepted" => Rule::accepted(),
@@ -69,11 +137,24 @@ fn translate(rule: &FieldRule, context: SizeType) -> std::result::Result<Rule, S
         "bail" => Rule::bail(),
         "between" => {
             let [min, max] = limits::<2>(&parameters)?;
-            Rule::custom(Size::Between(context, min, max))
+            Rule::custom(Size::Between(size, min, max))
         }
         "boolean" => Rule::custom(Boolean),
         "confirmed" => Rule::confirmed(),
         "date" => Rule::date(),
+        "date_format" => {
+            if parameters.is_empty() {
+                return Err("needs a date format".to_owned());
+            }
+
+            for format in &parameters {
+                check_format(format)?;
+            }
+
+            Rule::custom(DateFormat {
+                formats: parameters,
+            })
+        }
         "decimal" => match counts(&parameters)?.as_slice() {
             [places] => Rule::decimal(*places),
             [min, max] => Rule::decimal_between(*min, *max),
@@ -108,12 +189,12 @@ fn translate(rule: &FieldRule, context: SizeType) -> std::result::Result<Rule, S
         "mac_address" => Rule::mac_address(),
         "max" => {
             let [max] = limits::<1>(&parameters)?;
-            Rule::custom(Size::Max(context, max))
+            Rule::custom(Size::Max(size, max))
         }
         "max_digits" => Rule::max_digits(count(&parameters)?),
         "min" => {
             let [min] = limits::<1>(&parameters)?;
-            Rule::custom(Size::Min(context, min))
+            Rule::custom(Size::Min(size, min))
         }
         "min_digits" => Rule::min_digits(count(&parameters)?),
         "missing" => Rule::missing(),

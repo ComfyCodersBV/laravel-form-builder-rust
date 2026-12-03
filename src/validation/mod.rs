@@ -1,3 +1,4 @@
+mod dates;
 mod exclusion;
 mod translate;
 mod types;
@@ -6,6 +7,7 @@ use laravel::validation::ValidationError;
 use serde_json::{Map, Value};
 
 use crate::data;
+use crate::provider::FormSettings;
 use crate::rule::FieldRule;
 use crate::{Error, Result};
 
@@ -13,10 +15,11 @@ pub(crate) async fn validated_values(
     rules: Vec<(String, Vec<FieldRule>)>,
     attributes: &[(String, String)],
     mut input: Map<String, Value>,
+    settings: &FormSettings,
 ) -> std::result::Result<Map<String, Value>, ValidationError> {
     let exclusion =
         exclusion::exclude(rules, &input).map_err(|problem| failure(Error::Definition(problem)))?;
-    let validator = translate::validator(&exclusion.kept, attributes).map_err(failure)?;
+    let validator = translate::validator(&exclusion.kept, attributes, settings).map_err(failure)?;
 
     validator.validate(&input).await?;
 

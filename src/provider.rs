@@ -2,6 +2,9 @@ use laravel::container::Registrar;
 use laravel::foundation::ServiceProvider;
 use serde_json::{Map, Value};
 
+use crate::field::picker_timezone;
+use crate::moment::timezone;
+
 const DEFAULT_LOCALE: &str = "en";
 const DEFAULT_TIMEZONE: &str = "UTC";
 
@@ -81,6 +84,16 @@ impl FormSettings {
 
     pub fn marked_dates_url(&self) -> Option<&str> {
         self.marked_dates_url.as_deref()
+    }
+
+    pub fn check(&self) -> crate::Result<()> {
+        timezone(&self.timezone).map_err(crate::Error::Definition)?;
+
+        if let Some(date_timezone) = &self.date_timezone {
+            picker_timezone(date_timezone).map_err(crate::Error::Definition)?;
+        }
+
+        Ok(())
     }
 
     pub async fn current() -> Self {
