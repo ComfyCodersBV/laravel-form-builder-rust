@@ -1,7 +1,9 @@
+use std::collections::HashSet;
+
 use serde_json::Value;
 
 use super::{Field, Variant, kind};
-use crate::php::{loosely_equal, php_string};
+use crate::php::{numeric_string, php_string};
 use crate::rule::FieldRule;
 
 const SEPARATORS: [char; 4] = [',', ';', '\r', '\n'];
@@ -112,22 +114,46 @@ pub(crate) fn normalize_tags(value: Value) -> Value {
 
 fn tag_list(entries: Vec<Value>) -> Value {
     let mut tags: Vec<Value> = Vec::new();
+    let mut seen_texts: HashSet<String> = HashSet::new();
+    let mut seen_numbers: HashSet<u64> = HashSet::new();
 
     for entry in entries {
         if !matches!(entry, Value::String(_) | Value::Number(_)) {
             continue;
         }
 
-        let tag = Value::String(php_string(&entry).trim_matches(PHP_TRIMMED).to_owned());
+        let tag = php_string(&entry).trim_matches(PHP_TRIMMED).to_owned();
 
-        if tag == Value::String(String::new())
-            || tags.iter().any(|existing| loosely_equal(existing, &tag))
+        if tag.is_empty() || seen_texts.contains(&tag) {
+            continue;
+        }
+
+        if let Some(number) = numeric_string(&tag)
+            && !seen_numbers.insert((number + 0.0).to_bits())
         {
             continue;
         }
 
-        tags.push(tag);
+        seen_texts.insert(tag.clone());
+        tags.push(Value::String(tag));
     }
 
     Value::Array(tags)
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::normalize_tags;
+
+    #[test]
+    fn tags_are_deduplicated_with_loose_comparison() {
+        assert_eq!(
+            normalize_tags(json!([
+                "1", " 01", "1.0", "abc", "ABC", "abc", 2, "2e0", "x", ""
+            ])),
+            json!(["1", "abc", "ABC", "2", "x"])
+        );
+    }
 }
