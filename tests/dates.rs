@@ -1,8 +1,8 @@
 use laravel::validation::ValidationError;
 use serde_json::{Map, Value, json};
 use tranquil_tools_form_builder::{
-    Date, DateTime, DisabledDate, Error, FormBuilderServiceProvider, FormConfig, FormSettings,
-    MarkedDate, Time,
+    Date, DateBounds, DateTime, DisabledDate, Error, FormBuilderServiceProvider, FormConfig,
+    FormSettings, MarkedDate, Time,
 };
 
 fn input(value: Value) -> Map<String, Value> {
@@ -329,5 +329,48 @@ async fn an_unknown_timezone_is_a_definition_error() {
         FormConfig::make([DateTime::make("starts_at").timezone(Date::BROWSER_TIMEZONE)])
             .props(&FormSettings::default(), "")
             .is_ok()
+    );
+}
+
+#[laravel::test]
+async fn a_form_without_date_fields_ignores_the_timezone_settings() {
+    let provider = FormBuilderServiceProvider::new()
+        .timezone("Mars/Olympus")
+        .date_timezone("europe/nowhere");
+    let form = FormConfig::make([tranquil_tools_form_builder::Text::make("title")]);
+
+    assert!(form.props(provider.settings(), "").is_ok());
+    assert_eq!(
+        validate_with(&form, json!({ "title": "Hello" }), provider.settings()).await,
+        Ok(json!({ "title": "Hello" }))
+    );
+}
+
+#[laravel::test]
+async fn a_bounds_rule_in_the_browser_timezone_reads_dates_in_the_application_timezone() {
+    let provider = FormBuilderServiceProvider::new().timezone("Europe/Amsterdam");
+    let bounds = DateBounds::new(Some("2026-10-12 09:00"), None, true);
+    let form = FormConfig::make([DateTime::make("starts_at").rules([
+        bounds.clone().timezone(Date::BROWSER_TIMEZONE),
+        bounds.timezone(""),
+    ])]);
+
+    assert!(
+        validate_with(
+            &form,
+            json!({ "starts_at": "2026-10-12T07:30:00Z" }),
+            provider.settings()
+        )
+        .await
+        .is_ok()
+    );
+    assert!(
+        validate_with(
+            &form,
+            json!({ "starts_at": "2026-10-12T06:30:00Z" }),
+            provider.settings()
+        )
+        .await
+        .is_err()
     );
 }

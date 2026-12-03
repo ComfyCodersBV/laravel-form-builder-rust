@@ -346,7 +346,9 @@ impl FormConfig {
         input: &Map<String, Value>,
         settings: &FormSettings,
     ) -> std::result::Result<Map<String, Value>, ValidationError> {
-        definition(settings.check())?;
+        if self.has_date_fields() {
+            definition(settings.check())?;
+        }
 
         let rules = definition(self.get_rules(settings))?;
         let mut values = validated_values(
@@ -393,7 +395,10 @@ impl FormConfig {
             return Err(Error::Definition(problem.clone()));
         }
 
-        settings.check()?;
+        if self.has_date_fields() {
+            settings.check()?;
+        }
+
         self.guard_against_problems()?;
 
         let mut props = Map::new();
@@ -445,6 +450,11 @@ impl FormConfig {
         }
 
         Ok(Value::Object(props))
+    }
+
+    fn has_date_fields(&self) -> bool {
+        self.field_states()
+            .any(|field| field.date.is_some() || field.time_picker)
     }
 
     fn field_states(&self) -> impl Iterator<Item = &FieldState> {

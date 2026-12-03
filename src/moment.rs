@@ -79,6 +79,12 @@ pub(crate) fn parse(text: &str, timezone: &TimeZone) -> Option<Timestamp> {
     let mut scanner = Scanner::new(text);
     let date = scanner.date();
 
+    let mut zone = None;
+
+    if date.is_some() && !scanner.is_done() {
+        zone = scanner.zone().filter(|_| scanner.is_done());
+    }
+
     let clock = match date {
         Some(_) if scanner.is_done() => Clock::default(),
         Some(_) => {
@@ -91,7 +97,9 @@ pub(crate) fn parse(text: &str, timezone: &TimeZone) -> Option<Timestamp> {
         None => scanner.clock()?,
     };
 
-    let zone = scanner.zone();
+    if zone.is_none() {
+        zone = scanner.zone();
+    }
 
     if !scanner.is_done() {
         return None;
@@ -482,6 +490,25 @@ mod tests {
         assert_eq!(at("2026-02-30").as_deref(), Some("2026-03-01T23:00:00Z"));
         assert_eq!(at("2026-10-00").as_deref(), Some("2026-09-29T22:00:00Z"));
         assert_eq!(at("2026-00-00").as_deref(), Some("2025-11-29T23:00:00Z"));
+        assert_eq!(at("2026-00-10").as_deref(), Some("2025-12-09T23:00:00Z"));
+        assert_eq!(
+            at("2026-01-05 UTC").as_deref(),
+            Some("2026-01-05T00:00:00Z")
+        );
+        assert_eq!(
+            at("2026-01-05 +01:00").as_deref(),
+            Some("2026-01-04T23:00:00Z")
+        );
+        assert_eq!(
+            at("2026-01-05+01:00").as_deref(),
+            Some("2026-01-04T23:00:00Z")
+        );
+        assert_eq!(at("2026-01-05Z").as_deref(), Some("2026-01-05T00:00:00Z"));
+        assert_eq!(
+            at("2026-01-05 Europe/London").as_deref(),
+            Some("2026-01-05T00:00:00Z")
+        );
+        assert_eq!(at("2026-01-05 Mars/Nowhere"), None);
         assert_eq!(
             at("2026-01-05 09:00 +01:00").as_deref(),
             Some("2026-01-05T08:00:00Z")

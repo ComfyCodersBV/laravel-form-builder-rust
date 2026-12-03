@@ -15,7 +15,7 @@ struct Context<'a> {
     size: SizeType,
     format: Option<String>,
     rules: &'a [(String, Vec<FieldRule>)],
-    timezone: &'a TimeZone,
+    timezone: &'a std::result::Result<TimeZone, String>,
     settings: &'a FormSettings,
 }
 
@@ -28,7 +28,7 @@ pub(crate) fn validator(
     settings: &FormSettings,
 ) -> Result<Rules> {
     let mut validator = Rules::new();
-    let application_timezone = timezone(settings.timezone()).map_err(Error::Definition)?;
+    let application_timezone = timezone(settings.timezone());
 
     for (name, field_rules) in rules {
         let context = Context {
@@ -121,7 +121,7 @@ fn translate(rule: &FieldRule, context: &Context<'_>) -> std::result::Result<Rul
                 .and_then(|(_, rules)| date_format(rules)),
             other,
             format: context.format.clone(),
-            timezone: context.timezone.clone(),
+            timezone: context.timezone.clone()?,
         }));
     }
 

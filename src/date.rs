@@ -286,7 +286,8 @@ impl DateBounds {
 
     #[must_use]
     pub fn timezone(mut self, timezone: impl Into<String>) -> Self {
-        self.timezone = Some(timezone.into()).filter(|timezone| !timezone.is_empty());
+        self.timezone = Some(timezone.into())
+            .filter(|timezone| !timezone.is_empty() && timezone != crate::Date::BROWSER_TIMEZONE);
         self
     }
 
