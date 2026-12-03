@@ -1,0 +1,404 @@
+use std::future::Future;
+
+use laravel::http::Request;
+use serde::Serialize;
+use serde_json::{Map, Value};
+
+use crate::field::{FieldState, FormField, MAX_COLUMNS};
+use crate::naming::{snake_case, type_basename};
+use crate::php::empty_objects_as_lists;
+use crate::provider::FormSettings;
+use crate::query::parse_query;
+use crate::{Error, Result, SCHEMA_VERSION};
+
+const MAX_COLUMNS_BEFORE_FULL_GRID: u32 = 6;
+
+pub const RESERVED_FIELD_NAMES: [&str; 44] = [
+    "__remember",
+    "__rememberable",
+    "__restore",
+    "__touched",
+    "__valid",
+    "cancel",
+    "clearErrors",
+    "data",
+    "defaults",
+    "delete",
+    "dontRemember",
+    "errors",
+    "forgetError",
+    "get",
+    "hasErrors",
+    "invalid",
+    "isDirty",
+    "only",
+    "optimistic",
+    "patch",
+    "post",
+    "processing",
+    "progress",
+    "put",
+    "query",
+    "recentlySuccessful",
+    "reset",
+    "resetAndClearErrors",
+    "setError",
+    "setErrors",
+    "setValidationTimeout",
+    "submit",
+    "touch",
+    "touched",
+    "transform",
+    "valid",
+    "validate",
+    "validateFiles",
+    "validating",
+    "validator",
+    "wasSuccessful",
+    "withAllErrors",
+    "withPrecognition",
+    "withoutFileValidation",
+];
+
+pub trait FormDefinition: Send + Sync {
+    fn form(&self) -> FormConfig;
+
+    fn id() -> String
+    where
+        Self: Sized,
+    {
+        snake_case(type_basename(std::any::type_name::<Self>()))
+    }
+
+    fn render(&self, request: &Request) -> impl Future<Output = Result<Value>> + Send
+    where
+        Self: Sized,
+    {
+        async move {
+            let mut form = self.form();
+
+            if form.id.is_empty() {
+                form.id = Self::id();
+            }
+
+            form.render(request).await
+        }
+    }
+}
+
+#[must_use]
+#[derive(Debug, Clone)]
+pub struct FormConfig {
+    id: String,
+    action: String,
+    method: String,
+    class: Value,
+    data: Map<String, Value>,
+    fields: Vec<FormField>,
+    locale: Option<String>,
+    reset_on_success: bool,
+    submit_on_change: bool,
+    validate_steps: bool,
+    fill_from_query: Option<bool>,
+    columns: Option<u32>,
+    step_param: Option<String>,
+    error_bag: Option<String>,
+    fill_error: Option<String>,
+}
+
+impl Default for FormConfig {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl FormConfig {
+    pub fn new() -> Self {
+        Self {
+            id: String::new(),
+            action: String::new(),
+            method: "POST".to_owned(),
+            class: Value::Array(Vec::new()),
+            data: Map::new(),
+            fields: Vec::new(),
+            locale: None,
+            reset_on_success: false,
+            submit_on_change: false,
+            validate_steps: false,
+            fill_from_query: None,
+            columns: None,
+            step_param: None,
+            error_bag: None,
+            fill_error: None,
+        }
+    }
+
+    pub fn make(fields: impl IntoIterator<Item = impl Into<FormField>>) -> Self {
+        Self::new().fields(fields)
+    }
+
+    pub fn id(mut self, id: impl Into<String>) -> Self {
+        self.id = id.into();
+        self
+    }
+
+    pub fn action(mut self, action: impl Into<String>) -> Self {
+        self.action = action.into();
+        self
+    }
+
+    pub fn method(mut self, method: impl Into<String>) -> Self {
+        self.method = method.into();
+        self
+    }
+
+    pub fn class(mut self, class: impl Into<String>) -> Self {
+        self.class = Value::String(class.into());
+        self
+    }
+
+    pub fn classes(mut self, classes: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.class = Value::Array(
+            classes
+                .into_iter()
+                .map(|class| Value::String(class.into()))
+                .collect(),
+        );
+        self
+    }
+
+    pub fn fill(mut self, data: impl Serialize) -> Self {
+        match serde_json::to_value(data) {
+            Ok(Value::Object(data)) => self.data = data,
+            Ok(Value::Null) => self.data = Map::new(),
+            Ok(other) => {
+                self.fill_error = Some(format!(
+                    "the form data must serialize to a map, not {other}"
+                ));
+            }
+            Err(error) => {
+                self.fill_error = Some(format!("the form data did not serialize: {error}"))
+            }
+        }
+
+        self
+    }
+
+    pub fn field(mut self, field: impl Into<FormField>) -> Self {
+        self.fields.push(field.into());
+        self
+    }
+
+    pub fn fields(mut self, fields: impl IntoIterator<Item = impl Into<FormField>>) -> Self {
+        self.fields.extend(fields.into_iter().map(Into::into));
+        self
+    }
+
+    pub fn locale(mut self, locale: impl Into<String>) -> Self {
+        self.locale = Some(locale.into());
+        self
+    }
+
+    pub fn reset_on_success(mut self, reset: bool) -> Self {
+        self.reset_on_success = reset;
+        self
+    }
+
+    pub fn submit_on_change(mut self, submit: bool) -> Self {
+        self.submit_on_change = submit;
+        self
+    }
+
+    pub fn validate_steps(mut self, validate: bool) -> Self {
+        self.validate_steps = validate;
+        self
+    }
+
+    pub fn fill_from_query(mut self, fill: bool) -> Self {
+        self.fill_from_query = Some(fill);
+        self
+    }
+
+    pub fn columns(mut self, columns: u32) -> Self {
+        self.columns = Some(normalize_columns(columns));
+        self
+    }
+
+    pub fn step_param(mut self, param: impl Into<String>) -> Self {
+        self.step_param = Some(param.into()).filter(|param| !param.is_empty());
+        self
+    }
+
+    pub fn error_bag(mut self, bag: impl Into<String>) -> Self {
+        self.error_bag = Some(bag.into()).filter(|bag| !bag.is_empty());
+        self
+    }
+
+    pub fn get_id(&self) -> &str {
+        &self.id
+    }
+
+    pub fn get_method(&self) -> &str {
+        &self.method
+    }
+
+    pub fn get_error_bag(&self) -> Option<&str> {
+        self.error_bag.as_deref()
+    }
+
+    pub fn get_fields(&self) -> &[FormField] {
+        &self.fields
+    }
+
+    pub async fn render(&self, request: &Request) -> Result<Value> {
+        let settings = FormSettings::current().await;
+
+        self.props(&settings, request.uri().query().unwrap_or_default())
+    }
+
+    pub fn props(&self, settings: &FormSettings, query: &str) -> Result<Value> {
+        if let Some(problem) = &self.fill_error {
+            return Err(Error::Definition(problem.clone()));
+        }
+
+        self.guard_against_problems()?;
+
+        let mut props = Map::new();
+
+        props.insert("schemaVersion".to_owned(), SCHEMA_VERSION.into());
+        props.insert("id".to_owned(), self.id.clone().into());
+        props.insert("action".to_owned(), self.action.clone().into());
+        props.insert("defaults".to_owned(), Value::Object(self.defaults(query)));
+        props.insert(
+            "fields".to_owned(),
+            Value::Array(
+                self.field_states()
+                    .map(|field| Value::Object(field.schema(settings)))
+                    .collect(),
+            ),
+        );
+        props.insert("formClass".to_owned(), self.class.clone());
+        props.insert("method".to_owned(), self.method.clone().into());
+        props.insert(
+            "theme".to_owned(),
+            empty_objects_as_lists(&Value::Object(settings.theme().clone())),
+        );
+        props.insert(
+            "locale".to_owned(),
+            self.locale
+                .clone()
+                .unwrap_or_else(|| settings.locale().to_owned())
+                .into(),
+        );
+        props.insert("resetOnSuccess".to_owned(), self.reset_on_success.into());
+        props.insert("submitOnChange".to_owned(), self.submit_on_change.into());
+        props.insert("validateSteps".to_owned(), self.validate_steps.into());
+
+        if let Some(step_param) = &self.step_param {
+            props.insert("stepParam".to_owned(), step_param.clone().into());
+        }
+
+        if let Some(error_bag) = &self.error_bag {
+            props.insert("errorBag".to_owned(), error_bag.clone().into());
+        }
+
+        if let Some(columns) = self.columns {
+            props.insert("columns".to_owned(), columns.into());
+        }
+
+        Ok(Value::Object(props))
+    }
+
+    fn field_states(&self) -> impl Iterator<Item = &FieldState> {
+        self.fields.iter().map(|field| &field.state)
+    }
+
+    fn guard_against_problems(&self) -> Result<()> {
+        for field in self.field_states() {
+            if let Some(problem) = field.problems.first() {
+                return Err(Error::Definition(problem.clone()));
+            }
+
+            let name = field.name.as_str();
+
+            if RESERVED_FIELD_NAMES.contains(&name) {
+                return Err(Error::Definition(format!(
+                    "the field \"{name}\" uses a name the Inertia form (useForm) reserves for a property or method of its own. The renderer keeps every value on that form, so the field would show and send that property instead of its value. Rename the field, for example to \"{name}_value\", and map it in your controller"
+                )));
+            }
+        }
+
+        Ok(())
+    }
+
+    fn defaults(&self, query: &str) -> Map<String, Value> {
+        let mut defaults: Map<String, Value> = self
+            .data
+            .iter()
+            .map(|(key, value)| (key.clone(), empty_objects_as_lists(value)))
+            .collect();
+
+        for (name, value) in self
+            .nested_values()
+            .into_iter()
+            .chain(self.query_values(query))
+        {
+            defaults.insert(name, empty_objects_as_lists(&value));
+        }
+
+        defaults
+    }
+
+    fn nested_values(&self) -> Vec<(String, Value)> {
+        self.field_states()
+            .map(|field| field.name.as_str())
+            .filter(|name| name.contains('.') && !self.data.contains_key(*name))
+            .filter_map(|name| {
+                nested_value(&self.data, name).map(|value| (name.to_owned(), value.clone()))
+            })
+            .collect()
+    }
+
+    fn query_values(&self, query: &str) -> Vec<(String, Value)> {
+        let fills = self
+            .fill_from_query
+            .unwrap_or_else(|| self.method.eq_ignore_ascii_case("GET"));
+
+        if !fills {
+            return Vec::new();
+        }
+
+        let query = parse_query(query);
+
+        self.field_states()
+            .filter_map(|field| {
+                query
+                    .get(&field.name)
+                    .map(|value| (field.name.clone(), value.clone()))
+            })
+            .collect()
+    }
+}
+
+fn nested_value<'a>(data: &'a Map<String, Value>, path: &str) -> Option<&'a Value> {
+    let mut segments = path.split('.');
+    let mut current = data.get(segments.next()?)?;
+
+    for segment in segments {
+        current = match current {
+            Value::Object(object) => object.get(segment)?,
+            Value::Array(items) => items.get(segment.parse::<usize>().ok()?)?,
+            _ => return None,
+        };
+    }
+
+    Some(current)
+}
+
+fn normalize_columns(columns: u32) -> u32 {
+    if columns >= MAX_COLUMNS {
+        return MAX_COLUMNS;
+    }
+
+    columns.clamp(1, MAX_COLUMNS_BEFORE_FULL_GRID)
+}

@@ -1,12 +1,16 @@
 mod error;
 mod field;
+mod form;
 mod html;
+mod naming;
 mod php;
 mod provider;
+mod query;
 mod rule;
 
 pub use error::Error;
 pub use field::{Autocomplete, Field, FormField, TextInput, Textfield, kind};
+pub use form::{FormConfig, FormDefinition, RESERVED_FIELD_NAMES};
 pub use provider::{FormBuilderServiceProvider, FormSettings};
 pub use rule::FieldRule;
 
