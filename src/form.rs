@@ -297,17 +297,17 @@ impl FormConfig {
             .labels_as_attributes
             .unwrap_or_else(|| settings.labels_as_attributes());
 
-        if !uses_labels {
-            return Vec::new();
-        }
-
         let mut attributes = Vec::new();
 
         for field in self.field_states() {
-            if let Some(label) = field.validation_label()
+            if let Some(label) = field.validation_label().filter(|_| uses_labels)
                 && !field.name.is_empty()
             {
                 upsert(&mut attributes, field.name.clone(), label.to_owned());
+            }
+
+            if let Some((name, label)) = field.entry_attribute() {
+                upsert(&mut attributes, name, label);
             }
         }
 
@@ -371,12 +371,14 @@ impl FormConfig {
     fn prepared_input(&self, input: &Map<String, Value>) -> Map<String, Value> {
         let mut prepared = input.clone();
 
-        for field in self.field_states().filter(|field| field.uppercases()) {
-            if let Some(Value::String(text)) = data::get(&prepared, &field.name) {
-                let uppercased = text.to_uppercase();
+        for field in self.field_states() {
+            let Some(prepared_value) =
+                data::get(&prepared, &field.name).and_then(|value| field.prepare_value(value))
+            else {
+                continue;
+            };
 
-                data::set(&mut prepared, &field.name, Value::String(uppercased));
-            }
+            data::set(&mut prepared, &field.name, prepared_value);
         }
 
         prepared

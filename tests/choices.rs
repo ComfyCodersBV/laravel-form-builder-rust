@@ -1,7 +1,7 @@
 use laravel::validation::ValidationError;
 use serde_json::{Map, Value, json};
 use tranquil_tools_form_builder::{
-    DependentOption, Error, FieldRule, FormConfig, FormSettings, Select, Text,
+    DependentOption, Error, FieldRule, FormConfig, FormSettings, Select, Tags, Text,
 };
 
 fn problem(form: FormConfig) -> String {
@@ -72,5 +72,23 @@ async fn a_dependent_option_reads_the_field_it_depends_on_next_to_its_own_name()
     assert_eq!(
         validate(&form, line("expense")).await,
         Err(json!({ "line.post_id": ["The selected line.post id is invalid."] }))
+    );
+}
+
+#[laravel::test]
+async fn a_tags_field_splits_a_pasted_text_and_checks_every_entry() {
+    let form = FormConfig::make([Tags::make("to").emails(true).required(true)]);
+
+    assert_eq!(
+        validate(
+            &form,
+            json!({ "to": "jane@example.com; john@example.com,\njane@example.com" })
+        )
+        .await,
+        Ok(json!({ "to": ["jane@example.com", "john@example.com"] }))
+    );
+    assert_eq!(
+        validate(&form, json!({ "to": ["jane@example.com", "nope"] })).await,
+        Err(json!({ "to.1": ["The to.1 field must be a valid email address."] }))
     );
 }

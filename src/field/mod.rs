@@ -5,6 +5,7 @@ mod number;
 mod plain;
 mod radio;
 mod select;
+mod tags;
 mod text;
 mod time;
 
@@ -21,6 +22,7 @@ use crate::translations::field_translation;
 use date::DateOptions;
 use radio::radio_schema;
 use select::SelectOptions;
+use tags::{TagsOptions, normalize_tags};
 use time::{add_time_defaults, time_rules};
 
 pub use check::Checkable;
@@ -29,6 +31,7 @@ pub use date::DatePicker;
 pub(crate) use date::picker_timezone;
 pub use number::NumberValue;
 pub(crate) use radio::group_radios;
+pub(crate) use tags::split_tags;
 pub use text::{Autocomplete, TextInput, Textfield};
 
 pub(crate) const MAX_COLUMNS: u32 = 12;
@@ -48,6 +51,7 @@ pub mod kind {
     pub struct Password;
     pub struct Radio;
     pub struct Select;
+    pub struct Tags;
     pub struct Text;
     pub struct Textarea;
     pub struct Time;
@@ -88,6 +92,7 @@ pub(crate) enum Variant {
     Plain,
     Select(Box<SelectOptions>),
     Radio,
+    Tags(TagsOptions),
 }
 
 #[derive(Debug, Clone)]
@@ -415,7 +420,7 @@ impl FieldState {
         match &self.variant {
             Variant::Select(select) => select.extend_schema(&mut schema, &self.attributes),
             Variant::Radio => radio_schema(&mut schema),
-            Variant::Plain => {}
+            _ => {}
         }
 
         schema
@@ -428,13 +433,17 @@ impl FieldState {
             return time_rules(&self.rules);
         }
 
-        if let Variant::Select(select) = &self.variant {
-            return self
-                .rules
-                .iter()
-                .cloned()
-                .chain(select.extra_rules(&self.name, &self.attributes))
-                .collect();
+        match &self.variant {
+            Variant::Select(select) => {
+                return self
+                    .rules
+                    .iter()
+                    .cloned()
+                    .chain(select.extra_rules(&self.name, &self.attributes))
+                    .collect();
+            }
+            Variant::Tags(tags) => return tags.rules(&self.rules),
+            _ => {}
         }
 
         let Some(options) = &self.date else {
@@ -453,9 +462,48 @@ impl FieldState {
         value: Value,
         settings: &FormSettings,
     ) -> Result<Value, String> {
+        if matches!(self.variant, Variant::Tags(_)) {
+            return Ok(normalize_tags(value));
+        }
+
         match &self.date {
             Some(options) => options.normalize(value, &self.attributes, settings),
             None => Ok(value),
+        }
+    }
+
+    pub(crate) fn prepare_value(&self, value: &Value) -> Option<Value> {
+        match (&self.variant, value) {
+            (Variant::Tags(_), Value::String(_)) => Some(split_tags(value.clone())),
+            (_, Value::String(text)) if self.uppercases() => {
+                Some(Value::String(text.to_uppercase()))
+            }
+            _ => None,
+        }
+    }
+
+    pub(crate) fn validation_label(&self) -> Option<&str> {
+        if matches!(self.variant, Variant::Radio) && self.attributes.contains_key("value") {
+            return None;
+        }
+
+        self.label.as_deref().filter(|label| !label.is_empty())
+    }
+
+    pub(crate) fn entry_attribute(&self) -> Option<(String, String)> {
+        if !matches!(self.variant, Variant::Tags(_)) || self.name.is_empty() {
+            return None;
+        }
+
+        let label = self.label.as_ref().filter(|label| !label.is_empty())?;
+
+        Some((format!("{}.*", self.name), label.clone()))
+    }
+
+    pub(crate) fn problem(&self) -> Option<String> {
+        match &self.variant {
+            Variant::Select(select) => select.problem(&self.name, &self.attributes),
+            _ => None,
         }
     }
 
@@ -475,6 +523,12 @@ impl FieldState {
                 flag.clone(),
                 vec![FieldRule::from("nullable"), FieldRule::from("boolean")],
             ));
+        }
+
+        if let Variant::Tags(tags) = &self.variant
+            && !self.name.is_empty()
+        {
+            rules.push((format!("{}.*", self.name), tags.entry_rules()));
         }
 
         let exclusions: Vec<FieldRule> = self
@@ -497,22 +551,7 @@ impl FieldState {
             .collect()
     }
 
-    pub(crate) fn problem(&self) -> Option<String> {
-        match &self.variant {
-            Variant::Select(select) => select.problem(&self.name, &self.attributes),
-            _ => None,
-        }
-    }
-
-    pub(crate) fn validation_label(&self) -> Option<&str> {
-        if matches!(self.variant, Variant::Radio) && self.attributes.contains_key("value") {
-            return None;
-        }
-
-        self.label.as_deref().filter(|label| !label.is_empty())
-    }
-
-    pub(crate) fn uppercases(&self) -> bool {
+    fn uppercases(&self) -> bool {
         self.attributes.get("uppercase").is_some_and(truthy)
     }
 

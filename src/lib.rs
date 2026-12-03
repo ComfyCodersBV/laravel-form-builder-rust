@@ -40,6 +40,7 @@ pub type Password = Field<kind::Password>;
 pub type Radio = Field<kind::Radio>;
 pub type Radios = Field<kind::Radio>;
 pub type Select = Field<kind::Select>;
+pub type Tags = Field<kind::Tags>;
 pub type Text = Field<kind::Text>;
 pub type Textarea = Field<kind::Textarea>;
 pub type Time = Field<kind::Time>;
