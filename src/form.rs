@@ -299,7 +299,7 @@ impl FormConfig {
 
         let mut attributes = Vec::new();
 
-        for field in self.field_states() {
+        for field in self.value_states() {
             if let Some(label) = field.validation_label().filter(|_| uses_labels)
                 && !field.name.is_empty()
             {
@@ -333,7 +333,7 @@ impl FormConfig {
     }
 
     pub fn removal_requested(&self, field: &str, input: &Map<String, Value>) -> bool {
-        self.field_states()
+        self.value_states()
             .filter(|state| state.name == field)
             .filter_map(|state| state.remove_flag.as_deref())
             .any(|flag| data::get(input, flag).is_some_and(requests_removal))
@@ -357,7 +357,7 @@ impl FormConfig {
         )
         .await?;
 
-        for field in self.field_states() {
+        for field in self.value_states() {
             if let Some(value) = values.get_mut(&field.name) {
                 *value = field
                     .normalize_value(std::mem::take(value), settings)
@@ -371,7 +371,7 @@ impl FormConfig {
     fn prepared_input(&self, input: &Map<String, Value>) -> Map<String, Value> {
         let mut prepared = input.clone();
 
-        for field in self.field_states() {
+        for field in self.value_states() {
             let Some(prepared_value) =
                 data::get(&prepared, &field.name).and_then(|value| field.prepare_value(value))
             else {
@@ -461,6 +461,10 @@ impl FormConfig {
         self.fields.iter().map(|field| &field.state)
     }
 
+    fn value_states(&self) -> impl Iterator<Item = &FieldState> {
+        self.field_states().filter(|field| field.submits_value())
+    }
+
     fn guard_against_field_problems(&self) -> Result<()> {
         match self.field_states().find_map(|field| field.problems.first()) {
             Some(problem) => Err(Error::Definition(problem.clone())),
@@ -476,6 +480,10 @@ impl FormConfig {
 
             if let Some(problem) = field.problem() {
                 return Err(Error::Definition(problem));
+            }
+
+            if !field.submits_value() {
+                continue;
             }
 
             if RESERVED_FIELD_NAMES.contains(&name) {
@@ -517,7 +525,7 @@ impl FormConfig {
     }
 
     fn nested_values(&self) -> Vec<(String, Value)> {
-        self.field_states()
+        self.value_states()
             .map(|field| field.name.as_str())
             .filter(|name| name.contains('.') && !self.data.contains_key(*name))
             .filter_map(|name| {
@@ -537,7 +545,7 @@ impl FormConfig {
 
         let query = parse_query(query);
 
-        self.field_states()
+        self.value_states()
             .filter_map(|field| {
                 query
                     .get(&field.name)

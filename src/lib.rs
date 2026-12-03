@@ -35,6 +35,7 @@ pub type Checkboxes = Field<kind::Checkboxes>;
 pub type Color = Field<kind::Color>;
 pub type Date = Field<kind::Date>;
 pub type DateTime = Field<kind::DateTime>;
+pub type Display = Field<kind::Display>;
 pub type Email = Field<kind::Email>;
 pub type Hidden = Field<kind::Hidden>;
 pub type KeyValue = Field<kind::KeyValue>;

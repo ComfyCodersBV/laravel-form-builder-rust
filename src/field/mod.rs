@@ -1,6 +1,7 @@
 mod check;
 mod choice;
 mod date;
+mod display;
 mod key_value;
 mod number;
 mod plain;
@@ -47,6 +48,7 @@ pub mod kind {
     pub struct Color;
     pub struct Date;
     pub struct DateTime;
+    pub struct Display;
     pub struct Email;
     pub struct Hidden;
     pub struct KeyValue;
@@ -97,6 +99,7 @@ pub(crate) enum Variant {
     Radio,
     Tags(TagsOptions),
     KeyValue,
+    Display,
 }
 
 #[derive(Debug, Clone)]
@@ -352,6 +355,10 @@ impl<K> Field<K> {
 
 impl FieldState {
     fn marks_required(&self, settings: &FormSettings) -> bool {
+        if !self.submits_value() {
+            return false;
+        }
+
         if let Some(mark) = self.mark_required {
             return mark;
         }
@@ -432,7 +439,15 @@ impl FieldState {
 }
 
 impl FieldState {
+    pub(crate) fn submits_value(&self) -> bool {
+        !matches!(self.variant, Variant::Display)
+    }
+
     pub(crate) fn field_rules(&self, settings: &FormSettings) -> Vec<FieldRule> {
+        if !self.submits_value() {
+            return Vec::new();
+        }
+
         if self.time_picker {
             return time_rules(&self.rules);
         }
@@ -517,6 +532,10 @@ impl FieldState {
         settings: &FormSettings,
     ) -> Vec<(String, Vec<FieldRule>)> {
         let mut rules = Vec::new();
+
+        if !self.submits_value() {
+            return rules;
+        }
 
         if !self.name.is_empty() {
             rules.push((self.name.clone(), self.field_rules(settings)));
