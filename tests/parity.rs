@@ -4,8 +4,11 @@ use laravel::testing::prelude::*;
 use serde_json::{Map, Value};
 
 const PHP_PROPS: &str = include_str!("fixtures/php-props.json");
+const PHP_VALIDATION: &str = include_str!("fixtures/php-validation.json");
 const SCENARIOS: &str = include_str!("fixtures/scenarios.json");
+const VALIDATION_SCENARIOS: &str = include_str!("fixtures/validation-scenarios.json");
 const PHP_PROPS_FILE_VARIABLE: &str = "PHP_PROPS_FILE";
+const PHP_VALIDATION_FILE_VARIABLE: &str = "PHP_VALIDATION_FILE";
 
 fn scenarios(themed: bool) -> Vec<(String, String)> {
     let scenarios: Map<String, Value> = serde_json::from_str(SCENARIOS).unwrap();
@@ -19,19 +22,46 @@ fn scenarios(themed: bool) -> Vec<(String, String)> {
         .collect()
 }
 
+fn validation_scenarios(themed: bool) -> Vec<(String, Vec<Value>)> {
+    let scenarios: Map<String, Value> = serde_json::from_str(VALIDATION_SCENARIOS).unwrap();
+
+    assert!(
+        !scenarios.is_empty(),
+        "the validation scenario fixture is empty"
+    );
+
+    scenarios
+        .into_iter()
+        .filter(|(scenario, _)| common::is_themed(scenario) == themed)
+        .map(|(scenario, inputs)| (scenario, inputs.as_array().unwrap().clone()))
+        .collect()
+}
+
 fn php_fixtures() -> Vec<(String, Value)> {
+    fixtures(
+        "tests/fixtures/php-props.json",
+        PHP_PROPS,
+        PHP_PROPS_FILE_VARIABLE,
+    )
+}
+
+fn php_validation_fixtures() -> Vec<(String, Value)> {
+    fixtures(
+        "tests/fixtures/php-validation.json",
+        PHP_VALIDATION,
+        PHP_VALIDATION_FILE_VARIABLE,
+    )
+}
+
+fn fixtures(committed: &str, contents: &str, variable: &str) -> Vec<(String, Value)> {
     let mut fixtures = vec![(
-        "tests/fixtures/php-props.json".to_owned(),
-        serde_json::from_str(PHP_PROPS).unwrap(),
+        committed.to_owned(),
+        serde_json::from_str(contents).unwrap(),
     )];
 
-    if let Some(path) = std::env::var_os(PHP_PROPS_FILE_VARIABLE).filter(|path| !path.is_empty()) {
-        let contents = std::fs::read_to_string(&path).unwrap_or_else(|error| {
-            panic!(
-                "{PHP_PROPS_FILE_VARIABLE} {} unreadable: {error}",
-                path.display()
-            )
-        });
+    if let Some(path) = std::env::var_os(variable).filter(|path| !path.is_empty()) {
+        let contents = std::fs::read_to_string(&path)
+            .unwrap_or_else(|error| panic!("{variable} {} unreadable: {error}", path.display()));
 
         fixtures.push((
             path.to_string_lossy().into_owned(),
@@ -97,6 +127,53 @@ async fn compare(app: &Application, themed: bool) {
     }
 
     assert!(report.is_empty(), "props differ:\n{}", report.join("\n"));
+}
+
+async fn compare_validation(app: &Application, themed: bool) {
+    let mut report = Vec::new();
+
+    for (fixture, expected) in php_validation_fixtures() {
+        for (scenario, inputs) in validation_scenarios(themed) {
+            let rules = app.get(format!("/rules/{scenario}")).await;
+
+            rules.assert_ok();
+
+            let mut actual = rules.json();
+            let mut results = Vec::new();
+
+            for input in inputs {
+                let response = app.post(format!("/validate/{scenario}")).json(input).await;
+
+                response.assert_ok();
+                results.push(response.json());
+            }
+
+            actual["results"] = Value::Array(results);
+
+            differences(
+                &format!("{fixture}: {scenario}"),
+                &expected[&scenario],
+                &actual,
+                &mut report,
+            );
+        }
+    }
+
+    assert!(
+        report.is_empty(),
+        "validation differs:\n{}",
+        report.join("\n")
+    );
+}
+
+#[laravel::test(app = common::app)]
+async fn every_validation_scenario_matches_php(app: Application) {
+    compare_validation(&app, false).await;
+}
+
+#[laravel::test(app = common::themed_app)]
+async fn every_themed_validation_scenario_matches_php(app: Application) {
+    compare_validation(&app, true).await;
 }
 
 #[laravel::test(app = common::app)]

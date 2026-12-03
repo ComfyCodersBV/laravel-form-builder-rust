@@ -1,0 +1,427 @@
+{
+    "everything": {
+        "rules": {
+            "title": [
+                "nullable",
+                "required",
+                "string",
+                "max:120",
+                "min:3"
+            ],
+            "kind": [],
+            "secret_text": [],
+            "contact": [],
+            "nickname": [],
+            "handle": [],
+            "user.name": [],
+            "bio": [],
+            "email": [
+                "required",
+                "max:255"
+            ],
+            "password": [
+                "min:8"
+            ],
+            "remove_password": [
+                "nullable",
+                "boolean"
+            ],
+            "pin": [],
+            "clear_pin": [
+                "nullable",
+                "boolean"
+            ],
+            "token": [],
+            "age": [
+                "min:18",
+                "max:120.5"
+            ],
+            "stock": [
+                "min:0"
+            ],
+            "terms": [
+                "required"
+            ],
+            "news": [],
+            "active": [],
+            "paused": [],
+            "colour": []
+        },
+        "attributes": {},
+        "results": [
+            {
+                "bag": "profile",
+                "errors": {
+                    "title": [
+                        "The title field is required."
+                    ],
+                    "email": [
+                        "The email field is required."
+                    ],
+                    "terms": [
+                        "The terms field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "profile",
+                "errors": {
+                    "title": [
+                        "The title field must be at least 3 characters."
+                    ],
+                    "password": [
+                        "The password field must be at least 8 characters."
+                    ],
+                    "remove_password": [
+                        "The remove password field must be true or false."
+                    ],
+                    "clear_pin": [
+                        "The clear pin field must be true or false."
+                    ],
+                    "age": [
+                        "The age field must be at least 18 characters."
+                    ],
+                    "terms": [
+                        "The terms field is required."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "title": "HELLO",
+                    "user": {
+                        "name": "Ada"
+                    },
+                    "email": "ada@example.com",
+                    "password": "long enough",
+                    "remove_password": false,
+                    "token": "abc",
+                    "stock": 5,
+                    "terms": "yes",
+                    "news": 0,
+                    "active": true,
+                    "colour": "#ff0000"
+                }
+            }
+        ]
+    },
+    "conditions": {
+        "rules": {
+            "country": [],
+            "region": [
+                "exclude_unless:country,nl"
+            ],
+            "city": [
+                "exclude_unless:region,north,south",
+                "exclude_unless:country,nl"
+            ],
+            "street": [
+                "exclude_unless:city,true,1,null,3,1.5,x,false,0",
+                "exclude_unless:region,north,south",
+                "exclude_unless:country,nl"
+            ],
+            "first": [
+                "exclude_unless:second,true,1"
+            ],
+            "second": [
+                "exclude_unless:first,false,0"
+            ],
+            "raw": [],
+            "swapped": [
+                "exclude_unless:country,be"
+            ],
+            "replaced": [],
+            "dup": [
+                "exclude_unless:country,be"
+            ],
+            "after_dup": [
+                "exclude_unless:dup,yes"
+            ],
+            "loop": [
+                "exclude_unless:loop,1"
+            ],
+            "quoted": [
+                "exclude_unless:\"say \"\"hi\"\"/now\",é"
+            ]
+        },
+        "attributes": {},
+        "results": [
+            {
+                "values": {}
+            },
+            {
+                "values": {
+                    "country": "nl",
+                    "region": "north",
+                    "city": "x",
+                    "street": "1",
+                    "raw": "r",
+                    "replaced": "p",
+                    "after_dup": "z",
+                    "loop": 1,
+                    "quoted": "q"
+                }
+            },
+            {
+                "values": {
+                    "country": "be",
+                    "swapped": "s",
+                    "replaced": "p",
+                    "dup": "yes",
+                    "after_dup": "yes",
+                    "loop": "01"
+                }
+            }
+        ]
+    },
+    "definition": {
+        "rules": {
+            "name": [
+                "required",
+                "max:100"
+            ],
+            "email": [
+                "required"
+            ],
+            "bio": [],
+            "age": [
+                "min:0",
+                "max:150"
+            ],
+            "password": [],
+            "remove_password": [
+                "nullable",
+                "boolean"
+            ],
+            "newsletter": [],
+            "public": [],
+            "favourite_colour": [],
+            "timezone": []
+        },
+        "attributes": {},
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "name": [
+                        "The name field is required."
+                    ],
+                    "email": [
+                        "The email field is required."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "name": "Ada Lovelace",
+                    "email": "ada@example.com",
+                    "bio": "Hi",
+                    "age": 36,
+                    "password": null,
+                    "remove_password": "1",
+                    "newsletter": "1",
+                    "public": "0",
+                    "favourite_colour": "#000000",
+                    "timezone": "Europe/Amsterdam"
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "name": [
+                        "The name field must not be greater than 100 characters."
+                    ],
+                    "remove_password": [
+                        "The remove password field must be true or false."
+                    ]
+                }
+            }
+        ]
+    },
+    "themed_definition": {
+        "rules": {
+            "name": [
+                "required",
+                "max:100"
+            ],
+            "email": [
+                "required"
+            ],
+            "bio": [],
+            "age": [
+                "min:0",
+                "max:150"
+            ],
+            "password": [],
+            "remove_password": [
+                "nullable",
+                "boolean"
+            ],
+            "newsletter": [],
+            "public": [],
+            "favourite_colour": [],
+            "timezone": []
+        },
+        "attributes": {
+            "name": "Name",
+            "email": "Email",
+            "bio": "About you",
+            "age": "Age",
+            "password": "New password",
+            "public": "Public profile",
+            "favourite_colour": "Favourite colour"
+        },
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "name": [
+                        "The Name field is required."
+                    ],
+                    "email": [
+                        "The Email field is required."
+                    ]
+                }
+            }
+        ]
+    },
+    "checkout": {
+        "rules": {
+            "action": [
+                "required",
+                "in:rebook,return,split"
+            ],
+            "destination": [
+                "exclude_unless:action,rebook,split",
+                "required",
+                "string"
+            ],
+            "district": [
+                "exclude_unless:destination,\"Paris, France\"",
+                "exclude_unless:action,rebook,split",
+                "required"
+            ],
+            "express": [],
+            "courier": [
+                "exclude_unless:express,true,1",
+                "required"
+            ],
+            "quantity": [
+                "required",
+                "integer",
+                "min:1",
+                "max:10"
+            ],
+            "weight": [
+                "nullable",
+                "numeric",
+                "max:99.5"
+            ],
+            "code": [
+                "alpha_num",
+                "max:4"
+            ],
+            "contact.email": [
+                "nullable",
+                "email"
+            ],
+            "secret": [
+                "nullable",
+                "min:8"
+            ],
+            "remove_secret": [
+                "nullable",
+                "boolean"
+            ],
+            "agree": [
+                "accepted"
+            ]
+        },
+        "attributes": {
+            "express": "Express",
+            "courier": "Courier",
+            "quantity": "Quantity",
+            "contact.email": "Contact email"
+        },
+        "results": [
+            {
+                "bag": "checkout",
+                "errors": {
+                    "action": [
+                        "The action field is required."
+                    ],
+                    "quantity": [
+                        "The Quantity field is required."
+                    ],
+                    "agree": [
+                        "The agree field must be accepted."
+                    ]
+                }
+            },
+            {
+                "bag": "checkout",
+                "errors": {
+                    "quantity": [
+                        "The Quantity field must be at least 1."
+                    ],
+                    "weight": [
+                        "The weight field must be a number."
+                    ],
+                    "code": [
+                        "The code field must only contain letters and numbers."
+                    ],
+                    "contact.email": [
+                        "The Contact email field must be a valid email address."
+                    ],
+                    "secret": [
+                        "The secret field must be at least 8 characters."
+                    ],
+                    "remove_secret": [
+                        "The remove secret field must be true or false."
+                    ],
+                    "agree": [
+                        "The agree field must be accepted."
+                    ]
+                }
+            },
+            {
+                "bag": "checkout",
+                "errors": {
+                    "courier": [
+                        "The Courier field is required."
+                    ],
+                    "quantity": [
+                        "The Quantity field must not be greater than 10."
+                    ],
+                    "weight": [
+                        "The weight field must not be greater than 99.5."
+                    ],
+                    "code": [
+                        "The code field must not be greater than 4 characters."
+                    ],
+                    "agree": [
+                        "The agree field must be accepted."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "action": "rebook",
+                    "destination": "Paris, France",
+                    "district": "7e",
+                    "express": true,
+                    "courier": "DHL",
+                    "quantity": 3,
+                    "weight": 12.5,
+                    "code": "AB1",
+                    "contact": {
+                        "email": "ada@example.com"
+                    },
+                    "secret": null,
+                    "remove_secret": "1",
+                    "agree": "1"
+                }
+            }
+        ]
+    }
+}

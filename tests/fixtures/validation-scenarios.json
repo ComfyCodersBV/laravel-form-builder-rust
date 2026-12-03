@@ -1,0 +1,126 @@
+{
+    "everything": [
+        {},
+        {
+            "title": "ab",
+            "email": "x",
+            "password": "short",
+            "remove_password": "maybe",
+            "age": 30,
+            "stock": "-1",
+            "terms": "",
+            "clear_pin": "2",
+            "user": { "name": "Ada" }
+        },
+        {
+            "title": "hello",
+            "email": "ada@example.com",
+            "terms": "yes",
+            "stock": 5,
+            "user": { "name": "Ada", "role": "admin" },
+            "token": "abc",
+            "active": true,
+            "news": 0,
+            "password": "long enough",
+            "remove_password": false,
+            "colour": "#ff0000",
+            "unknown": "dropped"
+        }
+    ],
+    "conditions": [
+        {},
+        {
+            "country": "nl",
+            "region": "north",
+            "city": "x",
+            "street": "1",
+            "first": "a",
+            "second": "b",
+            "raw": "r",
+            "swapped": "s",
+            "replaced": "p",
+            "dup": "yes",
+            "after_dup": "z",
+            "loop": 1,
+            "quoted": "q",
+            "say \"hi\"/now": "é"
+        },
+        {
+            "country": "be",
+            "region": "north",
+            "city": true,
+            "street": "1.0",
+            "first": "x",
+            "second": false,
+            "swapped": "s",
+            "replaced": "p",
+            "dup": "yes",
+            "after_dup": "yes",
+            "loop": "01"
+        }
+    ],
+    "definition": [
+        {},
+        {
+            "name": "Ada Lovelace",
+            "email": "ada@example.com",
+            "bio": "Hi",
+            "age": 36,
+            "password": null,
+            "remove_password": "1",
+            "newsletter": "1",
+            "public": "0",
+            "favourite_colour": "#000000",
+            "timezone": "Europe/Amsterdam"
+        },
+        {
+            "name": "Augusta Ada King, Countess of Lovelace, daughter of Lord Byron, who wrote the first published algorithm",
+            "email": "nope",
+            "age": "a lot",
+            "remove_password": "maybe"
+        }
+    ],
+    "themed_definition": [
+        {}
+    ],
+    "checkout": [
+        {},
+        {
+            "action": "return",
+            "destination": "stale",
+            "district": "stale",
+            "express": "0",
+            "courier": "stale",
+            "quantity": "0",
+            "weight": "abc",
+            "code": "ab!",
+            "contact": { "email": "nope" },
+            "secret": "short",
+            "remove_secret": "maybe",
+            "agree": "0"
+        },
+        {
+            "action": "split",
+            "destination": "Lyon",
+            "express": "1",
+            "quantity": "11",
+            "weight": 120,
+            "code": "abcde"
+        },
+        {
+            "action": "rebook",
+            "destination": "Paris, France",
+            "district": "7e",
+            "express": true,
+            "courier": "DHL",
+            "quantity": 3,
+            "weight": 12.5,
+            "code": "ab1",
+            "contact": { "email": "ada@example.com" },
+            "secret": null,
+            "remove_secret": "1",
+            "agree": "1",
+            "extra": 1
+        }
+    ]
+}
