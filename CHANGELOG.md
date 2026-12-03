@@ -36,5 +36,5 @@ All notable changes to `tranquil-tools-form-builder` will be documented in this 
 * The display field, which shows content and sends no value.
 * `FormBuilderServiceProvider` sets the `money`, `translatable` and `wysiwyg` config: `money_currency`, `translatable_locales`, `translatable_locale_names`, `wysiwyg_editor`, `wysiwyg_editor_options` and `wysiwyg_profile`.
 * The demo profile form has an hourly rate as a money field and an email signature as a wysiwyg field.
-* A translatable value posted as a list is left out of the validated values, as Laravel leaves out an array key with nested rules.
-* A money amount or bound that does not fit a 64-bit integer is a definition error, as PHP's integer cast throws.
+* An `array` or `list` field with rules for its keys returns only the keys it validated, as Laravel does, so a translatable value posted as a list is left out.
+* A money amount or bound that does not fit a 64-bit integer is a definition error. PHP 8.5 warns "not representable as an int" when it casts one, and Laravel's error handler turns that warning into an `ErrorException`.

@@ -614,3 +614,43 @@ fn a_locale_is_named_by_its_own_label_then_the_provider_then_the_translations() 
         })
     );
 }
+
+#[laravel::test]
+async fn a_list_with_rules_for_its_items_returns_only_the_validated_items() {
+    let first = FormConfig::make([
+        Text::make("codes").rules(["list"]),
+        Text::make("codes.0").rules(["string"]),
+    ]);
+    let second = FormConfig::make([
+        Text::make("codes").rules(["list"]),
+        Text::make("codes.1").rules(["string"]),
+    ]);
+
+    assert_eq!(
+        validate(&first, json!({ "codes": ["a", "b"] })).await,
+        Ok(json!({ "codes": ["a"] }))
+    );
+    assert_eq!(
+        validate(&second, json!({ "codes": ["a", "b"] })).await,
+        Ok(json!({ "codes": { "1": "b" } }))
+    );
+}
+
+#[laravel::test]
+async fn an_array_with_deeper_wildcard_rules_is_still_returned_whole() {
+    let form = FormConfig::make([
+        Text::make("rows").rules(["array"]),
+        Text::make("rows.*.x").rules(["string"]),
+    ]);
+    let settings = FormSettings::default();
+
+    assert_eq!(
+        validate_with(
+            &form,
+            json!({ "rows": [{ "x": "a", "y": "b" }] }),
+            &settings
+        )
+        .await,
+        Ok(json!({ "rows": [{ "x": "a", "y": "b" }] }))
+    );
+}
