@@ -13,7 +13,7 @@ use crate::php::empty_objects_as_lists;
 use crate::provider::FormSettings;
 use crate::query::parse_query;
 use crate::rule::FieldRule;
-use crate::validation::{definition, validated_values};
+use crate::validation::{definition, failure, validated_values};
 use crate::{Error, Result, SCHEMA_VERSION};
 
 const MAX_COLUMNS_BEFORE_FULL_GRID: u32 = 6;
@@ -276,7 +276,7 @@ impl FormConfig {
         &self.fields
     }
 
-    pub fn get_rules(&self) -> Result<Vec<(String, Vec<FieldRule>)>> {
+    pub fn get_rules(&self, settings: &FormSettings) -> Result<Vec<(String, Vec<FieldRule>)>> {
         self.guard_against_field_problems()?;
 
         let fields: Vec<&FieldState> = self.field_states().collect();
@@ -284,7 +284,7 @@ impl FormConfig {
         let mut rules = Vec::new();
 
         for (field, inherited) in fields.iter().zip(&inherited) {
-            for (name, field_rules) in field.validation_rules(inherited) {
+            for (name, field_rules) in field.validation_rules(inherited, settings) {
                 upsert(&mut rules, name, field_rules);
             }
         }
@@ -346,14 +346,28 @@ impl FormConfig {
         input: &Map<String, Value>,
         settings: &FormSettings,
     ) -> std::result::Result<Map<String, Value>, ValidationError> {
-        let rules = definition(self.get_rules())?;
+        if self.has_date_fields() {
+            definition(settings.check())?;
+        }
 
-        validated_values(
+        let rules = definition(self.get_rules(settings))?;
+        let mut values = validated_values(
             rules,
             &self.get_attributes(settings),
             self.prepared_input(input),
+            settings,
         )
-        .await
+        .await?;
+
+        for field in self.field_states() {
+            if let Some(value) = values.get_mut(&field.name) {
+                *value = field
+                    .normalize_value(std::mem::take(value), settings)
+                    .map_err(|problem| failure(Error::Definition(problem)))?;
+            }
+        }
+
+        Ok(values)
     }
 
     fn prepared_input(&self, input: &Map<String, Value>) -> Map<String, Value> {
@@ -379,6 +393,10 @@ impl FormConfig {
     pub fn props(&self, settings: &FormSettings, query: &str) -> Result<Value> {
         if let Some(problem) = &self.fill_error {
             return Err(Error::Definition(problem.clone()));
+        }
+
+        if self.has_date_fields() {
+            settings.check()?;
         }
 
         self.guard_against_problems()?;
@@ -432,6 +450,11 @@ impl FormConfig {
         }
 
         Ok(Value::Object(props))
+    }
+
+    fn has_date_fields(&self) -> bool {
+        self.field_states()
+            .any(|field| field.date.is_some() || field.time_picker)
     }
 
     fn field_states(&self) -> impl Iterator<Item = &FieldState> {

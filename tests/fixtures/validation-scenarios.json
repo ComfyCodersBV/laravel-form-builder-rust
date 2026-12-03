@@ -10,14 +10,19 @@
             "stock": "-1",
             "terms": "",
             "clear_pin": "2",
-            "user": { "name": "Ada" }
+            "user": {
+                "name": "Ada"
+            }
         },
         {
             "title": "hello",
             "email": "ada@example.com",
             "terms": "yes",
             "stock": 5,
-            "user": { "name": "Ada", "role": "admin" },
+            "user": {
+                "name": "Ada",
+                "role": "admin"
+            },
             "token": "abc",
             "active": true,
             "news": 0,
@@ -71,13 +76,19 @@
             "newsletter": "1",
             "public": "0",
             "favourite_colour": "#000000",
-            "timezone": "Europe/Amsterdam"
+            "timezone": "Europe/Amsterdam",
+            "birthday": "1990-05-17",
+            "call_from": "09:30",
+            "next_call_at": "2026-12-07 10:00"
         },
         {
             "name": "Augusta Ada King, Countess of Lovelace, daughter of Lord Byron, who wrote the first published algorithm",
             "email": "nope",
             "age": "a lot",
-            "remove_password": "maybe"
+            "remove_password": "maybe",
+            "birthday": "1850-01-01",
+            "call_from": "07:00",
+            "next_call_at": "2026-12-05 10:00"
         }
     ],
     "themed_definition": [
@@ -94,7 +105,9 @@
             "quantity": "0",
             "weight": "abc",
             "code": "ab!",
-            "contact": { "email": "nope" },
+            "contact": {
+                "email": "nope"
+            },
             "secret": "short",
             "remove_secret": "maybe",
             "agree": "0"
@@ -116,11 +129,194 @@
             "quantity": 3,
             "weight": 12.5,
             "code": "ab1",
-            "contact": { "email": "ada@example.com" },
+            "contact": {
+                "email": "ada@example.com"
+            },
             "secret": null,
             "remove_secret": "1",
             "agree": "1",
             "extra": 1
+        }
+    ],
+    "dates": [
+        {},
+        {
+            "published_on": "2026-10-17",
+            "period": {
+                "start": "2026-10-12",
+                "end": "2026-10-18"
+            },
+            "starts_at": "2026-10-12 08:59",
+            "ends_on": "x",
+            "meeting_at": "2026-10-11T14:30:00+02:00",
+            "dst_at": "2026-10-25T01:00:00Z"
+        },
+        {
+            "published_on": "2026-09-30",
+            "starts_at": "2026-10-12T11:00:00+02:00",
+            "period": [
+                "2026-10-12",
+                "2026-10-13"
+            ],
+            "meeting_at": "2026-10-11 14:30",
+            "plain_on": "2026-11-01"
+        },
+        {
+            "published_on": "2026-11-02",
+            "starts_at": "2026-10-12T10:50:00+02:00",
+            "meeting_at": [
+                "2026-01-05T09:00:00+01:00",
+                null
+            ]
+        },
+        {
+            "published_on": "2026-10-14",
+            "starts_at": "2026-10-12T00:15:00+02:00"
+        },
+        {
+            "published_on": "2026-10-21 10:00",
+            "period": {
+                "start": "2026-09-01",
+                "end": null
+            }
+        },
+        {
+            "published_on": "2026-10-13",
+            "starts_at": "2026-10-12 09:00",
+            "meeting_at": "not a date",
+            "plain_on": "2026-10-31T23:30:00-05:00",
+            "dst_at": "2026-10-25T01:30:00Z",
+            "dst_gap_at": "2026-03-29 02:30"
+        },
+        {
+            "published_on": "2026-10-13T23:30:00+02:00",
+            "starts_at": "2026-10-12 09:00",
+            "meeting_at": {
+                "start": "2026-10-11 14:30:00",
+                "end": "2026-10-11T23:30:00Z"
+            },
+            "dst_at": "2026-10-25 02:30",
+            "dst_gap_at": "2026-10-25T00:30:00Z"
+        }
+    ],
+    "times": [
+        {},
+        {
+            "at": "09:15",
+            "opens_at": "08:00",
+            "closes_at": "18:00",
+            "lunch_at": "12:30",
+            "after_open": "09:00",
+            "late_at": "23:59"
+        },
+        {
+            "at": "9:15",
+            "opens_at": "07:45",
+            "closes_at": null,
+            "lunch_at": "24:00",
+            "after_open": "07:00",
+            "late_at": "24:00"
+        },
+        {
+            "at": "12:60",
+            "opens_at": "18:15",
+            "closes_at": "12:00:00",
+            "lunch_at": "abc",
+            "after_open": "12:00:00"
+        },
+        {
+            "at": "",
+            "opens_at": "9:15",
+            "closes_at": 930,
+            "after_open": "08:30"
+        },
+        {
+            "opens_at": "18:00",
+            "after_open": "17:00",
+            "at": [
+                "09:00"
+            ],
+            "closes_at": "23:59"
+        }
+    ],
+    "themed_dates": [
+        {},
+        {
+            "published_on": "2026-10-17",
+            "period": {
+                "start": "2026-10-12",
+                "end": "2026-10-18"
+            },
+            "starts_at": "2026-10-12 08:59",
+            "ends_on": "x",
+            "meeting_at": "2026-10-11T14:30:00+02:00",
+            "dst_at": "2026-10-25T01:00:00Z"
+        },
+        {
+            "published_on": "2026-09-30",
+            "starts_at": "2026-10-12T11:00:00+02:00",
+            "period": [
+                "2026-10-12",
+                "2026-10-13"
+            ],
+            "meeting_at": "2026-10-11 14:30",
+            "plain_on": "2026-11-01"
+        },
+        {
+            "published_on": "2026-11-02",
+            "starts_at": "2026-10-12T10:50:00+02:00",
+            "meeting_at": [
+                "2026-01-05T09:00:00+01:00",
+                null
+            ]
+        },
+        {
+            "published_on": "2026-10-14",
+            "starts_at": "2026-10-12T00:15:00+02:00"
+        },
+        {
+            "published_on": "2026-10-21 10:00",
+            "period": {
+                "start": "2026-09-01",
+                "end": null
+            }
+        },
+        {
+            "published_on": "2026-10-13",
+            "starts_at": "2026-10-12 09:00",
+            "meeting_at": "not a date",
+            "plain_on": "2026-10-31T23:30:00-05:00",
+            "dst_at": "2026-10-25T01:30:00Z",
+            "dst_gap_at": "2026-03-29 02:30"
+        },
+        {
+            "published_on": "2026-10-13T23:30:00+02:00",
+            "starts_at": "2026-10-12 09:00",
+            "meeting_at": {
+                "start": "2026-10-11 14:30:00",
+                "end": "2026-10-11T23:30:00Z"
+            },
+            "dst_at": "2026-10-25 02:30",
+            "dst_gap_at": "2026-10-25T00:30:00Z"
+        }
+    ],
+    "themed_times": [
+        {},
+        {
+            "at": "09:15",
+            "opens_at": "08:00",
+            "closes_at": "18:00",
+            "lunch_at": "12:30",
+            "after_open": "09:00",
+            "late_at": "23:59"
+        },
+        {
+            "at": "9:15",
+            "opens_at": "07:45",
+            "closes_at": null,
+            "lunch_at": "24:00",
+            "after_open": "07:00",
+            "late_at": "24:00"
         }
     ]
 }

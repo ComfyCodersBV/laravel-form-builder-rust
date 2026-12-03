@@ -1,7 +1,9 @@
 mod check;
+mod date;
 mod number;
 mod plain;
 mod text;
+mod time;
 
 use std::marker::PhantomData;
 
@@ -13,8 +15,12 @@ use crate::php::{empty_objects_as_lists, truthy};
 use crate::provider::FormSettings;
 use crate::rule::{FieldRule, presence_first};
 use crate::translations::field_translation;
+use date::DateOptions;
+use time::{add_time_defaults, time_rules};
 
 pub use check::Checkable;
+pub use date::DatePicker;
+pub(crate) use date::picker_timezone;
 pub use number::NumberValue;
 pub use text::{Autocomplete, TextInput, Textfield};
 
@@ -26,12 +32,15 @@ const COLUMN_WIDTH_UNITS: [&str; 5] = ["px", "rem", "em", "ch", "%"];
 pub mod kind {
     pub struct Checkbox;
     pub struct Color;
+    pub struct Date;
+    pub struct DateTime;
     pub struct Email;
     pub struct Hidden;
     pub struct Number;
     pub struct Password;
     pub struct Text;
     pub struct Textarea;
+    pub struct Time;
     pub struct Toggle;
 }
 
@@ -76,6 +85,8 @@ pub(crate) struct FieldState {
     pub(crate) mark_required: Option<bool>,
     pub(crate) remove_flag: Option<String>,
     pub(crate) step_labels: bool,
+    pub(crate) date: Option<Box<DateOptions>>,
+    pub(crate) time_picker: bool,
     pub(crate) problems: Vec<String>,
 }
 
@@ -94,6 +105,8 @@ impl<K> Field<K> {
                 mark_required: None,
                 remove_flag: None,
                 step_labels: false,
+                date: None,
+                time_picker: false,
                 problems: Vec::new(),
             },
             kind: PhantomData,
@@ -351,9 +364,11 @@ impl FieldState {
         schema.insert("default".to_owned(), empty_objects_as_lists(&self.default));
         schema.insert("label".to_owned(), self.label.clone().into());
         schema.insert("name".to_owned(), Value::String(self.name.clone()));
+        let rules = self.field_rules(settings);
+
         schema.insert(
             "rules".to_owned(),
-            presence_first(&self.rules)
+            presence_first(&rules)
                 .into_iter()
                 .filter_map(FieldRule::as_named)
                 .collect::<Vec<_>>()
@@ -365,7 +380,7 @@ impl FieldState {
             schema.insert("markRequired".to_owned(), Value::Bool(true));
         }
 
-        for (key, value) in &self.schema_attributes(settings) {
+        for (key, value) in &self.schema_attributes(settings, &rules) {
             schema.insert(key.clone(), empty_objects_as_lists(value));
         }
 
@@ -373,19 +388,51 @@ impl FieldState {
             schema.insert("removeFlag".to_owned(), Value::String(flag.clone()));
         }
 
+        if let Some(options) = &self.date {
+            options.extend_schema(&mut schema, &self.attributes, settings);
+        }
+
         schema
     }
 }
 
 impl FieldState {
+    pub(crate) fn field_rules(&self, settings: &FormSettings) -> Vec<FieldRule> {
+        if self.time_picker {
+            return time_rules(&self.rules);
+        }
+
+        let Some(options) = &self.date else {
+            return self.rules.clone();
+        };
+
+        self.rules
+            .iter()
+            .cloned()
+            .chain(options.extra_rules(&self.attributes, settings))
+            .collect()
+    }
+
+    pub(crate) fn normalize_value(
+        &self,
+        value: Value,
+        settings: &FormSettings,
+    ) -> Result<Value, String> {
+        match &self.date {
+            Some(options) => options.normalize(value, &self.attributes, settings),
+            None => Ok(value),
+        }
+    }
+
     pub(crate) fn validation_rules(
         &self,
         inherited: &[Visibility],
+        settings: &FormSettings,
     ) -> Vec<(String, Vec<FieldRule>)> {
         let mut rules = Vec::new();
 
         if !self.name.is_empty() {
-            rules.push((self.name.clone(), self.rules.clone()));
+            rules.push((self.name.clone(), self.field_rules(settings)));
         }
 
         if let Some(flag) = &self.remove_flag {
@@ -419,8 +466,20 @@ impl FieldState {
         self.attributes.get("uppercase").is_some_and(truthy)
     }
 
-    fn schema_attributes(&self, settings: &FormSettings) -> Map<String, Value> {
+    fn schema_attributes(
+        &self,
+        settings: &FormSettings,
+        rules: &[FieldRule],
+    ) -> Map<String, Value> {
         let mut attributes = self.attributes.clone();
+
+        if self.time_picker {
+            add_time_defaults(&mut attributes, rules, settings);
+        }
+
+        if self.date.is_some() {
+            self.add_touch_default(&mut attributes, rules);
+        }
 
         if !self.step_labels {
             return attributes;

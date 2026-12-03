@@ -2,19 +2,24 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\HtmlString;
 use Illuminate\Validation\ValidationException;
 use Orchestra\Testbench\Foundation\Application;
 use TranquilTools\FormBuilder\AbstractForm;
 use TranquilTools\FormBuilder\Fields\Checkbox;
 use TranquilTools\FormBuilder\Fields\Color;
+use TranquilTools\FormBuilder\Fields\Date;
+use TranquilTools\FormBuilder\Fields\DateTime;
 use TranquilTools\FormBuilder\Fields\Email;
 use TranquilTools\FormBuilder\Fields\Hidden;
 use TranquilTools\FormBuilder\Fields\Number;
 use TranquilTools\FormBuilder\Fields\Password;
 use TranquilTools\FormBuilder\Fields\Text;
 use TranquilTools\FormBuilder\Fields\Textarea;
+use TranquilTools\FormBuilder\Fields\Time;
 use TranquilTools\FormBuilder\Fields\Toggle;
 use TranquilTools\FormBuilder\FormBuilderServiceProvider;
 use TranquilTools\FormBuilder\FormConfig;
@@ -42,6 +47,9 @@ $app = Application::create(
 
 $app['config']->set('app.url', 'http://localhost');
 
+Route::get('calendar/marked', fn () => [])->name('calendar.marked');
+Route::getRoutes()->refreshNameLookups();
+
 final class ProfileForm extends AbstractForm
 {
     public function fields(): array
@@ -56,6 +64,9 @@ final class ProfileForm extends AbstractForm
             Toggle::make('public')->label('Public profile')->on(),
             Color::make('favourite_colour')->label('Favourite colour')->default('#4f46e5'),
             Hidden::make('timezone')->default('Europe/Amsterdam'),
+            Date::make('birthday')->label('Birthday')->minDate('1900-01-01')->maxDate('2026-12-31')->validateBounds(),
+            Time::make('call_from')->label('Call me from')->min('08:00')->max('18:00'),
+            DateTime::make('next_call_at')->label('Next call')->disabledWeekdays([0, 6]),
         ];
     }
 
@@ -231,6 +242,84 @@ function checkoutForm(): FormConfig
         ->errorBag('checkout');
 }
 
+function datesForm(): FormConfig
+{
+    return FormConfig::make([
+        Date::make('published_on')
+            ->label('Published on')
+            ->required()
+            ->minDate('2026-10-01')
+            ->maxDate('2026-10-31')
+            ->validateBounds()
+            ->disabledWeekdays([6, 0, 0, 9, -1])
+            ->disabledDates([
+                '2026-10-14',
+                CarbonImmutable::parse('2026-12-31'),
+                ['from' => '2026-10-20', 'to' => '2026-10-22'],
+            ])
+            ->disabledDates([
+                ['from' => '2027-06-01'],
+                ['to' => '2020-01-01 10:00'],
+            ])
+            ->weekStartsOn(5)
+            ->weekNumbers()
+            ->format('d-m-Y')
+            ->locale('nl'),
+        Date::make('period')
+            ->range()
+            ->touchPicker()
+            ->disabledWeekdays([0])
+            ->markedDates([
+                '2026-12-25 10:00',
+                CarbonImmutable::parse('2026-12-31'),
+                ['from' => '2026-07-20', 'to' => '2026-08-02', 'variant' => 'muted', 'label' => 'Requested'],
+                ['from' => '2027-01-04', 'to' => null, 'label' => ''],
+            ])
+            ->markedDatesUrl('/leave/marked'),
+        DateTime::make('starts_at')
+            ->timezone('Europe/Amsterdam')
+            ->minDate('2026-10-12 09:00')
+            ->validateBounds()
+            ->touchPicker()
+            ->rules(['required'])
+            ->minuteStep(90)
+            ->hours(20, 30)
+            ->weekStartsOn(1),
+        Date::make('ends_on')
+            ->enableTime()
+            ->enableTime(false)
+            ->range()
+            ->range(false)
+            ->touchPicker()
+            ->touchPicker(false)
+            ->markedDatesUrl('/x')
+            ->markedDatesUrl(null)
+            ->weekNumbers()
+            ->weekNumbers(false)
+            ->minDate('today')
+            ->validateBounds()
+            ->minuteStep(0)
+            ->hours(-5, 3)
+            ->clearable(),
+        DateTime::make('meeting_at')->label('Meeting'),
+        Date::make('plain_on')->maxDate('2026-10-31'),
+        DateTime::make('dst_at')->timezone('Europe/Amsterdam')->minDate('2026-10-25 02:30')->validateBounds(),
+        DateTime::make('dst_gap_at')->timezone('Europe/Amsterdam'),
+    ]);
+}
+
+function timesForm(): FormConfig
+{
+    return FormConfig::make([
+        Time::make('at'),
+        Time::make('opens_at')->label('Opens at')->step(30)->min('08:00')->max('18:00'),
+        Time::make('closes_at')->required()->step(0)->clearable(),
+        Time::make('lunch_at')->rules(['nullable'])->step(1000)->clearable(false),
+        Time::make('after_open')->rules(['after:opens_at']),
+        Time::make('late_at')->max('24:00'),
+    ]);
+}
+
 function validationForm(string $scenario): FormConfig
 {
     return match ($scenario) {
@@ -238,6 +327,8 @@ function validationForm(string $scenario): FormConfig
         'conditions' => conditionsForm(),
         'definition', 'themed_definition' => ProfileForm::make(),
         'checkout' => checkoutForm(),
+        'dates', 'themed_dates' => datesForm(),
+        'times', 'themed_times' => timesForm(),
     };
 }
 
@@ -266,6 +357,8 @@ function scenarioForm(string $scenario): array
         'get_query_opted_out' => queryForm('GET', false)->jsonSerialize(),
         'post_query_ignored' => queryForm('POST', null)->jsonSerialize(),
         'post_query_opted_in' => queryForm('POST', true)->jsonSerialize(),
+        'dates', 'themed_dates' => datesForm()->jsonSerialize(),
+        'times', 'themed_times' => timesForm()->jsonSerialize(),
     };
 }
 
@@ -282,6 +375,15 @@ function configureScenario(\Illuminate\Foundation\Application $app, string $scen
     ]);
     $app['config']->set('form-builder.required_indicator', ! $themed);
     $app['config']->set('form-builder.validation.label_attributes', $themed);
+    $app['config']->set('app.timezone', $themed ? 'Europe/Amsterdam' : 'UTC');
+    $app['config']->set('form-builder.dates', [
+        'display_format' => $themed ? 'DD-MM-YYYY' : null,
+        'timezone' => $themed ? 'browser' : null,
+        'validate_bounds' => $themed,
+        'week_starts_on' => $themed ? 3 : null,
+        'week_numbers' => $themed,
+        'marked_dates_route' => $themed ? 'calendar.marked' : null,
+    ]);
     $app->setLocale($themed ? 'nl' : 'en');
 }
 

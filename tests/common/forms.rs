@@ -1,6 +1,8 @@
+use laravel::time::civil::date;
 use serde_json::{Value, json};
 use tranquil_tools_form_builder::{
-    Checkbox, Color, Email, FormConfig, Hidden, Number, Password, Text, Textarea, Toggle,
+    Checkbox, Color, Date, DateTime, DisabledDate, Email, FormConfig, Hidden, MarkedDate, Number,
+    Password, Text, Textarea, Time, Toggle,
 };
 
 pub fn scenario(name: &str) -> Option<FormConfig> {
@@ -8,6 +10,8 @@ pub fn scenario(name: &str) -> Option<FormConfig> {
         "everything" => everything(),
         "bare" => FormConfig::make([Text::make("title")]),
         "conditions" => conditions(),
+        "dates" => dates(),
+        "times" => times(),
         "get_query" => query_form("get", None),
         "get_query_opted_out" => query_form("GET", Some(false)),
         "post_query_ignored" => query_form("POST", None),
@@ -258,4 +262,101 @@ fn query_form(method: &str, fill_from_query: Option<bool>) -> FormConfig {
         Some(fill) => form.fill_from_query(fill),
         None => form,
     }
+}
+
+pub fn dates() -> FormConfig {
+    FormConfig::make([
+        Date::make("published_on")
+            .label("Published on")
+            .required(true)
+            .min_date("2026-10-01")
+            .max_date("2026-10-31")
+            .validate_bounds(true)
+            .disabled_weekdays([6, 0, 0, 9, -1])
+            .disabled_dates([
+                DisabledDate::from("2026-10-14"),
+                DisabledDate::from(date(2026, 12, 31)),
+                DisabledDate::between("2026-10-20", "2026-10-22"),
+            ])
+            .disabled_dates([
+                DisabledDate::starting("2027-06-01"),
+                DisabledDate::until("2020-01-01 10:00"),
+            ])
+            .week_starts_on(5)
+            .week_numbers(true)
+            .format("d-m-Y")
+            .locale("nl"),
+        Date::make("period")
+            .range(true)
+            .touch_picker(true)
+            .disabled_weekdays([0])
+            .marked_dates([
+                MarkedDate::from("2026-12-25 10:00"),
+                MarkedDate::from(date(2026, 12, 31)),
+                MarkedDate::between("2026-07-20", "2026-08-02")
+                    .variant("muted")
+                    .label("Requested"),
+                MarkedDate::from("2027-01-04").label(""),
+            ])
+            .marked_dates_url("/leave/marked"),
+    ])
+    .field(
+        DateTime::make("starts_at")
+            .timezone("Europe/Amsterdam")
+            .min_date("2026-10-12 09:00")
+            .validate_bounds(true)
+            .touch_picker(true)
+            .rules(["required"])
+            .minute_step(90)
+            .hours(20, 30)
+            .week_starts_on(1),
+    )
+    .field(
+        Date::make("ends_on")
+            .enable_time(true)
+            .enable_time(false)
+            .range(true)
+            .range(false)
+            .touch_picker(true)
+            .touch_picker(false)
+            .marked_dates_url("/x")
+            .marked_dates_url("")
+            .week_numbers(true)
+            .week_numbers(false)
+            .min_date("today")
+            .validate_bounds(true)
+            .minute_step(0)
+            .hours(-5, 3)
+            .clearable(true),
+    )
+    .field(DateTime::make("meeting_at").label("Meeting"))
+    .field(Date::make("plain_on").max_date("2026-10-31"))
+    .field(
+        DateTime::make("dst_at")
+            .timezone("Europe/Amsterdam")
+            .min_date("2026-10-25 02:30")
+            .validate_bounds(true),
+    )
+    .field(DateTime::make("dst_gap_at").timezone("Europe/Amsterdam"))
+}
+
+pub fn times() -> FormConfig {
+    FormConfig::make([
+        Time::make("at"),
+        Time::make("opens_at")
+            .label("Opens at")
+            .step(30)
+            .min("08:00")
+            .max("18:00"),
+        Time::make("closes_at")
+            .required(true)
+            .step(0)
+            .clearable(true),
+        Time::make("lunch_at")
+            .rules(["nullable"])
+            .step(1000)
+            .clearable(false),
+        Time::make("after_open").rules(["after:opens_at"]),
+        Time::make("late_at").max("24:00"),
+    ])
 }

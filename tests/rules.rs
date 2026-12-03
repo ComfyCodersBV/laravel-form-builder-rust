@@ -4,7 +4,7 @@ use tranquil_tools_form_builder::{
 };
 
 fn rules(form: &FormConfig) -> Vec<(String, Vec<String>)> {
-    form.get_rules()
+    form.get_rules(&FormSettings::default())
         .unwrap()
         .into_iter()
         .map(|(name, rules)| {
@@ -104,7 +104,10 @@ fn a_later_field_with_the_same_name_replaces_the_rules_in_place() {
 fn a_definition_problem_stops_the_rules() {
     let form = FormConfig::make([Text::make("title").when("", "x")]);
 
-    assert!(matches!(form.get_rules(), Err(Error::Definition(_))));
+    assert!(matches!(
+        form.get_rules(&FormSettings::default()),
+        Err(Error::Definition(_))
+    ));
 }
 
 #[test]

@@ -3,7 +3,7 @@ use laravel::http::{Json, Request};
 use laravel::validation::ValidationError;
 use serde_json::{Map, Value, json};
 use tranquil_tools_form_builder::{
-    FieldRule, FormBuilderServiceProvider, FormConfig, FormDefinition, FormSettings,
+    Date, FormBuilderServiceProvider, FormConfig, FormDefinition, FormSettings,
 };
 
 #[path = "../../demo/src/forms.rs"]
@@ -36,7 +36,14 @@ pub fn themed_app() -> Application {
             .theme("error", "")
             .required_indicator(false)
             .locale("nl")
-            .labels_as_attributes(true),
+            .labels_as_attributes(true)
+            .timezone("Europe/Amsterdam")
+            .date_display_format("DD-MM-YYYY")
+            .date_timezone(Date::BROWSER_TIMEZONE)
+            .validate_date_bounds(true)
+            .week_starts_on(3)
+            .week_numbers(true)
+            .marked_dates_url("/calendar/marked"),
     )
 }
 
@@ -77,23 +84,22 @@ fn validation_form(name: &str) -> laravel::Result<FormConfig> {
         "conditions" => Ok(forms::conditions()),
         "definition" => Ok(demo_forms::ProfileForm.form()),
         "checkout" => Ok(forms::checkout()),
+        "dates" => Ok(forms::dates()),
+        "times" => Ok(forms::times()),
         _ => Err(laravel::abort(404)),
     }
 }
 
 async fn rules(request: Request) -> laravel::Result<Json<Value>> {
     let form = validation_form(&scenario_name(&request))?;
+    let settings = FormSettings::current().await;
     let rules: Map<String, Value> = form
-        .get_rules()?
+        .get_rules(&settings)?
         .into_iter()
-        .map(|(name, rules)| {
-            let rules: Vec<&str> = rules.iter().filter_map(FieldRule::as_named).collect();
-
-            (name, json!(rules))
-        })
+        .map(|(name, rules)| (name, json!(rules)))
         .collect();
     let attributes: Map<String, Value> = form
-        .get_attributes(&FormSettings::current().await)
+        .get_attributes(&settings)
         .into_iter()
         .map(|(name, label)| (name, Value::String(label)))
         .collect();

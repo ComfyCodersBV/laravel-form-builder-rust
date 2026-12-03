@@ -202,7 +202,19 @@
             "newsletter": [],
             "public": [],
             "favourite_colour": [],
-            "timezone": []
+            "timezone": [],
+            "birthday": [
+                "date_bounds"
+            ],
+            "call_from": [
+                "nullable",
+                "date_format:H:i",
+                "after_or_equal:08:00",
+                "before_or_equal:18:00"
+            ],
+            "next_call_at": [
+                "available_date"
+            ]
         },
         "attributes": {},
         "results": [
@@ -228,7 +240,10 @@
                     "newsletter": "1",
                     "public": "0",
                     "favourite_colour": "#000000",
-                    "timezone": "Europe/Amsterdam"
+                    "timezone": "Europe/Amsterdam",
+                    "birthday": "1990-05-17",
+                    "call_from": "09:30",
+                    "next_call_at": "2026-12-07 10:00"
                 }
             },
             {
@@ -242,6 +257,15 @@
                     ],
                     "remove_password": [
                         "The remove password field must be true or false."
+                    ],
+                    "birthday": [
+                        "The birthday must be on or after 1900-01-01."
+                    ],
+                    "call_from": [
+                        "The call from field must be a date after or equal to 08:00."
+                    ],
+                    "next_call_at": [
+                        "The next call at cannot be on that date."
                     ]
                 }
             }
@@ -271,7 +295,19 @@
             "newsletter": [],
             "public": [],
             "favourite_colour": [],
-            "timezone": []
+            "timezone": [],
+            "birthday": [
+                "date_bounds"
+            ],
+            "call_from": [
+                "nullable",
+                "date_format:H:i",
+                "after_or_equal:08:00",
+                "before_or_equal:18:00"
+            ],
+            "next_call_at": [
+                "available_date"
+            ]
         },
         "attributes": {
             "name": "Name",
@@ -280,7 +316,10 @@
             "age": "Age",
             "password": "New password",
             "public": "Public profile",
-            "favourite_colour": "Favourite colour"
+            "favourite_colour": "Favourite colour",
+            "birthday": "Birthday",
+            "call_from": "Call me from",
+            "next_call_at": "Next call"
         },
         "results": [
             {
@@ -433,6 +472,442 @@
                     "secret": null,
                     "remove_secret": "1",
                     "agree": "1"
+                }
+            }
+        ]
+    },
+    "dates": {
+        "rules": {
+            "published_on": [
+                "required",
+                "available_date",
+                "date_bounds"
+            ],
+            "period": [
+                "available_date"
+            ],
+            "starts_at": [
+                "required",
+                "date_bounds"
+            ],
+            "ends_on": [],
+            "meeting_at": [],
+            "plain_on": [],
+            "dst_at": [
+                "date_bounds"
+            ],
+            "dst_gap_at": []
+        },
+        "attributes": {},
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "The published on field is required."
+                    ],
+                    "starts_at": [
+                        "The starts at field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "The published on cannot be on that date."
+                    ],
+                    "period": [
+                        "The period cannot be on that date."
+                    ],
+                    "starts_at": [
+                        "The starts at must be on or after 2026-10-12 09:00."
+                    ],
+                    "dst_at": [
+                        "The dst at must be on or after 2026-10-25 02:30."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "The published on must be on or after 2026-10-01."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "The published on must be on or before 2026-10-31."
+                    ],
+                    "starts_at": [
+                        "The starts at must be on or after 2026-10-12 09:00."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "The published on cannot be on that date."
+                    ],
+                    "starts_at": [
+                        "The starts at must be on or after 2026-10-12 09:00."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "The published on cannot be on that date."
+                    ],
+                    "starts_at": [
+                        "The starts at field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "dst_at": [
+                        "The dst at must be on or after 2026-10-25 02:30."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "published_on": "2026-10-13T23:30:00+02:00",
+                    "starts_at": "2026-10-12 09:00:00",
+                    "meeting_at": {
+                        "start": "2026-10-11 14:30:00",
+                        "end": "2026-10-11T23:30:00Z"
+                    },
+                    "dst_at": "2026-10-25 02:30:00",
+                    "dst_gap_at": "2026-10-25 00:30:00"
+                }
+            }
+        ]
+    },
+    "times": {
+        "rules": {
+            "at": [
+                "nullable",
+                "date_format:H:i"
+            ],
+            "opens_at": [
+                "nullable",
+                "date_format:H:i",
+                "after_or_equal:08:00",
+                "before_or_equal:18:00"
+            ],
+            "closes_at": [
+                "required",
+                "date_format:H:i"
+            ],
+            "lunch_at": [
+                "nullable",
+                "date_format:H:i"
+            ],
+            "after_open": [
+                "nullable",
+                "after:opens_at",
+                "date_format:H:i"
+            ],
+            "late_at": [
+                "nullable",
+                "date_format:H:i",
+                "before_or_equal:24:00"
+            ]
+        },
+        "attributes": {},
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "closes_at": [
+                        "The closes at field is required."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "at": "09:15",
+                    "opens_at": "08:00",
+                    "closes_at": "18:00",
+                    "lunch_at": "12:30",
+                    "after_open": "09:00",
+                    "late_at": "23:59"
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "at": [
+                        "The at field must match the format H:i."
+                    ],
+                    "opens_at": [
+                        "The opens at field must be a date after or equal to 08:00."
+                    ],
+                    "closes_at": [
+                        "The closes at field is required."
+                    ],
+                    "lunch_at": [
+                        "The lunch at field must match the format H:i."
+                    ],
+                    "after_open": [
+                        "The after open field must be a date after opens at."
+                    ],
+                    "late_at": [
+                        "The late at field must match the format H:i."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "at": [
+                        "The at field must match the format H:i."
+                    ],
+                    "opens_at": [
+                        "The opens at field must be a date before or equal to 18:00."
+                    ],
+                    "closes_at": [
+                        "The closes at field must match the format H:i."
+                    ],
+                    "lunch_at": [
+                        "The lunch at field must match the format H:i."
+                    ],
+                    "after_open": [
+                        "The after open field must match the format H:i."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "opens_at": [
+                        "The opens at field must match the format H:i."
+                    ],
+                    "closes_at": [
+                        "The closes at field must match the format H:i."
+                    ],
+                    "after_open": [
+                        "The after open field must be a date after opens at."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "at": [
+                        "The at field must match the format H:i."
+                    ],
+                    "after_open": [
+                        "The after open field must be a date after opens at."
+                    ]
+                }
+            }
+        ]
+    },
+    "themed_dates": {
+        "rules": {
+            "published_on": [
+                "required",
+                "available_date",
+                "date_bounds"
+            ],
+            "period": [
+                "available_date"
+            ],
+            "starts_at": [
+                "required",
+                "date_bounds"
+            ],
+            "ends_on": [],
+            "meeting_at": [],
+            "plain_on": [
+                "date_bounds"
+            ],
+            "dst_at": [
+                "date_bounds"
+            ],
+            "dst_gap_at": []
+        },
+        "attributes": {
+            "published_on": "Published on",
+            "meeting_at": "Meeting"
+        },
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "The Published on field is required."
+                    ],
+                    "starts_at": [
+                        "The starts at field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "Published on kan niet op die datum vallen."
+                    ],
+                    "period": [
+                        "Period kan niet op die datum vallen."
+                    ],
+                    "starts_at": [
+                        "Starts at moet op of na 2026-10-12 09:00 liggen."
+                    ],
+                    "dst_at": [
+                        "Dst at moet op of na 2026-10-25 02:30 liggen."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "Published on moet op of na 2026-10-01 liggen."
+                    ],
+                    "plain_on": [
+                        "Plain on moet op of voor 2026-10-31 liggen."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "Published on moet op of voor 2026-10-31 liggen."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "Published on kan niet op die datum vallen."
+                    ],
+                    "starts_at": [
+                        "Starts at moet op of na 2026-10-12 09:00 liggen."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "Published on kan niet op die datum vallen."
+                    ],
+                    "starts_at": [
+                        "The starts at field is required."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "published_on": "2026-10-13",
+                    "starts_at": "2026-10-12 09:00:00",
+                    "meeting_at": "not a date",
+                    "plain_on": "2026-10-31T23:30:00-05:00",
+                    "dst_at": "2026-10-25 02:30:00",
+                    "dst_gap_at": "2026-03-29 03:30:00"
+                }
+            },
+            {
+                "values": {
+                    "published_on": "2026-10-13T23:30:00+02:00",
+                    "starts_at": "2026-10-12 09:00:00",
+                    "meeting_at": {
+                        "start": "2026-10-11 14:30:00",
+                        "end": "2026-10-12 01:30:00"
+                    },
+                    "dst_at": "2026-10-25 02:30:00",
+                    "dst_gap_at": "2026-10-25 02:30:00"
+                }
+            }
+        ]
+    },
+    "themed_times": {
+        "rules": {
+            "at": [
+                "nullable",
+                "date_format:H:i"
+            ],
+            "opens_at": [
+                "nullable",
+                "date_format:H:i",
+                "after_or_equal:08:00",
+                "before_or_equal:18:00"
+            ],
+            "closes_at": [
+                "required",
+                "date_format:H:i"
+            ],
+            "lunch_at": [
+                "nullable",
+                "date_format:H:i"
+            ],
+            "after_open": [
+                "nullable",
+                "after:opens_at",
+                "date_format:H:i"
+            ],
+            "late_at": [
+                "nullable",
+                "date_format:H:i",
+                "before_or_equal:24:00"
+            ]
+        },
+        "attributes": {
+            "opens_at": "Opens at"
+        },
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "closes_at": [
+                        "The closes at field is required."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "at": "09:15",
+                    "opens_at": "08:00",
+                    "closes_at": "18:00",
+                    "lunch_at": "12:30",
+                    "after_open": "09:00",
+                    "late_at": "23:59"
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "at": [
+                        "The at field must match the format H:i."
+                    ],
+                    "opens_at": [
+                        "The Opens at field must be a date after or equal to 08:00."
+                    ],
+                    "closes_at": [
+                        "The closes at field is required."
+                    ],
+                    "lunch_at": [
+                        "The lunch at field must match the format H:i."
+                    ],
+                    "after_open": [
+                        "The after open field must be a date after Opens at."
+                    ],
+                    "late_at": [
+                        "The late at field must match the format H:i."
+                    ]
                 }
             }
         ]

@@ -1,7 +1,7 @@
 use serde_json::json;
 use tranquil_tools_form_builder::{
-    Checkbox, Color, Email, FormConfig, FormDefinition, Hidden, Number, Password, Text, Textarea,
-    Toggle,
+    Checkbox, Color, Date, DateTime, Email, FormConfig, FormDefinition, Hidden, Number, Password,
+    Text, Textarea, Time, Toggle,
 };
 
 pub struct ProfileForm;
@@ -38,6 +38,24 @@ impl FormDefinition for ProfileForm {
                     .default("#4f46e5"),
             )
             .field(Hidden::make("timezone").default("Europe/Amsterdam"))
+            .field(
+                Date::make("birthday")
+                    .label("Birthday")
+                    .min_date("1900-01-01")
+                    .max_date("2026-12-31")
+                    .validate_bounds(true),
+            )
+            .field(
+                Time::make("call_from")
+                    .label("Call me from")
+                    .min("08:00")
+                    .max("18:00"),
+            )
+            .field(
+                DateTime::make("next_call_at")
+                    .label("Next call")
+                    .disabled_weekdays([0, 6]),
+            )
             .action("/profile")
             .method("PUT")
             .columns(2)

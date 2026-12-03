@@ -1,0 +1,7 @@
+{
+    "date-unavailable": "The :attribute cannot be on that date.",
+    "money-min": "The :attribute must be at least :amount.",
+    "money-max": "The :attribute must not be greater than :amount.",
+    "date-min": "The :attribute must be on or after :date.",
+    "date-max": "The :attribute must be on or before :date."
+}
