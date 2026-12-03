@@ -163,6 +163,7 @@ The string rules map onto the rules of Laravel Rust: `accepted`, `alpha`, `alpha
 - **No exclusion rules:** Laravel Rust has no `exclude_*` rules, so the crate evaluates them against the posted values as Laravel does, with its loose comparison, before Laravel Rust validates the rest.
 - **No type rules for untyped input:** Laravel Rust checks numbers, integers and booleans through the type of a field. The crate brings its own `numeric`, `integer`, `boolean` and `array` rules with Laravel's messages.
 - **Sizes need a type:** Laravel Rust's `min_length` rejects a number and its `min_value` rejects text. The crate measures `min`, `max` and `between` as Laravel does: the value with a `numeric`, `integer` or `decimal` rule, the count with an `array` or `list` rule, and otherwise the length of the text, also for a number. A number field without a `numeric` rule is measured by its length, as in PHP.
+- **Messages are English:** Laravel Rust has no translator, so the validation messages are Laravel's English ones, whatever the locale. Labels as attributes still name the fields in your own language.
 - **No form requests:** see [Not ported yet](#not-ported-yet).
 - **No Vue option:** `laravel new --rust` scaffolds React only. The Vue setup in `demo/` is hand-made.
 
