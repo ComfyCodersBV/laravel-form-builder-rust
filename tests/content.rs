@@ -527,3 +527,90 @@ fn a_money_bound_that_does_not_fit_in_minor_units_is_a_definition_error() {
             .is_ok()
     );
 }
+
+#[laravel::test]
+async fn a_negative_money_bound_is_named_with_its_sign_as_php_names_it() {
+    let below =
+        FormConfig::make([Money::make("m").label("M").min_value(-2.5)]).labels_as_attributes(true);
+    let above = FormConfig::make([Money::make("m").label("M").currency("USD").max_value(-0.5)])
+        .labels_as_attributes(true);
+    let dutch = FormBuilderServiceProvider::new().locale("nl");
+
+    assert_eq!(
+        validate(&below, json!({ "m": -251 })).await,
+        Err(json!({ "m": ["The M must be at least -€2.50."] }))
+    );
+    assert_eq!(
+        validate(&above, json!({ "m": 0 })).await,
+        Err(json!({ "m": ["The M must not be greater than -$0.50."] }))
+    );
+    assert_eq!(
+        validate_with(&below, json!({ "m": -251 }), dutch.settings()).await,
+        Err(json!({ "m": ["M moet minimaal €\u{a0}-2,50 zijn."] }))
+    );
+    assert_eq!(
+        validate_with(&above, json!({ "m": 0 }), dutch.settings()).await,
+        Err(json!({ "m": ["M mag niet groter zijn dan US$\u{a0}-0,50."] }))
+    );
+}
+
+#[test]
+fn a_required_inner_field_requires_every_locale_also_with_required_locales() {
+    let field = FormField::from(
+        Translatable::make("t")
+            .locales(["en", "nl", "de"])
+            .required_locales(["nl"])
+            .field(Text::make("").required(true)),
+    );
+    let form = FormConfig::make([field.clone()]);
+
+    assert_eq!(
+        named_rules(&form, &FormSettings::default()),
+        json!({
+            "t": ["required", "array"],
+            "t.en": ["required"],
+            "t.nl": ["required"],
+            "t.de": ["required"],
+        })
+    );
+    assert_eq!(
+        schema(field.clone())["requiredLocales"],
+        json!(["en", "nl", "de"])
+    );
+    assert_eq!(schema(field)["markRequired"], true);
+}
+
+#[laravel::test]
+async fn a_translatable_money_field_normalizes_every_locale() {
+    let form = FormConfig::make([Translatable::make("p")
+        .locales(["en", "nl"])
+        .field(Money::make(""))]);
+
+    assert_eq!(
+        validate(&form, json!({ "p": { "en": "1250", "nl": 7.0 } })).await,
+        Ok(json!({ "p": { "en": 1250, "nl": 7 } }))
+    );
+}
+
+#[test]
+fn a_locale_is_named_by_its_own_label_then_the_provider_then_the_translations() {
+    let provider = FormBuilderServiceProvider::new().translatable_locale_names([
+        ("nl", "Config NL"),
+        ("de", "Config DE"),
+        ("pt_BR", "Config BR"),
+    ]);
+    let form = FormConfig::make([Translatable::make("t")
+        .label("T")
+        .locales(["nl", "de", "fr", "pt_BR"])
+        .locale_labels([("nl", "Own NL")])]);
+
+    assert_eq!(
+        attributes(&form, provider.settings()),
+        json!({
+            "t.nl": "T (Own NL)",
+            "t.de": "T (Config DE)",
+            "t.fr": "T (French)",
+            "t.pt_BR": "T (Config BR)",
+        })
+    );
+}
