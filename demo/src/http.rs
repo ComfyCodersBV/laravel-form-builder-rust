@@ -18,6 +18,8 @@ pub async fn profile(request: Request) -> laravel::Result<Page> {
     Ok(inertia::render("Profile", props! { form => form }))
 }
 
-pub async fn update_profile() -> Redirect {
-    Redirect::to("/profile")
+pub async fn update_profile(request: Request) -> laravel::Result<Redirect> {
+    ProfileForm.validate(&request).await?;
+
+    Ok(Redirect::to("/profile"))
 }
