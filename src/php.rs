@@ -1,4 +1,4 @@
-use serde_json::{Number, Value};
+use serde_json::{Map, Number, Value};
 
 const PHP_PRECISION: usize = 14;
 const LARGEST_WHOLE_FLOAT: f64 = 1e15;
@@ -94,6 +94,62 @@ pub(crate) fn loosely_equal(value: &Value, other: &Value) -> bool {
         (Value::Number(left), Value::Number(right)) => left.as_f64() == right.as_f64(),
         _ => value == other,
     }
+}
+
+pub(crate) fn php_string(value: &Value) -> String {
+    match value {
+        Value::Null | Value::Bool(false) => String::new(),
+        Value::Bool(true) => "1".to_owned(),
+        Value::Number(number) => php_number_string(number),
+        Value::String(text) => text.clone(),
+        Value::Array(_) | Value::Object(_) => "Array".to_owned(),
+    }
+}
+
+pub(crate) fn is_scalar(value: &Value) -> bool {
+    matches!(value, Value::Bool(_) | Value::Number(_) | Value::String(_))
+}
+
+pub(crate) fn php_arrays(value: Value) -> Value {
+    match value {
+        Value::Array(items) => Value::Array(items.into_iter().map(php_arrays).collect()),
+        Value::Object(object) if is_list(&object) => Value::Array(
+            object
+                .into_iter()
+                .map(|(_, item)| php_arrays(item))
+                .collect(),
+        ),
+        Value::Object(object) => Value::Object(
+            object
+                .into_iter()
+                .map(|(key, item)| (key, php_arrays(item)))
+                .collect(),
+        ),
+        other => other,
+    }
+}
+
+pub(crate) fn array_entries(value: &Value) -> Vec<(String, &Value)> {
+    match value {
+        Value::Array(items) => items
+            .iter()
+            .enumerate()
+            .map(|(index, item)| (index.to_string(), item))
+            .collect(),
+        Value::Object(object) => object
+            .iter()
+            .map(|(key, item)| (key.clone(), item))
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+pub(crate) fn is_array(value: &Value) -> bool {
+    matches!(value, Value::Array(_) | Value::Object(_))
+}
+
+fn is_list(object: &Map<String, Value>) -> bool {
+    keys_form_a_list(object.keys().map(String::as_str))
 }
 
 pub(crate) fn keys_form_a_list<'a>(keys: impl IntoIterator<Item = &'a str>) -> bool {

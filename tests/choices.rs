@@ -1,6 +1,15 @@
 use laravel::validation::ValidationError;
 use serde_json::{Map, Value, json};
-use tranquil_tools_form_builder::{DependentOption, FieldRule, FormConfig, FormSettings, Text};
+use tranquil_tools_form_builder::{
+    DependentOption, Error, FieldRule, FormConfig, FormSettings, Select, Text,
+};
+
+fn problem(form: FormConfig) -> String {
+    match form.props(&FormSettings::default(), "") {
+        Err(Error::Definition(problem)) => problem,
+        Ok(props) => panic!("the form rendered: {props}"),
+    }
+}
 
 async fn validate(form: &FormConfig, value: Value) -> Result<Value, Value> {
     let Value::Object(input) = value else {
@@ -12,6 +21,40 @@ async fn validate(form: &FormConfig, value: Value) -> Result<Value, Value> {
         Err(ValidationError::Invalid(errors)) => Err(json!(errors.errors())),
         Err(ValidationError::Failed(error)) => panic!("validation failed: {error}"),
     }
+}
+
+#[test]
+fn a_select_that_searches_on_the_server_cannot_select_several_options_or_depend_on_a_field() {
+    let multiple = FormConfig::make([Select::make("owners").multiple(true).search_url("/owners")]);
+    let dependent = FormConfig::make([Select::make("post_id")
+        .options_for("direction", json!({ "income": { "9": "Bar" } }))
+        .search_url("/posts")]);
+
+    assert!(problem(multiple).contains("select multiple options"));
+    assert!(problem(dependent).contains("depend on \"direction\""));
+}
+
+#[test]
+fn options_must_serialize_to_a_list_or_a_map() {
+    let form = FormConfig::make([Select::make("country").options("nl")]);
+
+    assert!(problem(form).contains("the options of field \"country\""));
+}
+
+#[laravel::test]
+async fn a_blank_choice_is_left_to_the_presence_rules() {
+    let form = FormConfig::make([Select::make("category")
+        .options(json!([{ "id": 2, "name": "Energy", "disabled": true }]))
+        .options_for("direction", json!({ "expense": { "2": "Energy" } }))]);
+
+    assert_eq!(
+        validate(&form, json!({ "category": "  " })).await,
+        Ok(json!({ "category": "  " }))
+    );
+    assert_eq!(
+        validate(&form, json!({ "category": null })).await,
+        Err(json!({ "category": ["The selected category is invalid."] }))
+    );
 }
 
 #[laravel::test]

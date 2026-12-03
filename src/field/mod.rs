@@ -1,7 +1,9 @@
 mod check;
+mod choice;
 mod date;
 mod number;
 mod plain;
+mod select;
 mod text;
 mod time;
 
@@ -16,9 +18,11 @@ use crate::provider::FormSettings;
 use crate::rule::{FieldRule, presence_first};
 use crate::translations::field_translation;
 use date::DateOptions;
+use select::SelectOptions;
 use time::{add_time_defaults, time_rules};
 
 pub use check::Checkable;
+pub use choice::Choice;
 pub use date::DatePicker;
 pub(crate) use date::picker_timezone;
 pub use number::NumberValue;
@@ -38,6 +42,7 @@ pub mod kind {
     pub struct Hidden;
     pub struct Number;
     pub struct Password;
+    pub struct Select;
     pub struct Text;
     pub struct Textarea;
     pub struct Time;
@@ -72,6 +77,13 @@ impl FormField {
     }
 }
 
+#[derive(Debug, Clone, Default)]
+pub(crate) enum Variant {
+    #[default]
+    Plain,
+    Select(Box<SelectOptions>),
+}
+
 #[derive(Debug, Clone)]
 pub(crate) struct FieldState {
     pub(crate) field_type: &'static str,
@@ -87,6 +99,7 @@ pub(crate) struct FieldState {
     pub(crate) step_labels: bool,
     pub(crate) date: Option<Box<DateOptions>>,
     pub(crate) time_picker: bool,
+    pub(crate) variant: Variant,
     pub(crate) problems: Vec<String>,
 }
 
@@ -107,6 +120,7 @@ impl<K> Field<K> {
                 step_labels: false,
                 date: None,
                 time_picker: false,
+                variant: Variant::Plain,
                 problems: Vec::new(),
             },
             kind: PhantomData,
@@ -392,6 +406,10 @@ impl FieldState {
             options.extend_schema(&mut schema, &self.attributes, settings);
         }
 
+        if let Variant::Select(select) = &self.variant {
+            select.extend_schema(&mut schema, &self.attributes);
+        }
+
         schema
     }
 }
@@ -400,6 +418,15 @@ impl FieldState {
     pub(crate) fn field_rules(&self, settings: &FormSettings) -> Vec<FieldRule> {
         if self.time_picker {
             return time_rules(&self.rules);
+        }
+
+        if let Variant::Select(select) = &self.variant {
+            return self
+                .rules
+                .iter()
+                .cloned()
+                .chain(select.extra_rules(&self.name, &self.attributes))
+                .collect();
         }
 
         let Some(options) = &self.date else {
@@ -462,6 +489,13 @@ impl FieldState {
             .collect()
     }
 
+    pub(crate) fn problem(&self) -> Option<String> {
+        match &self.variant {
+            Variant::Select(select) => select.problem(&self.name, &self.attributes),
+            Variant::Plain => None,
+        }
+    }
+
     pub(crate) fn uppercases(&self) -> bool {
         self.attributes.get("uppercase").is_some_and(truthy)
     }
@@ -479,6 +513,10 @@ impl FieldState {
 
         if self.date.is_some() {
             self.add_touch_default(&mut attributes, rules);
+        }
+
+        if let Variant::Select(_) = &self.variant {
+            self.add_select_defaults(&mut attributes, settings.locale());
         }
 
         if !self.step_labels {

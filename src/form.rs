@@ -474,6 +474,10 @@ impl FormConfig {
         for field in self.field_states() {
             let name = field.name.as_str();
 
+            if let Some(problem) = field.problem() {
+                return Err(Error::Definition(problem));
+            }
+
             if RESERVED_FIELD_NAMES.contains(&name) {
                 return Err(Error::Definition(format!(
                     "the field \"{name}\" uses a name the Inertia form (useForm) reserves for a property or method of its own. The renderer keeps every value on that form, so the field would show and send that property instead of its value. Rename the field, for example to \"{name}_value\", and map it in your controller"

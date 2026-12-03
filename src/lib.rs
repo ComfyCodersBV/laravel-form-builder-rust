@@ -18,7 +18,8 @@ mod validation;
 pub use date::{AvailableDate, DateBounds, DisabledDate, MarkedDate};
 pub use error::Error;
 pub use field::{
-    Autocomplete, Checkable, DatePicker, Field, FormField, NumberValue, TextInput, Textfield, kind,
+    Autocomplete, Checkable, Choice, DatePicker, Field, FormField, NumberValue, TextInput,
+    Textfield, kind,
 };
 pub use form::{FormConfig, FormDefinition, RESERVED_FIELD_NAMES};
 pub use option::{DependentOption, DisabledOption};
@@ -35,6 +36,7 @@ pub type Email = Field<kind::Email>;
 pub type Hidden = Field<kind::Hidden>;
 pub type Number = Field<kind::Number>;
 pub type Password = Field<kind::Password>;
+pub type Select = Field<kind::Select>;
 pub type Text = Field<kind::Text>;
 pub type Textarea = Field<kind::Textarea>;
 pub type Time = Field<kind::Time>;
