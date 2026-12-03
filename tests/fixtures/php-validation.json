@@ -2182,5 +2182,288 @@
                 }
             }
         ]
+    },
+    "sections": {
+        "rules": {
+            "action": [
+                "required"
+            ],
+            "express": [],
+            "email": [
+                "required"
+            ],
+            "phone": [],
+            "city": [
+                "required"
+            ],
+            "database_credentials.host": [],
+            "courier": [
+                "exclude_unless:action,rebook",
+                "exclude_unless:express,true,1",
+                "exclude_unless:express,true,1",
+                "required"
+            ],
+            "reason": [
+                "exclude_unless:action,rebook",
+                "required",
+                "string",
+                "max:20"
+            ],
+            "plan": [
+                "exclude_unless:action,rebook",
+                "required"
+            ],
+            "cc": [
+                "exclude_unless:action,rebook",
+                "nullable",
+                "array"
+            ],
+            "cc.*": [
+                "exclude_unless:action,rebook",
+                "string",
+                "email:rfc"
+            ],
+            "tracking": [
+                "exclude_unless:courier,other",
+                "exclude_unless:action,rebook",
+                "exclude_unless:express,true,1",
+                "required"
+            ],
+            "after_reason": [
+                "exclude_unless:reason,late",
+                "exclude_unless:action,rebook",
+                "required"
+            ]
+        },
+        "attributes": {
+            "cc.*": "CC"
+        },
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "action": [
+                        "The action field is required."
+                    ],
+                    "email": [
+                        "The email field is required."
+                    ],
+                    "city": [
+                        "The city field is required."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "action": "return",
+                    "express": "1",
+                    "email": "ada@example.com",
+                    "city": "Paris"
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "plan": [
+                        "The plan field is required."
+                    ],
+                    "tracking": [
+                        "The tracking field is required."
+                    ],
+                    "after_reason": [
+                        "The after reason field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "cc.1": [
+                        "The CC field must be a valid email address."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "action": "rebook",
+                    "express": "1",
+                    "email": "ada@example.com",
+                    "phone": "0612345678",
+                    "city": "Paris",
+                    "courier": "dhl",
+                    "reason": "late",
+                    "plan": "starter",
+                    "after_reason": "stuck",
+                    "cc": [
+                        "jane@example.com"
+                    ]
+                }
+            }
+        ]
+    },
+    "themed_sections": {
+        "rules": {
+            "action": [
+                "required"
+            ],
+            "express": [],
+            "email": [
+                "required"
+            ],
+            "phone": [],
+            "city": [
+                "required"
+            ],
+            "database_credentials.host": [],
+            "courier": [
+                "exclude_unless:action,rebook",
+                "exclude_unless:express,true,1",
+                "exclude_unless:express,true,1",
+                "required"
+            ],
+            "reason": [
+                "exclude_unless:action,rebook",
+                "required",
+                "string",
+                "max:20"
+            ],
+            "plan": [
+                "exclude_unless:action,rebook",
+                "required"
+            ],
+            "cc": [
+                "exclude_unless:action,rebook",
+                "nullable",
+                "array"
+            ],
+            "cc.*": [
+                "exclude_unless:action,rebook",
+                "string",
+                "email:rfc"
+            ],
+            "tracking": [
+                "exclude_unless:courier,other",
+                "exclude_unless:action,rebook",
+                "exclude_unless:express,true,1",
+                "required"
+            ],
+            "after_reason": [
+                "exclude_unless:reason,late",
+                "exclude_unless:action,rebook",
+                "required"
+            ]
+        },
+        "attributes": {
+            "express": "Express",
+            "email": "E-mail",
+            "city": "City",
+            "reason": "Reason",
+            "cc": "CC",
+            "cc.*": "CC"
+        },
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "action": [
+                        "The action field is required."
+                    ],
+                    "email": [
+                        "The E-mail field is required."
+                    ],
+                    "city": [
+                        "The City field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "plan": [
+                        "The plan field is required."
+                    ],
+                    "tracking": [
+                        "The tracking field is required."
+                    ],
+                    "after_reason": [
+                        "The after reason field is required."
+                    ]
+                }
+            }
+        ]
+    },
+    "steps": {
+        "rules": {
+            "date": [
+                "required"
+            ],
+            "kind": [
+                "required"
+            ],
+            "name": [
+                "required"
+            ],
+            "email": [
+                "required",
+                "email"
+            ],
+            "nights": [
+                "exclude_unless:kind,week",
+                "required",
+                "nullable",
+                "numeric",
+                "min:1"
+            ],
+            "notes": []
+        },
+        "attributes": {},
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "date": [
+                        "The date field is required."
+                    ],
+                    "kind": [
+                        "The kind field is required."
+                    ],
+                    "name": [
+                        "The name field is required."
+                    ],
+                    "email": [
+                        "The email field is required."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "date": "2026-12-04",
+                    "kind": "day",
+                    "name": "Ada",
+                    "email": "ada@example.com"
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "email": [
+                        "The email field must be a valid email address."
+                    ],
+                    "nights": [
+                        "The nights field must be at least 1."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "date": "2026-12-04",
+                    "kind": "week",
+                    "name": "Ada",
+                    "email": "ada@example.com",
+                    "nights": "3",
+                    "notes": "Late arrival"
+                }
+            }
+        ]
     }
 }

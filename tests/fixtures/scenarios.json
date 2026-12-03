@@ -20,5 +20,8 @@
     "themed_choices": "",
     "themed_tags": "",
     "content": "",
-    "themed_content": ""
+    "themed_content": "",
+    "sections": "",
+    "themed_sections": "",
+    "steps": "step=who&name=Ada&nights=2&unknown=x"
 }

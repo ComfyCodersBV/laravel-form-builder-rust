@@ -2,8 +2,8 @@ use laravel::time::civil::date;
 use serde_json::{Value, json};
 use tranquil_tools_form_builder::{
     Checkbox, Checkboxes, Color, Date, DateTime, DisabledDate, Display, Email, FormConfig,
-    FormField, Hidden, KeyValue, MarkedDate, Money, Number, Password, Radio, Radios, Select, Tags,
-    Text, Textarea, Time, Toggle, Translatable, Wysiwyg,
+    FormField, Hidden, KeyValue, MarkedDate, Money, Number, Password, Radio, Radios, Section,
+    Select, Step, Tags, Text, Textarea, Time, Toggle, Translatable, Wysiwyg,
 };
 
 pub fn scenario(name: &str) -> Option<FormConfig> {
@@ -17,6 +17,8 @@ pub fn scenario(name: &str) -> Option<FormConfig> {
         "choices" => choices(),
         "tags" => tags(),
         "content" => content(),
+        "sections" => sections(),
+        "steps" => steps(),
         "get_query" => query_form("get", None),
         "get_query_opted_out" => query_form("GET", Some(false)),
         "post_query_ignored" => query_form("POST", None),
@@ -712,4 +714,108 @@ pub fn content() -> FormConfig {
         ),
         FormField::from(Display::make("data").content(7)),
     ])
+}
+
+pub fn sections() -> FormConfig {
+    FormConfig::new()
+        .field(
+            Radio::make("action")
+                .options(json!({ "rebook": "Rebook", "return": "Return" }))
+                .required(true),
+        )
+        .field(Checkbox::make("express").label("Express"))
+        .field(
+            Section::make("")
+                .title("Contact")
+                .description("How we <reach> you")
+                .columns(3)
+                .field(
+                    Text::make("email")
+                        .label("E-mail")
+                        .required(true)
+                        .column_span(2),
+                )
+                .field(Text::make("phone"))
+                .field(
+                    Section::make("address")
+                        .columns(1)
+                        .description_html("<b>Where</b>")
+                        .field(Text::make("city").label("City").required(true))
+                        .field(Text::make("database_credentials.host")),
+                ),
+        )
+        .field(
+            Section::make("rebooking")
+                .when("action", "rebook")
+                .label("Rebooking")
+                .class("border")
+                .rules(["required"])
+                .mark_required(true)
+                .field(
+                    Section::make("")
+                        .when("express", true)
+                        .field(Text::make("courier").when("express", true).required(true)),
+                )
+                .field(
+                    Text::make("reason")
+                        .label("Reason")
+                        .required(true)
+                        .rules(["string", "max:20"]),
+                )
+                .field(Radio::make("plan").value("starter").label("Starter"))
+                .field(Radio::make("plan").value("pro").label("Pro").required(true))
+                .field(Tags::make("cc").label("CC").emails(true))
+                .field(Display::make("note").content("Rebooking costs extra")),
+        )
+        .field(
+            Text::make("tracking")
+                .when("courier", "other")
+                .required(true),
+        )
+        .field(
+            Text::make("after_reason")
+                .when("reason", "late")
+                .required(true),
+        )
+        .field(Section::make("empty").columns(20))
+        .fill(json!({ "database_credentials": { "host": "db.internal" } }))
+}
+
+pub fn steps() -> FormConfig {
+    FormConfig::new()
+        .field(
+            Step::make("when")
+                .title("When")
+                .description("Pick a date")
+                .field(Text::make("date").label("Date").required(true))
+                .field(
+                    Radio::make("kind")
+                        .options(json!({ "day": "Day", "week": "Week" }))
+                        .required(true),
+                ),
+        )
+        .field(
+            Step::make("who").title("Who").field(
+                Section::make("")
+                    .columns(2)
+                    .field(Text::make("name").label("Name").required(true))
+                    .field(
+                        Email::make("email")
+                            .label("E-mail")
+                            .rules(["required", "email"]),
+                    ),
+            ),
+        )
+        .field(
+            Step::make("extra").when("kind", "week").field(
+                Number::make("nights")
+                    .label("Nights")
+                    .required(true)
+                    .min_value(1),
+            ),
+        )
+        .field(Step::make("").field(Text::make("notes")))
+        .validate_steps(true)
+        .step_param("step")
+        .fill_from_query(true)
 }

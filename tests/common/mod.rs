@@ -97,6 +97,8 @@ fn validation_form(name: &str) -> laravel::Result<FormConfig> {
         "choices" => Ok(forms::choices()),
         "tags" => Ok(forms::tags()),
         "content" => Ok(forms::content()),
+        "sections" => Ok(forms::sections()),
+        "steps" => Ok(forms::steps()),
         _ => Err(laravel::abort(404)),
     }
 }

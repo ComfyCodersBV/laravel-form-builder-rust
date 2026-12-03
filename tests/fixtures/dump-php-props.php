@@ -23,7 +23,9 @@ use TranquilTools\FormBuilder\Fields\Number;
 use TranquilTools\FormBuilder\Fields\Password;
 use TranquilTools\FormBuilder\Fields\Radio;
 use TranquilTools\FormBuilder\Fields\Radios;
+use TranquilTools\FormBuilder\Fields\Section;
 use TranquilTools\FormBuilder\Fields\Select;
+use TranquilTools\FormBuilder\Fields\Step;
 use TranquilTools\FormBuilder\Fields\Tags;
 use TranquilTools\FormBuilder\Fields\Text;
 use TranquilTools\FormBuilder\Fields\Textarea;
@@ -596,6 +598,76 @@ function contentForm(): FormConfig
     ]);
 }
 
+function sectionsForm(): FormConfig
+{
+    return FormConfig::make([
+        Radio::make('action')->options(['rebook' => 'Rebook', 'return' => 'Return'])->required(),
+        Checkbox::make('express')->label('Express'),
+        Section::make()
+            ->title('Contact')
+            ->description('How we <reach> you')
+            ->columns(3)
+            ->fields([
+                Text::make('email')->label('E-mail')->required()->columnSpan(2),
+                Text::make('phone'),
+                Section::make('address')
+                    ->columns(1)
+                    ->description(new HtmlString('<b>Where</b>'))
+                    ->fields([
+                        Text::make('city')->label('City')->required(),
+                        Text::make('database_credentials.host'),
+                    ]),
+            ]),
+        Section::make('rebooking')
+            ->if('action', 'rebook')
+            ->label('Rebooking')
+            ->class('border')
+            ->rules(['required'])
+            ->markRequired()
+            ->fields([
+                Section::make()->if('express', true)->fields([
+                    Text::make('courier')->if('express', true)->required(),
+                ]),
+                Text::make('reason')->label('Reason')->required()->rules(['string', 'max:20']),
+                Radio::make('plan')->value('starter')->label('Starter'),
+                Radio::make('plan')->value('pro')->label('Pro')->required(),
+                Tags::make('cc')->label('CC')->emails(),
+                Display::make('note')->content('Rebooking costs extra'),
+            ]),
+        Text::make('tracking')->if('courier', 'other')->required(),
+        Text::make('after_reason')->if('reason', 'late')->required(),
+        Section::make('empty')->columns(20),
+    ])->fill(['database_credentials' => ['host' => 'db.internal']]);
+}
+
+function stepsForm(): FormConfig
+{
+    return FormConfig::make([
+        Step::make('when')
+            ->title('When')
+            ->description('Pick a date')
+            ->fields([
+                Text::make('date')->label('Date')->required(),
+                Radio::make('kind')->options(['day' => 'Day', 'week' => 'Week'])->required(),
+            ]),
+        Step::make('who')->title('Who')->fields([
+            Section::make()->columns(2)->fields([
+                Text::make('name')->label('Name')->required(),
+                Email::make('email')->label('E-mail')->rules(['required', 'email']),
+            ]),
+        ]),
+        Step::make('extra')->if('kind', 'week')->fields([
+            Number::make('nights')->label('Nights')->required()->minValue(1),
+        ]),
+        Step::make()->fields([
+            Text::make('notes'),
+        ]),
+    ])
+        ->validateSteps()
+        ->stepParam('step')
+        ->fillFromQuery();
+}
+
 function validationForm(string $scenario): FormConfig
 {
     return match ($scenario) {
@@ -609,6 +681,8 @@ function validationForm(string $scenario): FormConfig
         'choices', 'themed_choices' => choicesForm(),
         'tags', 'themed_tags' => tagsForm(),
         'content', 'themed_content' => contentForm(),
+        'sections', 'themed_sections' => sectionsForm(),
+        'steps' => stepsForm(),
     };
 }
 
@@ -643,6 +717,8 @@ function scenarioForm(string $scenario): array
         'choices', 'themed_choices' => choicesForm()->jsonSerialize(),
         'tags', 'themed_tags' => tagsForm()->jsonSerialize(),
         'content', 'themed_content' => contentForm()->jsonSerialize(),
+        'sections', 'themed_sections' => sectionsForm()->jsonSerialize(),
+        'steps' => stepsForm()->jsonSerialize(),
     };
 }
 

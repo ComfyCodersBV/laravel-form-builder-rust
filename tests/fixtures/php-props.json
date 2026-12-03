@@ -4806,5 +4806,712 @@
         "resetOnSuccess": false,
         "submitOnChange": false,
         "validateSteps": false
+    },
+    "sections": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {
+            "database_credentials": {
+                "host": "db.internal"
+            },
+            "database_credentials.host": "db.internal"
+        },
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "action",
+                "rules": [
+                    "required"
+                ],
+                "type": "radio",
+                "markRequired": true,
+                "options": {
+                    "rebook": "Rebook",
+                    "return": "Return"
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Express",
+                "name": "express",
+                "rules": [],
+                "type": "checkbox",
+                "value": "1",
+                "falseValue": "0"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": null,
+                "rules": [],
+                "type": "section",
+                "title": "Contact",
+                "description": "How we &lt;reach&gt; you",
+                "columns": 3,
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "E-mail",
+                        "name": "email",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "text",
+                        "markRequired": true,
+                        "columnSpan": 2
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "phone",
+                        "rules": [],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "address",
+                        "rules": [],
+                        "type": "section",
+                        "columns": 1,
+                        "description": "<b>Where</b>",
+                        "fields": [
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": "City",
+                                "name": "city",
+                                "rules": [
+                                    "required"
+                                ],
+                                "type": "text",
+                                "markRequired": true
+                            },
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": null,
+                                "name": "database_credentials.host",
+                                "rules": [],
+                                "type": "text"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "condition": "!Array.isArray(form[\"action\"]) && [\"rebook\"].includes(String(form[\"action\"] === '' ? null : (form[\"action\"] ?? null)))",
+                "when": {
+                    "field": "action",
+                    "values": [
+                        "rebook"
+                    ]
+                },
+                "default": null,
+                "label": "Rebooking",
+                "name": "rebooking",
+                "rules": [],
+                "type": "section",
+                "markRequired": true,
+                "className": "border",
+                "fields": [
+                    {
+                        "condition": "!Array.isArray(form[\"express\"]) && [\"true\",\"1\"].includes(String(form[\"express\"] === '' ? null : (form[\"express\"] ?? null)))",
+                        "when": {
+                            "field": "express",
+                            "values": [
+                                "true",
+                                "1"
+                            ]
+                        },
+                        "default": null,
+                        "label": null,
+                        "name": null,
+                        "rules": [],
+                        "type": "section",
+                        "fields": [
+                            {
+                                "condition": "!Array.isArray(form[\"express\"]) && [\"true\",\"1\"].includes(String(form[\"express\"] === '' ? null : (form[\"express\"] ?? null)))",
+                                "when": {
+                                    "field": "express",
+                                    "values": [
+                                        "true",
+                                        "1"
+                                    ]
+                                },
+                                "default": null,
+                                "label": null,
+                                "name": "courier",
+                                "rules": [
+                                    "required"
+                                ],
+                                "type": "text",
+                                "markRequired": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Reason",
+                        "name": "reason",
+                        "rules": [
+                            "required",
+                            "string",
+                            "max:20"
+                        ],
+                        "type": "text",
+                        "markRequired": true
+                    },
+                    {
+                        "type": "radios",
+                        "name": "plan",
+                        "label": null,
+                        "inline": false,
+                        "options": [
+                            {
+                                "value": "starter",
+                                "label": "Starter"
+                            },
+                            {
+                                "value": "pro",
+                                "label": "Pro"
+                            }
+                        ]
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "CC",
+                        "name": "cc",
+                        "rules": [
+                            "nullable",
+                            "array"
+                        ],
+                        "type": "tags",
+                        "emails": true
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "note",
+                        "rules": [],
+                        "type": "display",
+                        "content": "Rebooking costs extra"
+                    }
+                ]
+            },
+            {
+                "condition": "!Array.isArray(form[\"courier\"]) && [\"other\"].includes(String(form[\"courier\"] === '' ? null : (form[\"courier\"] ?? null))) && !Array.isArray(form[\"action\"]) && [\"rebook\"].includes(String(form[\"action\"] === '' ? null : (form[\"action\"] ?? null))) && !Array.isArray(form[\"express\"]) && [\"true\",\"1\"].includes(String(form[\"express\"] === '' ? null : (form[\"express\"] ?? null)))",
+                "when": {
+                    "field": "courier",
+                    "values": [
+                        "other"
+                    ],
+                    "also": [
+                        {
+                            "field": "action",
+                            "values": [
+                                "rebook"
+                            ]
+                        },
+                        {
+                            "field": "express",
+                            "values": [
+                                "true",
+                                "1"
+                            ]
+                        }
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "tracking",
+                "rules": [
+                    "required"
+                ],
+                "type": "text",
+                "markRequired": true
+            },
+            {
+                "condition": "!Array.isArray(form[\"reason\"]) && [\"late\"].includes(String(form[\"reason\"] === '' ? null : (form[\"reason\"] ?? null))) && !Array.isArray(form[\"action\"]) && [\"rebook\"].includes(String(form[\"action\"] === '' ? null : (form[\"action\"] ?? null)))",
+                "when": {
+                    "field": "reason",
+                    "values": [
+                        "late"
+                    ],
+                    "also": [
+                        {
+                            "field": "action",
+                            "values": [
+                                "rebook"
+                            ]
+                        }
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "after_reason",
+                "rules": [
+                    "required"
+                ],
+                "type": "text",
+                "markRequired": true
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "empty",
+                "rules": [],
+                "type": "section",
+                "columns": 12,
+                "fields": []
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": [],
+        "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
+    },
+    "themed_sections": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {
+            "database_credentials": {
+                "host": "db.internal"
+            },
+            "database_credentials.host": "db.internal"
+        },
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "action",
+                "rules": [
+                    "required"
+                ],
+                "type": "radio",
+                "options": {
+                    "rebook": "Rebook",
+                    "return": "Return"
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Express",
+                "name": "express",
+                "rules": [],
+                "type": "checkbox",
+                "value": "1",
+                "falseValue": "0"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": null,
+                "rules": [],
+                "type": "section",
+                "title": "Contact",
+                "description": "How we &lt;reach&gt; you",
+                "columns": 3,
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "E-mail",
+                        "name": "email",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "text",
+                        "columnSpan": 2
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "phone",
+                        "rules": [],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "address",
+                        "rules": [],
+                        "type": "section",
+                        "columns": 1,
+                        "description": "<b>Where</b>",
+                        "fields": [
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": "City",
+                                "name": "city",
+                                "rules": [
+                                    "required"
+                                ],
+                                "type": "text"
+                            },
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": null,
+                                "name": "database_credentials.host",
+                                "rules": [],
+                                "type": "text"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "condition": "!Array.isArray(form[\"action\"]) && [\"rebook\"].includes(String(form[\"action\"] === '' ? null : (form[\"action\"] ?? null)))",
+                "when": {
+                    "field": "action",
+                    "values": [
+                        "rebook"
+                    ]
+                },
+                "default": null,
+                "label": "Rebooking",
+                "name": "rebooking",
+                "rules": [],
+                "type": "section",
+                "markRequired": true,
+                "className": "border",
+                "fields": [
+                    {
+                        "condition": "!Array.isArray(form[\"express\"]) && [\"true\",\"1\"].includes(String(form[\"express\"] === '' ? null : (form[\"express\"] ?? null)))",
+                        "when": {
+                            "field": "express",
+                            "values": [
+                                "true",
+                                "1"
+                            ]
+                        },
+                        "default": null,
+                        "label": null,
+                        "name": null,
+                        "rules": [],
+                        "type": "section",
+                        "fields": [
+                            {
+                                "condition": "!Array.isArray(form[\"express\"]) && [\"true\",\"1\"].includes(String(form[\"express\"] === '' ? null : (form[\"express\"] ?? null)))",
+                                "when": {
+                                    "field": "express",
+                                    "values": [
+                                        "true",
+                                        "1"
+                                    ]
+                                },
+                                "default": null,
+                                "label": null,
+                                "name": "courier",
+                                "rules": [
+                                    "required"
+                                ],
+                                "type": "text"
+                            }
+                        ]
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Reason",
+                        "name": "reason",
+                        "rules": [
+                            "required",
+                            "string",
+                            "max:20"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "type": "radios",
+                        "name": "plan",
+                        "label": null,
+                        "inline": false,
+                        "options": [
+                            {
+                                "value": "starter",
+                                "label": "Starter"
+                            },
+                            {
+                                "value": "pro",
+                                "label": "Pro"
+                            }
+                        ]
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "CC",
+                        "name": "cc",
+                        "rules": [
+                            "nullable",
+                            "array"
+                        ],
+                        "type": "tags",
+                        "emails": true
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "note",
+                        "rules": [],
+                        "type": "display",
+                        "content": "Rebooking costs extra"
+                    }
+                ]
+            },
+            {
+                "condition": "!Array.isArray(form[\"courier\"]) && [\"other\"].includes(String(form[\"courier\"] === '' ? null : (form[\"courier\"] ?? null))) && !Array.isArray(form[\"action\"]) && [\"rebook\"].includes(String(form[\"action\"] === '' ? null : (form[\"action\"] ?? null))) && !Array.isArray(form[\"express\"]) && [\"true\",\"1\"].includes(String(form[\"express\"] === '' ? null : (form[\"express\"] ?? null)))",
+                "when": {
+                    "field": "courier",
+                    "values": [
+                        "other"
+                    ],
+                    "also": [
+                        {
+                            "field": "action",
+                            "values": [
+                                "rebook"
+                            ]
+                        },
+                        {
+                            "field": "express",
+                            "values": [
+                                "true",
+                                "1"
+                            ]
+                        }
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "tracking",
+                "rules": [
+                    "required"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": "!Array.isArray(form[\"reason\"]) && [\"late\"].includes(String(form[\"reason\"] === '' ? null : (form[\"reason\"] ?? null))) && !Array.isArray(form[\"action\"]) && [\"rebook\"].includes(String(form[\"action\"] === '' ? null : (form[\"action\"] ?? null)))",
+                "when": {
+                    "field": "reason",
+                    "values": [
+                        "late"
+                    ],
+                    "also": [
+                        {
+                            "field": "action",
+                            "values": [
+                                "rebook"
+                            ]
+                        }
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "after_reason",
+                "rules": [
+                    "required"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "empty",
+                "rules": [],
+                "type": "section",
+                "columns": 12,
+                "fields": []
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": {
+            "wrapper": "space-y-2",
+            "label": "font-bold"
+        },
+        "locale": "nl",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
+    },
+    "steps": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {
+            "name": "Ada",
+            "nights": "2"
+        },
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "when",
+                "rules": [],
+                "type": "step",
+                "title": "When",
+                "description": "Pick a date",
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Date",
+                        "name": "date",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "text",
+                        "markRequired": true
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "kind",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "radio",
+                        "markRequired": true,
+                        "options": {
+                            "day": "Day",
+                            "week": "Week"
+                        }
+                    }
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "who",
+                "rules": [],
+                "type": "step",
+                "title": "Who",
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": null,
+                        "rules": [],
+                        "type": "section",
+                        "columns": 2,
+                        "fields": [
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": "Name",
+                                "name": "name",
+                                "rules": [
+                                    "required"
+                                ],
+                                "type": "text",
+                                "markRequired": true
+                            },
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": "E-mail",
+                                "name": "email",
+                                "rules": [
+                                    "required",
+                                    "email"
+                                ],
+                                "type": "email",
+                                "markRequired": true
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "condition": "!Array.isArray(form[\"kind\"]) && [\"week\"].includes(String(form[\"kind\"] === '' ? null : (form[\"kind\"] ?? null)))",
+                "when": {
+                    "field": "kind",
+                    "values": [
+                        "week"
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "extra",
+                "rules": [],
+                "type": "step",
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Nights",
+                        "name": "nights",
+                        "rules": [
+                            "required",
+                            "nullable",
+                            "numeric",
+                            "min:1"
+                        ],
+                        "type": "number",
+                        "markRequired": true,
+                        "min": 1,
+                        "decrementLabel": "Decrease",
+                        "incrementLabel": "Increase"
+                    }
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": null,
+                "rules": [],
+                "type": "step",
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "notes",
+                        "rules": [],
+                        "type": "text"
+                    }
+                ]
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": [],
+        "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": true,
+        "stepParam": "step"
     }
 }
