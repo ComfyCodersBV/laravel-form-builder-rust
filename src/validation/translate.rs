@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use laravel::validation::{Number, Rule, Rules};
 use serde_json::{Map, Value};
@@ -33,6 +33,7 @@ const ARRAY_RULES: [&str; 2] = ["array", "list"];
 
 pub(crate) fn validator(
     rules: &[(String, Vec<FieldRule>)],
+    declared: &HashSet<String>,
     attributes: &[(String, String)],
     input: &Map<String, Value>,
     settings: &FormSettings,
@@ -83,15 +84,51 @@ pub(crate) fn validator(
         };
     }
 
+    let named: HashSet<&str> = attributes.iter().map(|(name, _)| name.as_str()).collect();
+    let mut labelled_names = named.clone();
+
     for (name, label) in attributes {
-        validator = match entries_of(name) {
-            Some(_) if !by_name.contains_key(name.as_str()) => validator,
-            Some(list) => validator.item_label(list, label.as_str()),
-            None => validator.label(name.as_str(), label.as_str()),
-        };
+        if !name.contains('*') {
+            validator = validator.label(name.as_str(), label.as_str());
+            continue;
+        }
+
+        let labelled = rules
+            .iter()
+            .map(|(rule_name, _)| rule_name)
+            .filter(|rule_name| {
+                *rule_name == name
+                    || (!named.contains(rule_name.as_str()) && matches_pattern(name, rule_name))
+            });
+
+        for rule_name in labelled {
+            labelled_names.insert(rule_name.as_str());
+            validator = match entries_of(rule_name) {
+                Some(list) => validator.item_label(list, label.as_str()),
+                None => validator.label(rule_name.as_str(), label.as_str()),
+            };
+        }
+    }
+
+    let implicit = rules.iter().map(|(name, _)| name.as_str()).filter(|name| {
+        !declared.contains(*name) && !labelled_names.contains(name) && entries_of(name).is_none()
+    });
+
+    for name in implicit {
+        validator = validator.label(name, name);
     }
 
     Ok(validator)
+}
+
+fn matches_pattern(pattern: &str, name: &str) -> bool {
+    let mut segments = name.split('.');
+
+    pattern.split('.').all(|expected| {
+        segments
+            .next()
+            .is_some_and(|segment| expected == "*" || expected == segment)
+    }) && segments.next().is_none()
 }
 
 pub(crate) fn entries_of(name: &str) -> Option<&str> {
