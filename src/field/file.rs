@@ -209,10 +209,22 @@ impl<K: Upload> Field<K> {
 
 impl FileOptions {
     pub(crate) fn rules(&self, rules: &[FieldRule], multiple: bool) -> Vec<FieldRule> {
-        rules
+        let rules: Vec<FieldRule> = rules
             .iter()
             .filter(|rule| !multiple || self.mimetypes_rule.as_ref() != Some(*rule))
             .cloned()
+            .collect();
+
+        let is_optional_or_required = rules
+            .iter()
+            .any(|rule| matches!(rule.as_named(), Some("required" | "nullable")));
+
+        if rules.is_empty() || is_optional_or_required {
+            return rules;
+        }
+
+        std::iter::once(FieldRule::from("nullable"))
+            .chain(rules)
             .collect()
     }
 
