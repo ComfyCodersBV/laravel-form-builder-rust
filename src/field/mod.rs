@@ -607,6 +607,7 @@ impl FieldState {
             Variant::Tags(tags) => return tags.rules(&self.rules),
             Variant::Money(money) => return money.rules(&self.rules, settings),
             Variant::Translatable(translatable) => return translatable.rules(&self.rules),
+            Variant::File(file) => return file.rules(&self.rules, self.is_multiple()),
             _ => {}
         }
 
@@ -619,6 +620,10 @@ impl FieldState {
             .cloned()
             .chain(options.extra_rules(&self.attributes, settings))
             .collect()
+    }
+
+    fn is_multiple(&self) -> bool {
+        self.attributes.get("multiple") == Some(&Value::Bool(true))
     }
 
     pub(crate) fn normalize_value(
@@ -742,10 +747,13 @@ impl FieldState {
         }
 
         if let Variant::File(file) = &self.variant
-            && !file.file_rules.is_empty()
             && !self.name.is_empty()
         {
-            rules.push((format!("{}.*", self.name), file.file_rules.clone()));
+            let entry_rules = file.entry_rules(self.is_multiple());
+
+            if !entry_rules.is_empty() {
+                rules.push((format!("{}.*", self.name), entry_rules));
+            }
         }
 
         if let Variant::Repeater(repeater) = &self.variant
