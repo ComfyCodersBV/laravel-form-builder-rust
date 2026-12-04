@@ -44,3 +44,8 @@ All notable changes to `tranquil-tools-form-builder` will be documented in this 
 * A tags field with a label that its condition hides is left out of validation, instead of failing with a `500`.
 * The demo profile form shows its fields in sections, with a public profile section that hides while the profile is private, and the demo has a booking wizard in steps that checks each step on the server.
 * The `422` of an invalid precognitive request has the `Precognition: true` and `Vary: Precognition` headers, as in Laravel.
+* The file and files fields, with `accept`, `preview`, `multiple`, `removable`, `remove_flag`, the current file and the current files of a files field, and `file_rules` for every uploaded file. An unsafe current url is left out, a `data:image/` url is kept.
+* The repeater field, with the fields of a row, its options and the `name.*.field` rules of those fields, conditions within a row included.
+* Wildcard rules are expanded over the posted values as Laravel's `ValidationRuleParser` does, so a repeater row returns only its validated fields and a precognitive request may name a row, such as `rows.1.name`, or all rows, such as `rows.*.name`.
+* `validate_with_files` validates the uploaded files of a multipart request with the `file`, `image`, `mimes`, `mimetypes`, `extensions`, `min`, `max` and `between` rules, and returns them next to the values in a `ValidatedForm`.
+* `removal_requested` reads the remove flag of a file field, and `removed_keys` returns the current files of a files field that the request removes.
