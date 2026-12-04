@@ -49,4 +49,7 @@ All notable changes to `tranquil-tools-form-builder` will be documented in this 
 * Wildcard rules are expanded over the posted values as Laravel's `ValidationRuleParser` does, so a repeater row returns only its validated fields and a precognitive request may name a row, such as `rows.1.name`, or all rows, such as `rows.*.name`.
 * `validate_with_files` validates the uploaded files of a multipart request with the `file`, `image`, `mimes`, `mimetypes`, `extensions`, `min`, `max` and `between` rules, and returns them next to the values in a `ValidatedForm`.
 * `removal_requested` reads the remove flag of a file field, and `removed_keys` returns the current files of a files field that the request removes.
+* Validation grows in line with the number of repeater rows and stops at 20,000 expanded fields with a validation error.
+* A repeater row that holds only files stays in the validated values as an empty map, and a posted upload marker is removed from the input.
+* `laravel-rust` is pinned to `=0.1.5`, because the uploads use its private `Project` trait.
 * The demo has a shipment form with a manifest upload, photos and barrels in a repeater.
