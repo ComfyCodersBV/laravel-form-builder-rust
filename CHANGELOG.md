@@ -7,9 +7,9 @@ All notable changes to `tranquil-tools-form-builder` will be documented in this 
 * The README says that the crate depends on `laravel-rust` 0.1.5 exactly, as its `Cargo.toml` pins it, instead of 0.1.4 and later.
 * `DateBounds` fails a value it cannot read as a date with Laravel's `date` message, as PHP 1.26.7 does. A readable value is a `Y-m-d` date, optionally followed by a space or `T`, an `H:i` time, seconds with a fraction and a `Z` or `+02:00` offset. Relative text such as `tomorrow` or `2026-10-12 +1 day` and values that are no text, such as a number or a nested list, fail too. `null` and an empty text still pass, also as the start or end of a range.
 * A bound keeps working when it starts with a `Y-m-d` date: its time counts only when it has that shape, otherwise the bound compares on its date.
-* `validate_bounds` on a date time field with a `timezone` (or the provider's `date_timezone`) compares a bound with a time in the field's timezone instead of the application timezone, as PHP 1.26.7 does.
+* `validate_bounds` on a date time field with a `timezone` (or the provider's `date_timezone`) compares a bound with a time in the field's timezone instead of the application timezone, as PHP 1.26.7 does. A field in `Date::BROWSER_TIMEZONE` keeps comparing in the application timezone, as PHP 1.26.8 does.
 * Calling `min` or `max` on a time field again replaces its `after_or_equal` or `before_or_equal` rule in place instead of adding a second one, as PHP 1.26.7 does.
-* The parity fixture comes from PHP 1.26.7 and covers unreadable dates, bounds in the field's timezone and time bounds set twice.
+* The parity fixture comes from PHP 1.26.8 and covers unreadable dates, bounds in the field's timezone and in the browser timezone, and time bounds set twice.
 
 ## 0.1.1 - 2026-12-04
 * The crate metadata and the README link to the public GitHub repositories instead of the private GitLab ones, ahead of the first release on crates.io.

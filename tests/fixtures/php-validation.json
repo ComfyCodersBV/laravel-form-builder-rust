@@ -648,6 +648,9 @@
             "dst_gap_at": [],
             "loose_bound_at": [
                 "date_bounds"
+            ],
+            "browser_at": [
+                "date_bounds"
             ]
         },
         "attributes": {},
@@ -751,6 +754,9 @@
                     ],
                     "loose_bound_at": [
                         "The loose bound at must be on or after 2026-10-12 9:00."
+                    ],
+                    "browser_at": [
+                        "The browser at must be on or after 2026-10-12 09:00."
                     ]
                 }
             },
@@ -759,6 +765,9 @@
                 "errors": {
                     "published_on": [
                         "The published on field must be a valid date."
+                    ],
+                    "browser_at": [
+                        "The browser at must be on or after 2026-10-12 09:00."
                     ]
                 }
             },
@@ -949,6 +958,9 @@
             "dst_gap_at": [],
             "loose_bound_at": [
                 "date_bounds"
+            ],
+            "browser_at": [
+                "date_bounds"
             ]
         },
         "attributes": {
@@ -1058,6 +1070,9 @@
                     ],
                     "loose_bound_at": [
                         "Loose bound at moet op of na 2026-10-12 9:00 liggen."
+                    ],
+                    "browser_at": [
+                        "Browser at moet op of na 2026-10-12 09:00 liggen."
                     ]
                 }
             },

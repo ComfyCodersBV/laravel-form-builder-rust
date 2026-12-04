@@ -1986,6 +1986,16 @@
                 "type": "date",
                 "enableTime": true,
                 "minDate": "2026-10-12 9:00"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "browser_at",
+                "rules": [],
+                "type": "date",
+                "enableTime": true,
+                "minDate": "2026-10-12 09:00"
             }
         ],
         "formClass": [],
@@ -2306,6 +2316,22 @@
                 "type": "date",
                 "enableTime": true,
                 "minDate": "2026-10-12 9:00",
+                "format": "DD-MM-YYYY",
+                "weekNumbers": true,
+                "markedDatesUrl": "/calendar/marked",
+                "weekStartsOn": 0,
+                "timezone": "browser",
+                "serverTimezone": "Europe/Amsterdam"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "browser_at",
+                "rules": [],
+                "type": "date",
+                "enableTime": true,
+                "minDate": "2026-10-12 09:00",
                 "format": "DD-MM-YYYY",
                 "weekNumbers": true,
                 "markedDatesUrl": "/calendar/marked",

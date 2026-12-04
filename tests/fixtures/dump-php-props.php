@@ -442,6 +442,7 @@ function datesForm(): FormConfig
         DateTime::make('dst_at')->timezone('Europe/Amsterdam')->minDate('2026-10-25 02:30')->validateBounds(),
         DateTime::make('dst_gap_at')->timezone('Europe/Amsterdam'),
         DateTime::make('loose_bound_at')->minDate('2026-10-12 9:00')->validateBounds(),
+        DateTime::make('browser_at')->minDate('2026-10-12 09:00')->validateBounds(),
     ]);
 }
 

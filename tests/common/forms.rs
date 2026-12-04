@@ -359,6 +359,11 @@ pub fn dates() -> FormConfig {
             .min_date("2026-10-12 9:00")
             .validate_bounds(true),
     )
+    .field(
+        DateTime::make("browser_at")
+            .min_date("2026-10-12 09:00")
+            .validate_bounds(true),
+    )
 }
 
 pub fn times() -> FormConfig {
