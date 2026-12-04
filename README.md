@@ -2,6 +2,8 @@
 
 A [Laravel Rust](https://laravel.com/rust/docs) port of [`tranquil-tools/laravel-form-builder`](https://github.com/ComfyCodersBV/laravel-form-builder). Define a form in Rust: its fields, their options and the form options. The crate turns it into the same Inertia props as the PHP package, so the unchanged Vue renderer [`laravel-vue-form-builder`](https://github.com/ComfyCodersBV/laravel-vue-form-builder) displays it.
 
+The documentation is on [docs.comfycoders.nl](https://docs.comfycoders.nl/laravel-crud-builder-rust/v1/form-builder/index).
+
 ## Installation
 
 ```shell

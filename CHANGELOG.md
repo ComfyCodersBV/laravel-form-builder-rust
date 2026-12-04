@@ -2,6 +2,9 @@
 
 All notable changes to `tranquil-tools-form-builder` will be documented in this file.
 
+## 0.1.2 - 2026-12-04
+* The README links to the docs on docs.comfycoders.nl.
+
 ## 0.1.1 - 2026-12-04
 * The crate metadata and the README link to the public GitHub repositories instead of the private GitLab ones, ahead of the first release on crates.io.
 
