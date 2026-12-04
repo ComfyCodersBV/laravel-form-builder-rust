@@ -260,10 +260,11 @@ Without arguments it overwrites `tests/fixtures/php-props.json` and `tests/fixtu
 
 ## Demo
 
-`demo/` is a Laravel Rust + Inertia + Vue app. It shows two forms from `demo/src/forms.rs`, the same definitions the parity test uses:
+`demo/` is a Laravel Rust + Inertia + Vue app. It shows three forms from `demo/src/forms.rs`, the same definitions the parity test uses:
 
 - The profile form at `/profile`, in sections, with a city select that depends on the country, a tags field, and a public profile section that only shows while the profile is public, with a required website, an hourly rate as a money field and an email signature as a wysiwyg field.
 - The booking form at `/booking`, a wizard in steps that checks each step on the server with `validate_steps`. The page passes `remember` to `<Form>`, so the values and the step, kept in the url as `?step=who`, survive a refresh. The extras step only shows for a stay of a week or more.
+- The shipment form at `/shipment`, with a required PDF manifest, photos as a files field and barrels as a repeater. A barrel asks for its weight only when it is full. Save validates the uploaded files with `validate_with_files`.
 
 The demo needs `laravel-vue-form-builder` as a sibling checkout of this repository:
 
@@ -279,7 +280,7 @@ npx vite build
 cargo run -- serve
 ```
 
-Then open `http://127.0.0.1:8000/profile` or `http://127.0.0.1:8000/booking`. Save validates the form: invalid values come back with their messages under the fields, valid values redirect back to the form.
+Then open `http://127.0.0.1:8000/profile`, `http://127.0.0.1:8000/booking` or `http://127.0.0.1:8000/shipment`. Save validates the form: invalid values come back with their messages under the fields, valid values redirect back to the form.
 
 ## Releasing
 
