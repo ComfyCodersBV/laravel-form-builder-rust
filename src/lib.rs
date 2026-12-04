@@ -10,6 +10,7 @@ mod money;
 mod naming;
 mod option;
 mod php;
+mod precognition;
 mod provider;
 mod query;
 mod rule;
@@ -20,8 +21,8 @@ mod validation;
 pub use date::{AvailableDate, DateBounds, DisabledDate, MarkedDate};
 pub use error::Error;
 pub use field::{
-    Autocomplete, Checkable, Choice, DatePicker, Field, FormField, Inline, NumberValue, TextInput,
-    Textfield, kind,
+    Autocomplete, Checkable, Choice, Container, DatePicker, Field, FormField, Inline, NumberValue,
+    TextInput, Textfield, kind,
 };
 pub use form::{FormConfig, FormDefinition, RESERVED_FIELD_NAMES};
 pub use money::MoneyBounds;
@@ -46,7 +47,9 @@ pub type Number = Field<kind::Number>;
 pub type Password = Field<kind::Password>;
 pub type Radio = Field<kind::Radio>;
 pub type Radios = Field<kind::Radio>;
+pub type Section = Field<kind::Section>;
 pub type Select = Field<kind::Select>;
+pub type Step = Field<kind::Step>;
 pub type Tags = Field<kind::Tags>;
 pub type Text = Field<kind::Text>;
 pub type Textarea = Field<kind::Textarea>;

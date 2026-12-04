@@ -7,6 +7,7 @@ mod money;
 mod number;
 mod plain;
 mod radio;
+mod section;
 mod select;
 mod tags;
 mod text;
@@ -18,7 +19,8 @@ use std::marker::PhantomData;
 
 use serde_json::{Map, Value};
 
-use crate::condition::Visibility;
+use crate::condition::{ConditionChain, Visibility};
+use crate::form::upsert;
 use crate::html::escape;
 use crate::php::{empty_objects_as_lists, truthy};
 use crate::provider::FormSettings;
@@ -28,6 +30,7 @@ use date::DateOptions;
 use key_value::add_masked_key_pattern;
 use money::{MoneyOptions, normalize_money};
 use radio::radio_schema;
+use section::SectionOptions;
 use select::SelectOptions;
 use tags::{TagsOptions, normalize_tags};
 use time::{add_time_defaults, time_rules};
@@ -40,10 +43,12 @@ pub use date::DatePicker;
 pub(crate) use date::picker_timezone;
 pub use number::NumberValue;
 pub(crate) use radio::group_radios;
+pub use section::Container;
 pub(crate) use tags::split_tags;
 pub use text::{Autocomplete, TextInput, Textfield};
 
-pub(crate) const MAX_COLUMNS: u32 = 12;
+const MAX_COLUMNS: u32 = 12;
+const MAX_COLUMNS_BEFORE_FULL_GRID: u32 = 6;
 
 const VUE_DIRECTIVE_PREFIXES: [&str; 4] = ["@", ":", "v-on:", "v-bind:"];
 const COLUMN_WIDTH_UNITS: [&str; 5] = ["px", "rem", "em", "ch", "%"];
@@ -62,7 +67,9 @@ pub mod kind {
     pub struct Number;
     pub struct Password;
     pub struct Radio;
+    pub struct Section;
     pub struct Select;
+    pub struct Step;
     pub struct Tags;
     pub struct Text;
     pub struct Textarea;
@@ -96,7 +103,7 @@ impl FormField {
     }
 
     pub fn to_schema(&self, settings: &FormSettings) -> Map<String, Value> {
-        self.state.schema(settings, &[])
+        self.state.schema(settings, &ConditionChain::default())
     }
 }
 
@@ -112,6 +119,7 @@ pub(crate) enum Variant {
     Money(MoneyOptions),
     Wysiwyg(WysiwygOptions),
     Translatable(Box<TranslatableOptions>),
+    Section(SectionOptions),
 }
 
 #[derive(Debug, Clone)]
@@ -372,6 +380,10 @@ impl<K> Field<K> {
 
 impl FieldState {
     fn marks_required(&self, settings: &FormSettings) -> bool {
+        if self.children().is_some() {
+            return self.mark_required.unwrap_or(false);
+        }
+
         if !self.submits_value() {
             return false;
         }
@@ -396,8 +408,9 @@ impl FieldState {
     pub(crate) fn schema(
         &self,
         settings: &FormSettings,
-        inherited: &[Visibility],
+        chain: &ConditionChain,
     ) -> Map<String, Value> {
+        let inherited = chain.inherited(self);
         let mut schema = Map::new();
 
         schema.insert("condition".to_owned(), self.schema_condition(inherited));
@@ -422,7 +435,7 @@ impl FieldState {
 
         schema.insert("default".to_owned(), empty_objects_as_lists(&self.default));
         schema.insert("label".to_owned(), self.label.clone().into());
-        schema.insert("name".to_owned(), Value::String(self.name.clone()));
+        schema.insert("name".to_owned(), self.schema_name());
         let rules = self.field_rules(settings);
 
         schema.insert(
@@ -459,16 +472,48 @@ impl FieldState {
             Variant::Translatable(translatable) => {
                 translatable.extend_schema(&mut schema, settings);
             }
+            Variant::Section(section) => {
+                let fields = section
+                    .children
+                    .iter()
+                    .map(|child| child.state.schema(settings, chain))
+                    .collect();
+
+                schema.insert("fields".to_owned(), Value::Array(group_radios(fields)));
+            }
             _ => {}
         }
 
         schema
     }
+
+    fn schema_name(&self) -> Value {
+        if self.children().is_some() && self.name.is_empty() {
+            return Value::Null;
+        }
+
+        Value::String(self.name.clone())
+    }
+
+    pub(crate) fn children(&self) -> Option<&[FormField]> {
+        match &self.variant {
+            Variant::Section(section) => Some(&section.children),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn collect_states<'a>(&'a self, states: &mut Vec<&'a FieldState>) {
+        states.push(self);
+
+        for child in self.children().unwrap_or_default() {
+            child.state.collect_states(states);
+        }
+    }
 }
 
 impl FieldState {
     pub(crate) fn submits_value(&self) -> bool {
-        !matches!(self.variant, Variant::Display)
+        !matches!(self.variant, Variant::Display | Variant::Section(_))
     }
 
     pub(crate) fn field_rules(&self, settings: &FormSettings) -> Vec<FieldRule> {
@@ -593,10 +638,20 @@ impl FieldState {
 
     pub(crate) fn validation_rules(
         &self,
-        inherited: &[Visibility],
+        chain: &ConditionChain,
         settings: &FormSettings,
     ) -> Vec<(String, Vec<FieldRule>)> {
         let mut rules = Vec::new();
+
+        if let Some(children) = self.children() {
+            for child in children {
+                for (name, child_rules) in child.state.validation_rules(chain, settings) {
+                    upsert(&mut rules, name, child_rules);
+                }
+            }
+
+            return self.with_exclusions(rules, chain);
+        }
 
         if !self.submits_value() {
             return rules;
@@ -623,10 +678,18 @@ impl FieldState {
             rules.extend(translatable.nested_rules(&self.name, settings));
         }
 
+        self.with_exclusions(rules, chain)
+    }
+
+    fn with_exclusions(
+        &self,
+        rules: Vec<(String, Vec<FieldRule>)>,
+        chain: &ConditionChain,
+    ) -> Vec<(String, Vec<FieldRule>)> {
         let exclusions: Vec<FieldRule> = self
             .visible_when
             .iter()
-            .chain(inherited)
+            .chain(chain.inherited(self))
             .map(|visibility| FieldRule::exclude_unless(&visibility.field, &visibility.values))
             .collect();
 
@@ -700,6 +763,14 @@ impl FieldState {
 
         Value::String(expressions.join(" && "))
     }
+}
+
+pub(crate) fn normalize_columns(columns: u32) -> u32 {
+    if columns >= MAX_COLUMNS {
+        return MAX_COLUMNS;
+    }
+
+    columns.clamp(1, MAX_COLUMNS_BEFORE_FULL_GRID)
 }
 
 fn is_css_length(width: &str) -> bool {

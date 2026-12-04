@@ -187,6 +187,11 @@
             "email": [
                 "required"
             ],
+            "password": [],
+            "remove_password": [
+                "nullable",
+                "boolean"
+            ],
             "bio": [],
             "age": [
                 "nullable",
@@ -194,27 +199,20 @@
                 "min:0",
                 "max:150"
             ],
-            "password": [],
-            "remove_password": [
-                "nullable",
-                "boolean"
-            ],
-            "newsletter": [],
-            "public": [],
-            "favourite_colour": [],
-            "timezone": [],
             "birthday": [
                 "date_bounds"
             ],
-            "call_from": [
+            "favourite_colour": [],
+            "interests": [
                 "nullable",
-                "date_format:H:i",
-                "after_or_equal:08:00",
-                "before_or_equal:18:00"
+                "array",
+                "max:5"
             ],
-            "next_call_at": [
-                "available_date"
+            "interests.*": [
+                "string"
             ],
+            "newsletter": [],
+            "contact_by": [],
             "country": [
                 "required"
             ],
@@ -233,21 +231,31 @@
                     }
                 }
             ],
-            "contact_by": [],
-            "interests": [
+            "call_from": [
                 "nullable",
-                "array",
-                "max:5"
+                "date_format:H:i",
+                "after_or_equal:08:00",
+                "before_or_equal:18:00"
             ],
-            "interests.*": [
-                "string"
+            "next_call_at": [
+                "available_date"
+            ],
+            "public": [],
+            "website": [
+                "exclude_unless:public,true,1",
+                "required",
+                "max:100"
             ],
             "hourly_rate_cents": [
+                "exclude_unless:public,true,1",
                 "nullable",
                 "integer",
                 "money_bounds:1000,50000"
             ],
-            "signature": []
+            "signature": [
+                "exclude_unless:public,true,1"
+            ],
+            "timezone": []
         },
         "attributes": {
             "interests.*": "Interests"
@@ -274,24 +282,22 @@
                 "values": {
                     "name": "Ada Lovelace",
                     "email": "ada@example.com",
-                    "bio": "Hi",
-                    "age": 36,
                     "password": null,
                     "remove_password": "1",
-                    "newsletter": "1",
-                    "public": "0",
-                    "favourite_colour": "#000000",
-                    "timezone": "Europe/Amsterdam",
+                    "bio": "Hi",
+                    "age": 36,
                     "birthday": "1990-05-17",
-                    "call_from": "09:30",
-                    "next_call_at": "2026-12-07 10:00",
-                    "country": "be",
-                    "city": "bru",
+                    "favourite_colour": "#000000",
+                    "newsletter": "1",
                     "contact_by": [
                         "email"
                     ],
-                    "hourly_rate_cents": 2500,
-                    "signature": "<p><b>Ada</b></p>",
+                    "country": "be",
+                    "city": "bru",
+                    "call_from": "09:30",
+                    "next_call_at": "2026-12-07 10:00",
+                    "public": "0",
+                    "timezone": "Europe/Amsterdam",
                     "interests": [
                         "rust",
                         "laravel"
@@ -304,29 +310,26 @@
                     "name": [
                         "The name field must not be greater than 100 characters."
                     ],
-                    "age": [
-                        "The age field must be a number."
-                    ],
                     "remove_password": [
                         "The remove password field must be true or false."
                     ],
+                    "age": [
+                        "The age field must be a number."
+                    ],
                     "birthday": [
                         "The birthday must be on or after 1900-01-01."
+                    ],
+                    "interests": [
+                        "The interests field must not have more than 5 items."
+                    ],
+                    "city": [
+                        "The selected city is invalid."
                     ],
                     "call_from": [
                         "The call from field must be a date after or equal to 08:00."
                     ],
                     "next_call_at": [
                         "The next call at cannot be on that date."
-                    ],
-                    "city": [
-                        "The selected city is invalid."
-                    ],
-                    "interests": [
-                        "The interests field must not have more than 5 items."
-                    ],
-                    "hourly_rate_cents": [
-                        "The hourly rate cents must be at least €10.00."
                     ]
                 }
             },
@@ -336,6 +339,28 @@
                     "city": [
                         "The selected city is invalid."
                     ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "website": [
+                        "The website field is required."
+                    ],
+                    "hourly_rate_cents": [
+                        "The hourly rate cents must be at least €10.00."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "name": "Ada",
+                    "email": "ada@example.com",
+                    "country": "nl",
+                    "city": "ams",
+                    "public": true,
+                    "website": "https://ada.example",
+                    "signature": "<p>Ada</p>"
                 }
             }
         ]
@@ -349,6 +374,11 @@
             "email": [
                 "required"
             ],
+            "password": [],
+            "remove_password": [
+                "nullable",
+                "boolean"
+            ],
             "bio": [],
             "age": [
                 "nullable",
@@ -356,27 +386,20 @@
                 "min:0",
                 "max:150"
             ],
-            "password": [],
-            "remove_password": [
-                "nullable",
-                "boolean"
-            ],
-            "newsletter": [],
-            "public": [],
-            "favourite_colour": [],
-            "timezone": [],
             "birthday": [
                 "date_bounds"
             ],
-            "call_from": [
+            "favourite_colour": [],
+            "interests": [
                 "nullable",
-                "date_format:H:i",
-                "after_or_equal:08:00",
-                "before_or_equal:18:00"
+                "array",
+                "max:5"
             ],
-            "next_call_at": [
-                "available_date"
+            "interests.*": [
+                "string"
             ],
+            "newsletter": [],
+            "contact_by": [],
             "country": [
                 "required"
             ],
@@ -395,38 +418,49 @@
                     }
                 }
             ],
-            "contact_by": [],
-            "interests": [
+            "call_from": [
                 "nullable",
-                "array",
-                "max:5"
+                "date_format:H:i",
+                "after_or_equal:08:00",
+                "before_or_equal:18:00"
             ],
-            "interests.*": [
-                "string"
+            "next_call_at": [
+                "available_date"
+            ],
+            "public": [],
+            "website": [
+                "exclude_unless:public,true,1",
+                "required",
+                "max:100"
             ],
             "hourly_rate_cents": [
+                "exclude_unless:public,true,1",
                 "nullable",
                 "integer",
                 "money_bounds:1000,50000"
             ],
-            "signature": []
+            "signature": [
+                "exclude_unless:public,true,1"
+            ],
+            "timezone": []
         },
         "attributes": {
             "name": "Name",
             "email": "Email",
+            "password": "New password",
             "bio": "About you",
             "age": "Age",
-            "password": "New password",
-            "public": "Public profile",
-            "favourite_colour": "Favourite colour",
             "birthday": "Birthday",
-            "call_from": "Call me from",
-            "next_call_at": "Next call",
-            "country": "Country",
-            "city": "City",
-            "contact_by": "Contact me by",
+            "favourite_colour": "Favourite colour",
             "interests": "Interests",
             "interests.*": "Interests",
+            "contact_by": "Contact me by",
+            "country": "Country",
+            "city": "City",
+            "call_from": "Call me from",
+            "next_call_at": "Next call",
+            "public": "Public profile",
+            "website": "Website",
             "hourly_rate_cents": "Hourly rate",
             "signature": "Email signature"
         },
@@ -2178,6 +2212,363 @@
                     ],
                     "dinar": [
                         "Dinar moet minimaal KWD -2,500 zijn."
+                    ]
+                }
+            }
+        ]
+    },
+    "sections": {
+        "rules": {
+            "action": [
+                "required"
+            ],
+            "express": [],
+            "email": [
+                "required"
+            ],
+            "phone": [],
+            "city": [
+                "required"
+            ],
+            "database_credentials.host": [],
+            "courier": [
+                "exclude_unless:action,rebook",
+                "exclude_unless:express,true,1",
+                "exclude_unless:express,true,1",
+                "required"
+            ],
+            "reason": [
+                "exclude_unless:action,rebook",
+                "required",
+                "string",
+                "max:20"
+            ],
+            "plan": [
+                "exclude_unless:action,rebook",
+                "required"
+            ],
+            "cc": [
+                "exclude_unless:action,rebook",
+                "nullable",
+                "array"
+            ],
+            "cc.*": [
+                "exclude_unless:action,rebook",
+                "string",
+                "email:rfc"
+            ],
+            "tracking": [
+                "exclude_unless:courier,other",
+                "exclude_unless:action,rebook",
+                "exclude_unless:express,true,1",
+                "required"
+            ],
+            "after_reason": [
+                "exclude_unless:reason,late",
+                "exclude_unless:action,rebook",
+                "required"
+            ]
+        },
+        "attributes": {
+            "cc.*": "CC"
+        },
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "action": [
+                        "The action field is required."
+                    ],
+                    "email": [
+                        "The email field is required."
+                    ],
+                    "city": [
+                        "The city field is required."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "action": "return",
+                    "express": "1",
+                    "email": "ada@example.com",
+                    "city": "Paris"
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "plan": [
+                        "The plan field is required."
+                    ],
+                    "tracking": [
+                        "The tracking field is required."
+                    ],
+                    "after_reason": [
+                        "The after reason field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "cc.1": [
+                        "The CC field must be a valid email address."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "action": "rebook",
+                    "express": "1",
+                    "email": "ada@example.com",
+                    "phone": "0612345678",
+                    "city": "Paris",
+                    "courier": "dhl",
+                    "reason": "late",
+                    "plan": "starter",
+                    "after_reason": "stuck",
+                    "cc": [
+                        "jane@example.com"
+                    ]
+                }
+            }
+        ]
+    },
+    "themed_sections": {
+        "rules": {
+            "action": [
+                "required"
+            ],
+            "express": [],
+            "email": [
+                "required"
+            ],
+            "phone": [],
+            "city": [
+                "required"
+            ],
+            "database_credentials.host": [],
+            "courier": [
+                "exclude_unless:action,rebook",
+                "exclude_unless:express,true,1",
+                "exclude_unless:express,true,1",
+                "required"
+            ],
+            "reason": [
+                "exclude_unless:action,rebook",
+                "required",
+                "string",
+                "max:20"
+            ],
+            "plan": [
+                "exclude_unless:action,rebook",
+                "required"
+            ],
+            "cc": [
+                "exclude_unless:action,rebook",
+                "nullable",
+                "array"
+            ],
+            "cc.*": [
+                "exclude_unless:action,rebook",
+                "string",
+                "email:rfc"
+            ],
+            "tracking": [
+                "exclude_unless:courier,other",
+                "exclude_unless:action,rebook",
+                "exclude_unless:express,true,1",
+                "required"
+            ],
+            "after_reason": [
+                "exclude_unless:reason,late",
+                "exclude_unless:action,rebook",
+                "required"
+            ]
+        },
+        "attributes": {
+            "express": "Express",
+            "email": "E-mail",
+            "city": "City",
+            "reason": "Reason",
+            "cc": "CC",
+            "cc.*": "CC"
+        },
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "action": [
+                        "The action field is required."
+                    ],
+                    "email": [
+                        "The E-mail field is required."
+                    ],
+                    "city": [
+                        "The City field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "plan": [
+                        "The plan field is required."
+                    ],
+                    "tracking": [
+                        "The tracking field is required."
+                    ],
+                    "after_reason": [
+                        "The after reason field is required."
+                    ]
+                }
+            }
+        ]
+    },
+    "steps": {
+        "rules": {
+            "date": [
+                "required"
+            ],
+            "kind": [
+                "required"
+            ],
+            "name": [
+                "required"
+            ],
+            "email": [
+                "required",
+                "email"
+            ],
+            "nights": [
+                "exclude_unless:kind,week",
+                "required",
+                "nullable",
+                "numeric",
+                "min:1"
+            ],
+            "notes": []
+        },
+        "attributes": {},
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "date": [
+                        "The date field is required."
+                    ],
+                    "kind": [
+                        "The kind field is required."
+                    ],
+                    "name": [
+                        "The name field is required."
+                    ],
+                    "email": [
+                        "The email field is required."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "date": "2026-12-04",
+                    "kind": "day",
+                    "name": "Ada",
+                    "email": "ada@example.com"
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "email": [
+                        "The email field must be a valid email address."
+                    ],
+                    "nights": [
+                        "The nights field must be at least 1."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "date": "2026-12-04",
+                    "kind": "week",
+                    "name": "Ada",
+                    "email": "ada@example.com",
+                    "nights": "3",
+                    "notes": "Late arrival"
+                }
+            }
+        ]
+    },
+    "booking": {
+        "rules": {
+            "arrival": [
+                "required"
+            ],
+            "stay": [
+                "required"
+            ],
+            "guest": [
+                "required"
+            ],
+            "guest_email": [
+                "required",
+                "email"
+            ],
+            "nights": [
+                "exclude_unless:stay,week",
+                "required",
+                "nullable",
+                "numeric",
+                "min:7"
+            ],
+            "notes": [],
+            "terms": [
+                "accepted"
+            ]
+        },
+        "attributes": {},
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "arrival": [
+                        "The arrival field is required."
+                    ],
+                    "stay": [
+                        "The stay field is required."
+                    ],
+                    "guest": [
+                        "The guest field is required."
+                    ],
+                    "guest_email": [
+                        "The guest email field is required."
+                    ],
+                    "terms": [
+                        "The terms field must be accepted."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "arrival": "2026-12-24",
+                    "stay": "night",
+                    "guest": "Ada",
+                    "guest_email": "ada@example.com",
+                    "terms": "1"
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "guest_email": [
+                        "The guest email field must be a valid email address."
+                    ],
+                    "nights": [
+                        "The nights field must be at least 7."
+                    ],
+                    "terms": [
+                        "The terms field must be accepted."
                     ]
                 }
             }

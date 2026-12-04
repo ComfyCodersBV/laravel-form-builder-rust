@@ -73,6 +73,7 @@ pub(crate) fn validator(
 
     for (name, label) in attributes {
         validator = match entries_of(name) {
+            Some(_) if !rules.iter().any(|(kept, _)| kept == name) => validator,
             Some(list) => validator.item_label(list, label.as_str()),
             None => validator.label(name.as_str(), label.as_str()),
         };

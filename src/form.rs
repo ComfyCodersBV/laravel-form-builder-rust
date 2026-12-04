@@ -5,18 +5,17 @@ use laravel::validation::ValidationError;
 use serde::Serialize;
 use serde_json::{Map, Value};
 
-use crate::condition::inherited_visibility;
+use crate::condition::ConditionChain;
 use crate::data;
-use crate::field::{FieldState, FormField, MAX_COLUMNS, group_radios};
+use crate::field::{FieldState, FormField, group_radios, normalize_columns};
 use crate::naming::{snake_case, type_basename};
 use crate::php::empty_objects_as_lists;
+use crate::precognition::Precognition;
 use crate::provider::FormSettings;
 use crate::query::parse_query;
 use crate::rule::FieldRule;
 use crate::validation::{definition, failure, validated_values};
 use crate::{Error, Result, SCHEMA_VERSION};
-
-const MAX_COLUMNS_BEFORE_FULL_GRID: u32 = 6;
 
 pub const RESERVED_FIELD_NAMES: [&str; 44] = [
     "__remember",
@@ -279,12 +278,12 @@ impl FormConfig {
     pub fn get_rules(&self, settings: &FormSettings) -> Result<Vec<(String, Vec<FieldRule>)>> {
         self.guard_against_field_problems(settings)?;
 
-        let fields: Vec<&FieldState> = self.field_states().collect();
-        let inherited = inherited_visibility(&fields);
+        let fields = self.top_level_states();
+        let chain = ConditionChain::apply(&fields);
         let mut rules = Vec::new();
 
-        for (field, inherited) in fields.iter().zip(&inherited) {
-            for (name, field_rules) in field.validation_rules(inherited, settings) {
+        for field in fields {
+            for (name, field_rules) in field.validation_rules(&chain, settings) {
                 upsert(&mut rules, name, field_rules);
             }
         }
@@ -320,15 +319,32 @@ impl FormConfig {
     ) -> std::result::Result<Map<String, Value>, ValidationError> {
         let input: Map<String, Value> = request.parse().map_err(ValidationError::Failed)?;
         let settings = FormSettings::current().await;
+        let precognition = Precognition::of(request);
+        let result = self
+            .validate_only(&input, &settings, |name| {
+                precognition
+                    .as_ref()
+                    .is_none_or(|precognition| precognition.validates(name))
+            })
+            .await;
 
-        match (
-            self.validate_input(&input, &settings).await,
-            &self.error_bag,
-        ) {
+        let result = match (result, &self.error_bag) {
             (Err(ValidationError::Invalid(errors)), Some(bag)) => {
                 Err(ValidationError::Invalid(errors.for_form(bag.clone())))
             }
             (result, _) => result,
+        };
+
+        if precognition.is_none() {
+            return result;
+        }
+
+        match result {
+            Ok(_) => Err(ValidationError::Failed(Precognition::success())),
+            Err(ValidationError::Invalid(errors)) => {
+                Err(ValidationError::Failed(Precognition::invalid(errors)))
+            }
+            Err(failed) => Err(failed),
         }
     }
 
@@ -344,11 +360,23 @@ impl FormConfig {
         input: &Map<String, Value>,
         settings: &FormSettings,
     ) -> std::result::Result<Map<String, Value>, ValidationError> {
+        self.validate_only(input, settings, |_| true).await
+    }
+
+    async fn validate_only(
+        &self,
+        input: &Map<String, Value>,
+        settings: &FormSettings,
+        validates: impl Fn(&str) -> bool,
+    ) -> std::result::Result<Map<String, Value>, ValidationError> {
         if self.has_date_fields() {
             definition(settings.check())?;
         }
 
-        let rules = definition(self.get_rules(settings))?;
+        let rules = definition(self.get_rules(settings))?
+            .into_iter()
+            .filter(|(name, _)| validates(name))
+            .collect();
         let mut values = validated_values(
             rules,
             &self.get_attributes(settings),
@@ -407,16 +435,15 @@ impl FormConfig {
         props.insert("id".to_owned(), self.id.clone().into());
         props.insert("action".to_owned(), self.action.clone().into());
         props.insert("defaults".to_owned(), Value::Object(self.defaults(query)));
-        let fields: Vec<&FieldState> = self.field_states().collect();
-        let inherited = inherited_visibility(&fields);
+        let fields = self.top_level_states();
+        let chain = ConditionChain::apply(&fields);
 
         props.insert(
             "fields".to_owned(),
             Value::Array(group_radios(
                 fields
                     .iter()
-                    .zip(&inherited)
-                    .map(|(field, inherited)| field.schema(settings, inherited))
+                    .map(|field| field.schema(settings, &chain))
                     .collect(),
             )),
         );
@@ -453,20 +480,33 @@ impl FormConfig {
     }
 
     fn has_date_fields(&self) -> bool {
-        self.field_states().any(FieldState::uses_dates)
+        self.field_states().into_iter().any(FieldState::uses_dates)
     }
 
-    fn field_states(&self) -> impl Iterator<Item = &FieldState> {
-        self.fields.iter().map(|field| &field.state)
+    fn top_level_states(&self) -> Vec<&FieldState> {
+        self.fields.iter().map(|field| &field.state).collect()
+    }
+
+    fn field_states(&self) -> Vec<&FieldState> {
+        let mut states = Vec::new();
+
+        for field in &self.fields {
+            field.state.collect_states(&mut states);
+        }
+
+        states
     }
 
     fn value_states(&self) -> impl Iterator<Item = &FieldState> {
-        self.field_states().filter(|field| field.submits_value())
+        self.field_states()
+            .into_iter()
+            .filter(|field| field.submits_value())
     }
 
     fn guard_against_field_problems(&self, settings: &FormSettings) -> Result<()> {
         match self
             .field_states()
+            .into_iter()
             .find_map(|field| field.definition_problem(settings))
         {
             Some(problem) => Err(Error::Definition(problem)),
@@ -568,17 +608,9 @@ fn requests_removal(value: &Value) -> bool {
     }
 }
 
-fn upsert<T>(entries: &mut Vec<(String, T)>, name: String, value: T) {
+pub(crate) fn upsert<T>(entries: &mut Vec<(String, T)>, name: String, value: T) {
     match entries.iter_mut().find(|(existing, _)| *existing == name) {
         Some(entry) => entry.1 = value,
         None => entries.push((name, value)),
     }
-}
-
-fn normalize_columns(columns: u32) -> u32 {
-    if columns >= MAX_COLUMNS {
-        return MAX_COLUMNS;
-    }
-
-    columns.clamp(1, MAX_COLUMNS_BEFORE_FULL_GRID)
 }

@@ -541,75 +541,250 @@
             {
                 "condition": null,
                 "default": null,
-                "label": "Name",
-                "name": "name",
-                "rules": [
-                    "required",
-                    "max:100"
-                ],
-                "type": "text",
-                "markRequired": true,
-                "maxlength": 100
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "Email",
-                "name": "email",
-                "rules": [
-                    "required"
-                ],
-                "type": "email",
-                "markRequired": true
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "About you",
-                "name": "bio",
+                "label": null,
+                "name": "account",
                 "rules": [],
-                "type": "textarea",
-                "rows": 4,
-                "help": "Shown on your public profile.",
-                "columnSpan": "full"
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "Age",
-                "name": "age",
-                "rules": [
-                    "nullable",
-                    "numeric",
-                    "min:0",
-                    "max:150"
-                ],
-                "type": "number",
-                "min": 0,
-                "max": 150,
-                "decrementLabel": "Decrease",
-                "incrementLabel": "Increase"
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "New password",
-                "name": "password",
-                "rules": [],
-                "type": "password",
-                "stored": true,
-                "removeFlag": "remove_password"
+                "type": "section",
+                "title": "Account",
+                "columns": 2,
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Name",
+                        "name": "name",
+                        "rules": [
+                            "required",
+                            "max:100"
+                        ],
+                        "type": "text",
+                        "markRequired": true,
+                        "maxlength": 100
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Email",
+                        "name": "email",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "email",
+                        "markRequired": true
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "New password",
+                        "name": "password",
+                        "rules": [],
+                        "type": "password",
+                        "stored": true,
+                        "removeFlag": "remove_password"
+                    }
+                ]
             },
             {
                 "condition": null,
                 "default": null,
                 "label": null,
-                "name": "newsletter",
+                "name": "about",
                 "rules": [],
-                "type": "checkbox",
-                "value": "1",
-                "falseValue": "0",
-                "checkboxLabel": "Send me the newsletter"
+                "type": "section",
+                "title": "About you",
+                "columns": 2,
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "About you",
+                        "name": "bio",
+                        "rules": [],
+                        "type": "textarea",
+                        "rows": 4,
+                        "help": "Shown on your public profile.",
+                        "columnSpan": "full"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Age",
+                        "name": "age",
+                        "rules": [
+                            "nullable",
+                            "numeric",
+                            "min:0",
+                            "max:150"
+                        ],
+                        "type": "number",
+                        "min": 0,
+                        "max": 150,
+                        "decrementLabel": "Decrease",
+                        "incrementLabel": "Increase"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Birthday",
+                        "name": "birthday",
+                        "rules": [],
+                        "type": "date",
+                        "minDate": "1900-01-01",
+                        "maxDate": "2026-12-31"
+                    },
+                    {
+                        "condition": null,
+                        "default": "#4f46e5",
+                        "label": "Favourite colour",
+                        "name": "favourite_colour",
+                        "rules": [],
+                        "type": "color"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Interests",
+                        "name": "interests",
+                        "rules": [
+                            "nullable",
+                            "array",
+                            "max:5"
+                        ],
+                        "type": "tags",
+                        "max": 5,
+                        "columnSpan": "full"
+                    }
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "contact",
+                "rules": [],
+                "type": "section",
+                "title": "Contact",
+                "description": "How and when we may reach you.",
+                "columns": 2,
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "newsletter",
+                        "rules": [],
+                        "type": "checkbox",
+                        "value": "1",
+                        "falseValue": "0",
+                        "checkboxLabel": "Send me the newsletter"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Contact me by",
+                        "name": "contact_by",
+                        "rules": [],
+                        "type": "checkboxes",
+                        "options": {
+                            "email": "Email",
+                            "phone": "Phone"
+                        },
+                        "inline": true
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Country",
+                        "name": "country",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "select",
+                        "markRequired": true,
+                        "options": {
+                            "nl": "Netherlands",
+                            "be": "Belgium"
+                        },
+                        "searchPlaceholder": "Search...",
+                        "noResultsLabel": "No results",
+                        "choosePlaceholder": "Choose an option",
+                        "optionOrder": [
+                            "nl",
+                            "be"
+                        ]
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "City",
+                        "name": "city",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "select",
+                        "markRequired": true,
+                        "searchPlaceholder": "Search...",
+                        "noResultsLabel": "No results",
+                        "choosePlaceholder": "Choose an option",
+                        "dependentOptions": {
+                            "field": "country",
+                            "options": {
+                                "nl": [
+                                    {
+                                        "id": "ams",
+                                        "name": "Amsterdam"
+                                    },
+                                    {
+                                        "id": "rtm",
+                                        "name": "Rotterdam"
+                                    }
+                                ],
+                                "be": [
+                                    {
+                                        "id": "bru",
+                                        "name": "Brussels"
+                                    },
+                                    {
+                                        "id": "lie",
+                                        "name": "Liège",
+                                        "disabled": true
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Call me from",
+                        "name": "call_from",
+                        "rules": [
+                            "nullable",
+                            "date_format:H:i",
+                            "after_or_equal:08:00",
+                            "before_or_equal:18:00"
+                        ],
+                        "type": "time",
+                        "min": "08:00",
+                        "max": "18:00",
+                        "step": 15,
+                        "clearable": true,
+                        "clearLabel": "Clear field"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Next call",
+                        "name": "next_call_at",
+                        "rules": [],
+                        "type": "date",
+                        "enableTime": true,
+                        "disabledWeekdays": [
+                            0,
+                            6
+                        ]
+                    }
+                ]
             },
             {
                 "condition": null,
@@ -622,12 +797,71 @@
                 "falseValue": "0"
             },
             {
-                "condition": null,
-                "default": "#4f46e5",
-                "label": "Favourite colour",
-                "name": "favourite_colour",
+                "condition": "!Array.isArray(form[\"public\"]) && [\"true\",\"1\"].includes(String(form[\"public\"] === '' ? null : (form[\"public\"] ?? null)))",
+                "when": {
+                    "field": "public",
+                    "values": [
+                        "true",
+                        "1"
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "public_profile",
                 "rules": [],
-                "type": "color"
+                "type": "section",
+                "title": "Public profile",
+                "columns": 2,
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Website",
+                        "name": "website",
+                        "rules": [
+                            "required",
+                            "max:100"
+                        ],
+                        "type": "text",
+                        "markRequired": true,
+                        "maxlength": 100
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Hourly rate",
+                        "name": "hourly_rate_cents",
+                        "rules": [
+                            "nullable",
+                            "integer"
+                        ],
+                        "type": "money",
+                        "currency": "EUR",
+                        "decimals": 2,
+                        "min": 1000,
+                        "max": 50000
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Email signature",
+                        "name": "signature",
+                        "rules": [],
+                        "type": "wysiwyg",
+                        "editor": "quill",
+                        "options": [],
+                        "columnSpan": "full",
+                        "profile": "email",
+                        "features": [
+                            "bold",
+                            "italic",
+                            "underline",
+                            "link",
+                            "list",
+                            "blockquote"
+                        ]
+                    }
+                ]
             },
             {
                 "condition": null,
@@ -636,171 +870,6 @@
                 "name": "timezone",
                 "rules": [],
                 "type": "hidden"
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "Birthday",
-                "name": "birthday",
-                "rules": [],
-                "type": "date",
-                "minDate": "1900-01-01",
-                "maxDate": "2026-12-31"
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "Call me from",
-                "name": "call_from",
-                "rules": [
-                    "nullable",
-                    "date_format:H:i",
-                    "after_or_equal:08:00",
-                    "before_or_equal:18:00"
-                ],
-                "type": "time",
-                "min": "08:00",
-                "max": "18:00",
-                "step": 15,
-                "clearable": true,
-                "clearLabel": "Clear field"
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "Next call",
-                "name": "next_call_at",
-                "rules": [],
-                "type": "date",
-                "enableTime": true,
-                "disabledWeekdays": [
-                    0,
-                    6
-                ]
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "Country",
-                "name": "country",
-                "rules": [
-                    "required"
-                ],
-                "type": "select",
-                "markRequired": true,
-                "options": {
-                    "nl": "Netherlands",
-                    "be": "Belgium"
-                },
-                "searchPlaceholder": "Search...",
-                "noResultsLabel": "No results",
-                "choosePlaceholder": "Choose an option",
-                "optionOrder": [
-                    "nl",
-                    "be"
-                ]
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "City",
-                "name": "city",
-                "rules": [
-                    "required"
-                ],
-                "type": "select",
-                "markRequired": true,
-                "searchPlaceholder": "Search...",
-                "noResultsLabel": "No results",
-                "choosePlaceholder": "Choose an option",
-                "dependentOptions": {
-                    "field": "country",
-                    "options": {
-                        "nl": [
-                            {
-                                "id": "ams",
-                                "name": "Amsterdam"
-                            },
-                            {
-                                "id": "rtm",
-                                "name": "Rotterdam"
-                            }
-                        ],
-                        "be": [
-                            {
-                                "id": "bru",
-                                "name": "Brussels"
-                            },
-                            {
-                                "id": "lie",
-                                "name": "Liège",
-                                "disabled": true
-                            }
-                        ]
-                    }
-                }
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "Contact me by",
-                "name": "contact_by",
-                "rules": [],
-                "type": "checkboxes",
-                "options": {
-                    "email": "Email",
-                    "phone": "Phone"
-                },
-                "inline": true
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "Interests",
-                "name": "interests",
-                "rules": [
-                    "nullable",
-                    "array",
-                    "max:5"
-                ],
-                "type": "tags",
-                "max": 5,
-                "columnSpan": "full"
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "Hourly rate",
-                "name": "hourly_rate_cents",
-                "rules": [
-                    "nullable",
-                    "integer"
-                ],
-                "type": "money",
-                "currency": "EUR",
-                "decimals": 2,
-                "min": 1000,
-                "max": 50000
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "Email signature",
-                "name": "signature",
-                "rules": [],
-                "type": "wysiwyg",
-                "editor": "quill",
-                "options": [],
-                "columnSpan": "full",
-                "profile": "email",
-                "features": [
-                    "bold",
-                    "italic",
-                    "underline",
-                    "link",
-                    "list",
-                    "blockquote"
-                ]
             }
         ],
         "formClass": [],
@@ -1134,73 +1203,256 @@
             {
                 "condition": null,
                 "default": null,
-                "label": "Name",
-                "name": "name",
-                "rules": [
-                    "required",
-                    "max:100"
-                ],
-                "type": "text",
-                "maxlength": 100
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "Email",
-                "name": "email",
-                "rules": [
-                    "required"
-                ],
-                "type": "email"
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "About you",
-                "name": "bio",
+                "label": null,
+                "name": "account",
                 "rules": [],
-                "type": "textarea",
-                "rows": 4,
-                "help": "Shown on your public profile.",
-                "columnSpan": "full"
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "Age",
-                "name": "age",
-                "rules": [
-                    "nullable",
-                    "numeric",
-                    "min:0",
-                    "max:150"
-                ],
-                "type": "number",
-                "min": 0,
-                "max": 150,
-                "decrementLabel": "Verlagen",
-                "incrementLabel": "Verhogen"
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "New password",
-                "name": "password",
-                "rules": [],
-                "type": "password",
-                "stored": true,
-                "removeFlag": "remove_password"
+                "type": "section",
+                "title": "Account",
+                "columns": 2,
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Name",
+                        "name": "name",
+                        "rules": [
+                            "required",
+                            "max:100"
+                        ],
+                        "type": "text",
+                        "maxlength": 100
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Email",
+                        "name": "email",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "email"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "New password",
+                        "name": "password",
+                        "rules": [],
+                        "type": "password",
+                        "stored": true,
+                        "removeFlag": "remove_password"
+                    }
+                ]
             },
             {
                 "condition": null,
                 "default": null,
                 "label": null,
-                "name": "newsletter",
+                "name": "about",
                 "rules": [],
-                "type": "checkbox",
-                "value": "1",
-                "falseValue": "0",
-                "checkboxLabel": "Send me the newsletter"
+                "type": "section",
+                "title": "About you",
+                "columns": 2,
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "About you",
+                        "name": "bio",
+                        "rules": [],
+                        "type": "textarea",
+                        "rows": 4,
+                        "help": "Shown on your public profile.",
+                        "columnSpan": "full"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Age",
+                        "name": "age",
+                        "rules": [
+                            "nullable",
+                            "numeric",
+                            "min:0",
+                            "max:150"
+                        ],
+                        "type": "number",
+                        "min": 0,
+                        "max": 150,
+                        "decrementLabel": "Verlagen",
+                        "incrementLabel": "Verhogen"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Birthday",
+                        "name": "birthday",
+                        "rules": [],
+                        "type": "date",
+                        "minDate": "1900-01-01",
+                        "maxDate": "2026-12-31",
+                        "format": "DD-MM-YYYY",
+                        "weekNumbers": true,
+                        "markedDatesUrl": "/calendar/marked",
+                        "weekStartsOn": 0
+                    },
+                    {
+                        "condition": null,
+                        "default": "#4f46e5",
+                        "label": "Favourite colour",
+                        "name": "favourite_colour",
+                        "rules": [],
+                        "type": "color"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Interests",
+                        "name": "interests",
+                        "rules": [
+                            "nullable",
+                            "array",
+                            "max:5"
+                        ],
+                        "type": "tags",
+                        "max": 5,
+                        "columnSpan": "full"
+                    }
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "contact",
+                "rules": [],
+                "type": "section",
+                "title": "Contact",
+                "description": "How and when we may reach you.",
+                "columns": 2,
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "newsletter",
+                        "rules": [],
+                        "type": "checkbox",
+                        "value": "1",
+                        "falseValue": "0",
+                        "checkboxLabel": "Send me the newsletter"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Contact me by",
+                        "name": "contact_by",
+                        "rules": [],
+                        "type": "checkboxes",
+                        "options": {
+                            "email": "Email",
+                            "phone": "Phone"
+                        },
+                        "inline": true
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Country",
+                        "name": "country",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "select",
+                        "options": {
+                            "nl": "Netherlands",
+                            "be": "Belgium"
+                        },
+                        "searchPlaceholder": "Zoeken...",
+                        "noResultsLabel": "Geen resultaten",
+                        "choosePlaceholder": "Kies een optie",
+                        "optionOrder": [
+                            "nl",
+                            "be"
+                        ]
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "City",
+                        "name": "city",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "select",
+                        "searchPlaceholder": "Zoeken...",
+                        "noResultsLabel": "Geen resultaten",
+                        "choosePlaceholder": "Kies een optie",
+                        "dependentOptions": {
+                            "field": "country",
+                            "options": {
+                                "nl": [
+                                    {
+                                        "id": "ams",
+                                        "name": "Amsterdam"
+                                    },
+                                    {
+                                        "id": "rtm",
+                                        "name": "Rotterdam"
+                                    }
+                                ],
+                                "be": [
+                                    {
+                                        "id": "bru",
+                                        "name": "Brussels"
+                                    },
+                                    {
+                                        "id": "lie",
+                                        "name": "Liège",
+                                        "disabled": true
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Call me from",
+                        "name": "call_from",
+                        "rules": [
+                            "nullable",
+                            "date_format:H:i",
+                            "after_or_equal:08:00",
+                            "before_or_equal:18:00"
+                        ],
+                        "type": "time",
+                        "min": "08:00",
+                        "max": "18:00",
+                        "step": 15,
+                        "clearable": true,
+                        "clearLabel": "Veld leegmaken"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Next call",
+                        "name": "next_call_at",
+                        "rules": [],
+                        "type": "date",
+                        "enableTime": true,
+                        "format": "DD-MM-YYYY",
+                        "disabledWeekdays": [
+                            0,
+                            6
+                        ],
+                        "weekNumbers": true,
+                        "markedDatesUrl": "/calendar/marked",
+                        "weekStartsOn": 0,
+                        "timezone": "browser",
+                        "serverTimezone": "Europe/Amsterdam"
+                    }
+                ]
             },
             {
                 "condition": null,
@@ -1213,12 +1465,66 @@
                 "falseValue": "0"
             },
             {
-                "condition": null,
-                "default": "#4f46e5",
-                "label": "Favourite colour",
-                "name": "favourite_colour",
+                "condition": "!Array.isArray(form[\"public\"]) && [\"true\",\"1\"].includes(String(form[\"public\"] === '' ? null : (form[\"public\"] ?? null)))",
+                "when": {
+                    "field": "public",
+                    "values": [
+                        "true",
+                        "1"
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "public_profile",
                 "rules": [],
-                "type": "color"
+                "type": "section",
+                "title": "Public profile",
+                "columns": 2,
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Website",
+                        "name": "website",
+                        "rules": [
+                            "required",
+                            "max:100"
+                        ],
+                        "type": "text",
+                        "maxlength": 100
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Hourly rate",
+                        "name": "hourly_rate_cents",
+                        "rules": [
+                            "nullable",
+                            "integer"
+                        ],
+                        "type": "money",
+                        "currency": "GBP",
+                        "decimals": 2,
+                        "min": 1000,
+                        "max": 50000
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Email signature",
+                        "name": "signature",
+                        "rules": [],
+                        "type": "wysiwyg",
+                        "editor": "trix",
+                        "options": [],
+                        "columnSpan": "full",
+                        "profile": "email",
+                        "features": [
+                            "bold",
+                            "link"
+                        ]
+                    }
+                ]
             },
             {
                 "condition": null,
@@ -1227,175 +1533,6 @@
                 "name": "timezone",
                 "rules": [],
                 "type": "hidden"
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "Birthday",
-                "name": "birthday",
-                "rules": [],
-                "type": "date",
-                "minDate": "1900-01-01",
-                "maxDate": "2026-12-31",
-                "format": "DD-MM-YYYY",
-                "weekNumbers": true,
-                "markedDatesUrl": "/calendar/marked",
-                "weekStartsOn": 0
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "Call me from",
-                "name": "call_from",
-                "rules": [
-                    "nullable",
-                    "date_format:H:i",
-                    "after_or_equal:08:00",
-                    "before_or_equal:18:00"
-                ],
-                "type": "time",
-                "min": "08:00",
-                "max": "18:00",
-                "step": 15,
-                "clearable": true,
-                "clearLabel": "Veld leegmaken"
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "Next call",
-                "name": "next_call_at",
-                "rules": [],
-                "type": "date",
-                "enableTime": true,
-                "format": "DD-MM-YYYY",
-                "disabledWeekdays": [
-                    0,
-                    6
-                ],
-                "weekNumbers": true,
-                "markedDatesUrl": "/calendar/marked",
-                "weekStartsOn": 0,
-                "timezone": "browser",
-                "serverTimezone": "Europe/Amsterdam"
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "Country",
-                "name": "country",
-                "rules": [
-                    "required"
-                ],
-                "type": "select",
-                "options": {
-                    "nl": "Netherlands",
-                    "be": "Belgium"
-                },
-                "searchPlaceholder": "Zoeken...",
-                "noResultsLabel": "Geen resultaten",
-                "choosePlaceholder": "Kies een optie",
-                "optionOrder": [
-                    "nl",
-                    "be"
-                ]
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "City",
-                "name": "city",
-                "rules": [
-                    "required"
-                ],
-                "type": "select",
-                "searchPlaceholder": "Zoeken...",
-                "noResultsLabel": "Geen resultaten",
-                "choosePlaceholder": "Kies een optie",
-                "dependentOptions": {
-                    "field": "country",
-                    "options": {
-                        "nl": [
-                            {
-                                "id": "ams",
-                                "name": "Amsterdam"
-                            },
-                            {
-                                "id": "rtm",
-                                "name": "Rotterdam"
-                            }
-                        ],
-                        "be": [
-                            {
-                                "id": "bru",
-                                "name": "Brussels"
-                            },
-                            {
-                                "id": "lie",
-                                "name": "Liège",
-                                "disabled": true
-                            }
-                        ]
-                    }
-                }
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "Contact me by",
-                "name": "contact_by",
-                "rules": [],
-                "type": "checkboxes",
-                "options": {
-                    "email": "Email",
-                    "phone": "Phone"
-                },
-                "inline": true
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "Interests",
-                "name": "interests",
-                "rules": [
-                    "nullable",
-                    "array",
-                    "max:5"
-                ],
-                "type": "tags",
-                "max": 5,
-                "columnSpan": "full"
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "Hourly rate",
-                "name": "hourly_rate_cents",
-                "rules": [
-                    "nullable",
-                    "integer"
-                ],
-                "type": "money",
-                "currency": "GBP",
-                "decimals": 2,
-                "min": 1000,
-                "max": 50000
-            },
-            {
-                "condition": null,
-                "default": null,
-                "label": "Email signature",
-                "name": "signature",
-                "rules": [],
-                "type": "wysiwyg",
-                "editor": "trix",
-                "options": [],
-                "columnSpan": "full",
-                "profile": "email",
-                "features": [
-                    "bold",
-                    "link"
-                ]
             }
         ],
         "formClass": [],
@@ -4806,5 +4943,868 @@
         "resetOnSuccess": false,
         "submitOnChange": false,
         "validateSteps": false
+    },
+    "sections": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {
+            "database_credentials": {
+                "host": "db.internal"
+            },
+            "database_credentials.host": "db.internal"
+        },
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "action",
+                "rules": [
+                    "required"
+                ],
+                "type": "radio",
+                "markRequired": true,
+                "options": {
+                    "rebook": "Rebook",
+                    "return": "Return"
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Express",
+                "name": "express",
+                "rules": [],
+                "type": "checkbox",
+                "value": "1",
+                "falseValue": "0"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": null,
+                "rules": [],
+                "type": "section",
+                "title": "Contact",
+                "description": "How we &lt;reach&gt; you",
+                "columns": 3,
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "E-mail",
+                        "name": "email",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "text",
+                        "markRequired": true,
+                        "columnSpan": 2
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "phone",
+                        "rules": [],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "address",
+                        "rules": [],
+                        "type": "section",
+                        "columns": 1,
+                        "description": "<b>Where</b>",
+                        "fields": [
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": "City",
+                                "name": "city",
+                                "rules": [
+                                    "required"
+                                ],
+                                "type": "text",
+                                "markRequired": true
+                            },
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": null,
+                                "name": "database_credentials.host",
+                                "rules": [],
+                                "type": "text"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "condition": "!Array.isArray(form[\"action\"]) && [\"rebook\"].includes(String(form[\"action\"] === '' ? null : (form[\"action\"] ?? null)))",
+                "when": {
+                    "field": "action",
+                    "values": [
+                        "rebook"
+                    ]
+                },
+                "default": null,
+                "label": "Rebooking",
+                "name": "rebooking",
+                "rules": [],
+                "type": "section",
+                "markRequired": true,
+                "className": "border",
+                "fields": [
+                    {
+                        "condition": "!Array.isArray(form[\"express\"]) && [\"true\",\"1\"].includes(String(form[\"express\"] === '' ? null : (form[\"express\"] ?? null)))",
+                        "when": {
+                            "field": "express",
+                            "values": [
+                                "true",
+                                "1"
+                            ]
+                        },
+                        "default": null,
+                        "label": null,
+                        "name": null,
+                        "rules": [],
+                        "type": "section",
+                        "fields": [
+                            {
+                                "condition": "!Array.isArray(form[\"express\"]) && [\"true\",\"1\"].includes(String(form[\"express\"] === '' ? null : (form[\"express\"] ?? null)))",
+                                "when": {
+                                    "field": "express",
+                                    "values": [
+                                        "true",
+                                        "1"
+                                    ]
+                                },
+                                "default": null,
+                                "label": null,
+                                "name": "courier",
+                                "rules": [
+                                    "required"
+                                ],
+                                "type": "text",
+                                "markRequired": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Reason",
+                        "name": "reason",
+                        "rules": [
+                            "required",
+                            "string",
+                            "max:20"
+                        ],
+                        "type": "text",
+                        "markRequired": true
+                    },
+                    {
+                        "type": "radios",
+                        "name": "plan",
+                        "label": null,
+                        "inline": false,
+                        "options": [
+                            {
+                                "value": "starter",
+                                "label": "Starter"
+                            },
+                            {
+                                "value": "pro",
+                                "label": "Pro"
+                            }
+                        ]
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "CC",
+                        "name": "cc",
+                        "rules": [
+                            "nullable",
+                            "array"
+                        ],
+                        "type": "tags",
+                        "emails": true
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "note",
+                        "rules": [],
+                        "type": "display",
+                        "content": "Rebooking costs extra"
+                    }
+                ]
+            },
+            {
+                "condition": "!Array.isArray(form[\"courier\"]) && [\"other\"].includes(String(form[\"courier\"] === '' ? null : (form[\"courier\"] ?? null))) && !Array.isArray(form[\"action\"]) && [\"rebook\"].includes(String(form[\"action\"] === '' ? null : (form[\"action\"] ?? null))) && !Array.isArray(form[\"express\"]) && [\"true\",\"1\"].includes(String(form[\"express\"] === '' ? null : (form[\"express\"] ?? null)))",
+                "when": {
+                    "field": "courier",
+                    "values": [
+                        "other"
+                    ],
+                    "also": [
+                        {
+                            "field": "action",
+                            "values": [
+                                "rebook"
+                            ]
+                        },
+                        {
+                            "field": "express",
+                            "values": [
+                                "true",
+                                "1"
+                            ]
+                        }
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "tracking",
+                "rules": [
+                    "required"
+                ],
+                "type": "text",
+                "markRequired": true
+            },
+            {
+                "condition": "!Array.isArray(form[\"reason\"]) && [\"late\"].includes(String(form[\"reason\"] === '' ? null : (form[\"reason\"] ?? null))) && !Array.isArray(form[\"action\"]) && [\"rebook\"].includes(String(form[\"action\"] === '' ? null : (form[\"action\"] ?? null)))",
+                "when": {
+                    "field": "reason",
+                    "values": [
+                        "late"
+                    ],
+                    "also": [
+                        {
+                            "field": "action",
+                            "values": [
+                                "rebook"
+                            ]
+                        }
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "after_reason",
+                "rules": [
+                    "required"
+                ],
+                "type": "text",
+                "markRequired": true
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "empty",
+                "rules": [],
+                "type": "section",
+                "columns": 12,
+                "fields": []
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": [],
+        "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
+    },
+    "themed_sections": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {
+            "database_credentials": {
+                "host": "db.internal"
+            },
+            "database_credentials.host": "db.internal"
+        },
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "action",
+                "rules": [
+                    "required"
+                ],
+                "type": "radio",
+                "options": {
+                    "rebook": "Rebook",
+                    "return": "Return"
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Express",
+                "name": "express",
+                "rules": [],
+                "type": "checkbox",
+                "value": "1",
+                "falseValue": "0"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": null,
+                "rules": [],
+                "type": "section",
+                "title": "Contact",
+                "description": "How we &lt;reach&gt; you",
+                "columns": 3,
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "E-mail",
+                        "name": "email",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "text",
+                        "columnSpan": 2
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "phone",
+                        "rules": [],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "address",
+                        "rules": [],
+                        "type": "section",
+                        "columns": 1,
+                        "description": "<b>Where</b>",
+                        "fields": [
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": "City",
+                                "name": "city",
+                                "rules": [
+                                    "required"
+                                ],
+                                "type": "text"
+                            },
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": null,
+                                "name": "database_credentials.host",
+                                "rules": [],
+                                "type": "text"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "condition": "!Array.isArray(form[\"action\"]) && [\"rebook\"].includes(String(form[\"action\"] === '' ? null : (form[\"action\"] ?? null)))",
+                "when": {
+                    "field": "action",
+                    "values": [
+                        "rebook"
+                    ]
+                },
+                "default": null,
+                "label": "Rebooking",
+                "name": "rebooking",
+                "rules": [],
+                "type": "section",
+                "markRequired": true,
+                "className": "border",
+                "fields": [
+                    {
+                        "condition": "!Array.isArray(form[\"express\"]) && [\"true\",\"1\"].includes(String(form[\"express\"] === '' ? null : (form[\"express\"] ?? null)))",
+                        "when": {
+                            "field": "express",
+                            "values": [
+                                "true",
+                                "1"
+                            ]
+                        },
+                        "default": null,
+                        "label": null,
+                        "name": null,
+                        "rules": [],
+                        "type": "section",
+                        "fields": [
+                            {
+                                "condition": "!Array.isArray(form[\"express\"]) && [\"true\",\"1\"].includes(String(form[\"express\"] === '' ? null : (form[\"express\"] ?? null)))",
+                                "when": {
+                                    "field": "express",
+                                    "values": [
+                                        "true",
+                                        "1"
+                                    ]
+                                },
+                                "default": null,
+                                "label": null,
+                                "name": "courier",
+                                "rules": [
+                                    "required"
+                                ],
+                                "type": "text"
+                            }
+                        ]
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Reason",
+                        "name": "reason",
+                        "rules": [
+                            "required",
+                            "string",
+                            "max:20"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "type": "radios",
+                        "name": "plan",
+                        "label": null,
+                        "inline": false,
+                        "options": [
+                            {
+                                "value": "starter",
+                                "label": "Starter"
+                            },
+                            {
+                                "value": "pro",
+                                "label": "Pro"
+                            }
+                        ]
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "CC",
+                        "name": "cc",
+                        "rules": [
+                            "nullable",
+                            "array"
+                        ],
+                        "type": "tags",
+                        "emails": true
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "note",
+                        "rules": [],
+                        "type": "display",
+                        "content": "Rebooking costs extra"
+                    }
+                ]
+            },
+            {
+                "condition": "!Array.isArray(form[\"courier\"]) && [\"other\"].includes(String(form[\"courier\"] === '' ? null : (form[\"courier\"] ?? null))) && !Array.isArray(form[\"action\"]) && [\"rebook\"].includes(String(form[\"action\"] === '' ? null : (form[\"action\"] ?? null))) && !Array.isArray(form[\"express\"]) && [\"true\",\"1\"].includes(String(form[\"express\"] === '' ? null : (form[\"express\"] ?? null)))",
+                "when": {
+                    "field": "courier",
+                    "values": [
+                        "other"
+                    ],
+                    "also": [
+                        {
+                            "field": "action",
+                            "values": [
+                                "rebook"
+                            ]
+                        },
+                        {
+                            "field": "express",
+                            "values": [
+                                "true",
+                                "1"
+                            ]
+                        }
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "tracking",
+                "rules": [
+                    "required"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": "!Array.isArray(form[\"reason\"]) && [\"late\"].includes(String(form[\"reason\"] === '' ? null : (form[\"reason\"] ?? null))) && !Array.isArray(form[\"action\"]) && [\"rebook\"].includes(String(form[\"action\"] === '' ? null : (form[\"action\"] ?? null)))",
+                "when": {
+                    "field": "reason",
+                    "values": [
+                        "late"
+                    ],
+                    "also": [
+                        {
+                            "field": "action",
+                            "values": [
+                                "rebook"
+                            ]
+                        }
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "after_reason",
+                "rules": [
+                    "required"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "empty",
+                "rules": [],
+                "type": "section",
+                "columns": 12,
+                "fields": []
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": {
+            "wrapper": "space-y-2",
+            "label": "font-bold"
+        },
+        "locale": "nl",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
+    },
+    "steps": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {
+            "name": "Ada",
+            "nights": "2"
+        },
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "when",
+                "rules": [],
+                "type": "step",
+                "title": "When",
+                "description": "Pick a date",
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Date",
+                        "name": "date",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "text",
+                        "markRequired": true
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "kind",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "radio",
+                        "markRequired": true,
+                        "options": {
+                            "day": "Day",
+                            "week": "Week"
+                        }
+                    }
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "who",
+                "rules": [],
+                "type": "step",
+                "title": "Who",
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": null,
+                        "rules": [],
+                        "type": "section",
+                        "columns": 2,
+                        "fields": [
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": "Name",
+                                "name": "name",
+                                "rules": [
+                                    "required"
+                                ],
+                                "type": "text",
+                                "markRequired": true
+                            },
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": "E-mail",
+                                "name": "email",
+                                "rules": [
+                                    "required",
+                                    "email"
+                                ],
+                                "type": "email",
+                                "markRequired": true
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "condition": "!Array.isArray(form[\"kind\"]) && [\"week\"].includes(String(form[\"kind\"] === '' ? null : (form[\"kind\"] ?? null)))",
+                "when": {
+                    "field": "kind",
+                    "values": [
+                        "week"
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "extra",
+                "rules": [],
+                "type": "step",
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Nights",
+                        "name": "nights",
+                        "rules": [
+                            "required",
+                            "nullable",
+                            "numeric",
+                            "min:1"
+                        ],
+                        "type": "number",
+                        "markRequired": true,
+                        "min": 1,
+                        "decrementLabel": "Decrease",
+                        "incrementLabel": "Increase"
+                    }
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": null,
+                "rules": [],
+                "type": "step",
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "notes",
+                        "rules": [],
+                        "type": "text"
+                    }
+                ]
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": [],
+        "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": true,
+        "stepParam": "step"
+    },
+    "booking": {
+        "schemaVersion": "1.20",
+        "id": "booking_form",
+        "action": "/booking",
+        "defaults": {},
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "when",
+                "rules": [],
+                "type": "step",
+                "title": "When",
+                "description": "The day you arrive and how long you stay.",
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Arrival",
+                        "name": "arrival",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "date",
+                        "markRequired": true
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Stay",
+                        "name": "stay",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "radio",
+                        "markRequired": true,
+                        "options": {
+                            "night": "One night",
+                            "week": "A week or more"
+                        }
+                    }
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "who",
+                "rules": [],
+                "type": "step",
+                "title": "Who",
+                "columns": 2,
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Name",
+                        "name": "guest",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "text",
+                        "markRequired": true
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Email",
+                        "name": "guest_email",
+                        "rules": [
+                            "required",
+                            "email"
+                        ],
+                        "type": "email",
+                        "markRequired": true
+                    }
+                ]
+            },
+            {
+                "condition": "!Array.isArray(form[\"stay\"]) && [\"week\"].includes(String(form[\"stay\"] === '' ? null : (form[\"stay\"] ?? null)))",
+                "when": {
+                    "field": "stay",
+                    "values": [
+                        "week"
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "extras",
+                "rules": [],
+                "type": "step",
+                "title": "Extras",
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Nights",
+                        "name": "nights",
+                        "rules": [
+                            "required",
+                            "nullable",
+                            "numeric",
+                            "min:7"
+                        ],
+                        "type": "number",
+                        "markRequired": true,
+                        "min": 7,
+                        "decrementLabel": "Decrease",
+                        "incrementLabel": "Increase"
+                    }
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "confirm",
+                "rules": [],
+                "type": "step",
+                "title": "Confirm",
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Notes",
+                        "name": "notes",
+                        "rules": [],
+                        "type": "textarea",
+                        "rows": 3
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "terms",
+                        "rules": [
+                            "accepted"
+                        ],
+                        "type": "checkbox",
+                        "value": "1",
+                        "falseValue": "0",
+                        "checkboxLabel": "I accept the house rules"
+                    }
+                ]
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": [],
+        "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": true,
+        "stepParam": "step"
     }
 }

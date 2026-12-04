@@ -66,56 +66,100 @@ fn condition_strings(value: Value) -> Result<Vec<String>, String> {
     }
 }
 
-pub(crate) fn inherited_visibility(fields: &[&FieldState]) -> Vec<Vec<Visibility>> {
-    let mut counts: HashMap<&str, usize> = HashMap::new();
+#[derive(Debug, Default)]
+pub(crate) struct ConditionChain {
+    inherited: HashMap<*const FieldState, Vec<Visibility>>,
+}
 
-    for field in fields {
-        *counts.entry(field.name.as_str()).or_default() += 1;
+impl ConditionChain {
+    pub(crate) fn apply(fields: &[&FieldState]) -> Self {
+        let mut holders: HashMap<&str, Vec<&Visibility>> = HashMap::new();
+        let mut conditional: Vec<&FieldState> = Vec::new();
+        let mut counts: HashMap<&str, usize> = HashMap::new();
+
+        collect(fields, &[], &mut holders, &mut conditional, &mut counts);
+
+        holders.retain(|name, _| counts.get(name) == Some(&1));
+
+        let inherited = conditional
+            .into_iter()
+            .filter_map(|field| {
+                let own = field.visible_when.as_ref()?;
+                let conditions = hiding_conditions(&own.field, &holders, &mut Vec::new())
+                    .into_iter()
+                    .filter(|condition| condition != own && condition.field != field.name)
+                    .collect();
+
+                Some((std::ptr::from_ref(field), conditions))
+            })
+            .collect();
+
+        Self { inherited }
     }
 
-    let holders: HashMap<&str, &Visibility> = fields
-        .iter()
-        .filter(|field| counts[field.name.as_str()] == 1)
-        .filter_map(|field| {
-            field
-                .visible_when
-                .as_ref()
-                .map(|visibility| (field.name.as_str(), visibility))
-        })
-        .collect();
+    pub(crate) fn inherited(&self, field: &FieldState) -> &[Visibility] {
+        self.inherited
+            .get(&std::ptr::from_ref(field))
+            .map_or(&[], Vec::as_slice)
+    }
+}
 
-    fields
-        .iter()
-        .map(|field| {
-            let Some(own) = &field.visible_when else {
-                return Vec::new();
-            };
+fn collect<'a>(
+    fields: &[&'a FieldState],
+    sections: &[&'a Visibility],
+    holders: &mut HashMap<&'a str, Vec<&'a Visibility>>,
+    conditional: &mut Vec<&'a FieldState>,
+    counts: &mut HashMap<&'a str, usize>,
+) {
+    for &field in fields {
+        let own = field.visible_when.as_ref();
 
-            hiding_conditions(&own.field, &holders, &mut Vec::new())
-                .into_iter()
-                .filter(|condition| condition != own && condition.field != field.name)
-                .collect()
-        })
-        .collect()
+        if own.is_some() {
+            conditional.push(field);
+        }
+
+        if let Some(children) = field.children() {
+            let enclosing: Vec<&Visibility> = sections.iter().copied().chain(own).collect();
+            let children: Vec<&FieldState> = children.iter().map(|child| &child.state).collect();
+
+            collect(&children, &enclosing, holders, conditional, counts);
+
+            continue;
+        }
+
+        if field.name.is_empty() {
+            continue;
+        }
+
+        *counts.entry(field.name.as_str()).or_default() += 1;
+        holders
+            .entry(field.name.as_str())
+            .or_default()
+            .extend(sections.iter().copied().chain(own));
+    }
 }
 
 fn hiding_conditions<'a>(
     name: &'a str,
-    holders: &HashMap<&str, &'a Visibility>,
+    holders: &HashMap<&str, Vec<&'a Visibility>>,
     visiting: &mut Vec<&'a str>,
 ) -> Vec<Visibility> {
     if visiting.contains(&name) {
         return Vec::new();
     }
 
-    let Some(holder) = holders.get(name) else {
+    let Some(visibilities) = holders.get(name) else {
         return Vec::new();
     };
 
     visiting.push(name);
 
-    let mut conditions = vec![(*holder).clone()];
-    conditions.extend(hiding_conditions(&holder.field, holders, visiting));
+    let mut conditions = Vec::new();
+
+    for visibility in visibilities {
+        conditions.push((*visibility).clone());
+        conditions.extend(hiding_conditions(&visibility.field, holders, visiting));
+    }
 
     visiting.pop();
 

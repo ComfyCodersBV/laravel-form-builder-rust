@@ -114,6 +114,24 @@
             "email": "ada@example.com",
             "country": "be",
             "city": "lie"
+        },
+        {
+            "name": "Ada",
+            "email": "ada@example.com",
+            "country": "nl",
+            "city": "ams",
+            "public": "1",
+            "hourly_rate_cents": 900,
+            "signature": "<p>Ada</p>"
+        },
+        {
+            "name": "Ada",
+            "email": "ada@example.com",
+            "country": "nl",
+            "city": "ams",
+            "public": true,
+            "website": "https://ada.example",
+            "signature": "<p>Ada</p>"
         }
     ],
     "themed_definition": [
@@ -917,6 +935,113 @@
             "notes": "<p>Note</p>",
             "total": "sent anyway",
             "data": "sent anyway"
+        }
+    ],
+    "sections": [
+        {},
+        {
+            "action": "return",
+            "express": "1",
+            "courier": "x",
+            "reason": "way too long for twenty",
+            "plan": "nope",
+            "cc": "nope",
+            "email": "ada@example.com",
+            "city": "Paris",
+            "tracking": "t",
+            "after_reason": "a"
+        },
+        {
+            "action": "rebook",
+            "express": "1",
+            "courier": "other",
+            "reason": "late",
+            "email": "ada@example.com",
+            "city": "Paris"
+        },
+        {
+            "action": "rebook",
+            "express": "0",
+            "reason": "on time",
+            "plan": "pro",
+            "cc": "jane@example.com, nope",
+            "email": "ada@example.com",
+            "city": "Paris",
+            "database_credentials": {
+                "host": "db"
+            },
+            "note": "sent anyway"
+        },
+        {
+            "action": "rebook",
+            "express": "1",
+            "courier": "dhl",
+            "reason": "late",
+            "after_reason": "stuck",
+            "plan": "starter",
+            "cc": [
+                "jane@example.com"
+            ],
+            "email": "ada@example.com",
+            "phone": "0612345678",
+            "city": "Paris",
+            "unknown": "dropped"
+        }
+    ],
+    "themed_sections": [
+        {},
+        {
+            "action": "rebook",
+            "express": "1",
+            "courier": "other",
+            "reason": "late",
+            "email": "ada@example.com",
+            "city": "Paris"
+        }
+    ],
+    "steps": [
+        {},
+        {
+            "date": "2026-12-04",
+            "kind": "day",
+            "name": "Ada",
+            "email": "ada@example.com",
+            "nights": "0",
+            "step": "who"
+        },
+        {
+            "date": "2026-12-04",
+            "kind": "week",
+            "name": "Ada",
+            "email": "nope",
+            "nights": "0"
+        },
+        {
+            "date": "2026-12-04",
+            "kind": "week",
+            "name": "Ada",
+            "email": "ada@example.com",
+            "nights": "3",
+            "notes": "Late arrival"
+        }
+    ],
+    "booking": [
+        {},
+        {
+            "arrival": "2026-12-24",
+            "stay": "night",
+            "guest": "Ada",
+            "guest_email": "ada@example.com",
+            "nights": "2",
+            "terms": "1"
+        },
+        {
+            "arrival": "2026-12-24",
+            "stay": "week",
+            "guest": "Ada",
+            "guest_email": "nope",
+            "nights": "2",
+            "terms": "0"
         }
     ]
 }
