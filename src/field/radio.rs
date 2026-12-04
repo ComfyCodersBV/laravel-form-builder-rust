@@ -218,12 +218,15 @@ fn radio_option(schema: &Map<String, Value>) -> Map<String, Value> {
         ("label", label),
         ("help", copied("help")),
         ("description", copied("description")),
-        ("disabled", Value::Bool(is_set(schema, "disabled"))),
+        (
+            "disabled",
+            Value::Bool(schema.get("disabled").is_some_and(truthy)),
+        ),
         ("href", copied("href")),
         ("linkLabel", copied("linkLabel")),
         ("target", copied("linkTarget")),
     ] {
-        if !value.is_null() && value != Value::Bool(false) {
+        if !value.is_null() && (value != Value::Bool(false) || key == "value") {
             option.insert(key.to_owned(), value);
         }
     }

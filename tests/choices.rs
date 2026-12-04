@@ -1,7 +1,8 @@
 use laravel::validation::ValidationError;
 use serde_json::{Map, Value, json};
 use tranquil_tools_form_builder::{
-    DependentOption, Error, FieldRule, FormConfig, FormField, FormSettings, Select, Tags, Text,
+    DependentOption, Error, FieldRule, FormConfig, FormField, FormSettings, Radio, Select, Tags,
+    Text,
 };
 
 fn problem(form: FormConfig) -> String {
@@ -157,6 +158,55 @@ async fn a_hidden_tags_field_with_a_label_is_left_out() {
         validate(&form, json!({ "action": "rebook", "cc": "nope" })).await,
         Err(json!({ "cc.0": ["The CC field must be a valid email address."] }))
     );
+}
+
+fn grouped_options(form: &FormConfig) -> Value {
+    form.props(&FormSettings::default(), "").unwrap()["fields"][0]["options"].clone()
+}
+
+#[test]
+fn an_individual_radio_keeps_a_false_value() {
+    let form = FormConfig::make([
+        Radio::make("member").value(true).label("Yes"),
+        Radio::make("member").value(false).label("No"),
+    ]);
+
+    assert_eq!(
+        grouped_options(&form),
+        json!([
+            { "value": true, "label": "Yes" },
+            { "value": false, "label": "No" },
+        ])
+    );
+}
+
+#[test]
+fn an_individual_radio_is_disabled_only_by_a_truthy_disabled_value() {
+    let form = FormConfig::make([
+        Radio::make("plan")
+            .value("a")
+            .label("A")
+            .attributes([("disabled", false)]),
+        Radio::make("plan")
+            .value("b")
+            .label("B")
+            .attributes([("disabled", true)]),
+    ]);
+
+    assert_eq!(
+        grouped_options(&form),
+        json!([
+            { "value": "a", "label": "A" },
+            { "value": "b", "label": "B", "disabled": true },
+        ])
+    );
+}
+
+#[test]
+fn an_individual_radio_leaves_out_a_null_value() {
+    let form = FormConfig::make([Radio::make("plan").value(Value::Null).label("None")]);
+
+    assert_eq!(grouped_options(&form), json!([{ "label": "None" }]));
 }
 
 fn select_schema(select: Select) -> Value {
