@@ -2573,5 +2573,481 @@
                 }
             }
         ]
+    },
+    "files": {
+        "rules": {
+            "avatar": [
+                "mimetypes:image/png,image/jpeg"
+            ],
+            "remove_avatar": [
+                "nullable",
+                "boolean"
+            ],
+            "contract": [
+                "nullable",
+                "file",
+                "max:2048"
+            ],
+            "unsafe": [],
+            "image_data": [],
+            "cleared": [],
+            "attachments": [
+                "nullable",
+                "array",
+                "max:3"
+            ],
+            "remove_attachments": [
+                "nullable",
+                "array"
+            ],
+            "remove_attachments.*": [
+                "string",
+                {}
+            ],
+            "attachments.*": [
+                "file",
+                "max:10",
+                "mimes:pdf",
+                "extensions:pdf"
+            ],
+            "photos": [
+                "mimetypes:image/*"
+            ],
+            "drop_photos": [
+                "nullable",
+                "boolean"
+            ],
+            "none": [],
+            "none.*": [
+                "image"
+            ],
+            "switched": []
+        },
+        "attributes": {},
+        "results": [
+            {
+                "values": {}
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "avatar": [
+                        "The avatar field must be a file of type: image/png, image/jpeg."
+                    ],
+                    "remove_avatar": [
+                        "The remove avatar field must be true or false."
+                    ],
+                    "contract": [
+                        "The contract field must be a file."
+                    ],
+                    "attachments": [
+                        "The attachments field must be an array."
+                    ],
+                    "photos": [
+                        "The photos field must be a file of type: image/*."
+                    ],
+                    "remove_attachments.0": [
+                        "The selected remove_attachments.0 is invalid."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "avatar": [
+                        "The avatar field must be a file of type: image/png, image/jpeg."
+                    ],
+                    "remove_attachments.1": [
+                        "The remove_attachments.1 field must be a string."
+                    ],
+                    "none.0": [
+                        "The none.0 field must be an image."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "attachments": [
+                        "The attachments field must not have more than 3 items."
+                    ],
+                    "attachments.0": [
+                        "The attachments.0 field must be a file.",
+                        "The attachments.0 field must be a file of type: pdf.",
+                        "The attachments.0 field must have one of the following extensions: pdf."
+                    ],
+                    "attachments.1": [
+                        "The attachments.1 field must be a file.",
+                        "The attachments.1 field must be a file of type: pdf.",
+                        "The attachments.1 field must have one of the following extensions: pdf."
+                    ],
+                    "attachments.2": [
+                        "The attachments.2 field must be a file.",
+                        "The attachments.2 field must be a file of type: pdf.",
+                        "The attachments.2 field must have one of the following extensions: pdf."
+                    ],
+                    "attachments.3": [
+                        "The attachments.3 field must be a file.",
+                        "The attachments.3 field must be a file of type: pdf.",
+                        "The attachments.3 field must have one of the following extensions: pdf."
+                    ]
+                }
+            }
+        ]
+    },
+    "repeater": {
+        "rules": {
+            "title": [
+                "required"
+            ],
+            "barrels": [
+                "required",
+                "max:3",
+                "array"
+            ],
+            "barrels.*.kind": [
+                "required"
+            ],
+            "barrels.*.seal": [
+                "exclude_unless:barrels.*.kind,full"
+            ],
+            "barrels.*.seal_number": [
+                "exclude_unless:barrels.*.seal,yes",
+                "exclude_unless:barrels.*.kind,full",
+                "required"
+            ],
+            "barrels.*.weight": [
+                "exclude_unless:barrels.*.kind,full",
+                "required",
+                "numeric"
+            ],
+            "barrels.*.labels": [
+                "nullable",
+                "array"
+            ],
+            "barrels.*.labels.*": [
+                "string"
+            ],
+            "barrels.*.code": [
+                "nullable",
+                "string"
+            ],
+            "barrels.*.city": [
+                {
+                    "dependsOn": "country",
+                    "allowedValues": {
+                        "nl": [
+                            "ams"
+                        ],
+                        "be": [
+                            "bru"
+                        ]
+                    }
+                }
+            ],
+            "barrels.*.photo": [
+                "mimetypes:image/png"
+            ],
+            "barrels.*.remove_photo": [
+                "nullable",
+                "boolean"
+            ],
+            "barrels.*.lots": [
+                "array"
+            ],
+            "barrels.*.lots.*.weight": [
+                "exclude_unless:barrels.*.lots.*.kind,full",
+                "required"
+            ],
+            "extra": [],
+            "extras": [
+                "exclude_unless:extra,true,1",
+                "array"
+            ],
+            "extras.*.name": [
+                "exclude_unless:extra,true,1",
+                "required"
+            ],
+            "plain": [
+                "array"
+            ]
+        },
+        "attributes": {},
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "title": [
+                        "The title field is required."
+                    ],
+                    "barrels": [
+                        "The barrels field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "plain": [
+                        "The plain field must be an array."
+                    ],
+                    "barrels.2.kind": [
+                        "The barrels.2.kind field is required."
+                    ],
+                    "barrels.1.seal_number": [
+                        "The barrels.1.seal_number field is required."
+                    ],
+                    "barrels.1.weight": [
+                        "The barrels.1.weight field must be a number."
+                    ],
+                    "barrels.0.city": [
+                        "The selected barrels.0.city is invalid."
+                    ],
+                    "barrels.1.photo": [
+                        "The barrels.1.photo field must be a file of type: image/png."
+                    ],
+                    "barrels.1.remove_photo": [
+                        "The barrels.1.remove_photo field must be true or false."
+                    ],
+                    "barrels.0.lots.0.weight": [
+                        "The barrels.0.lots.0.weight field is required."
+                    ],
+                    "extras.0.name": [
+                        "The extras.0.name field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "barrels.1.photo": [
+                        "The barrels.1.photo field must be a file of type: image/png."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "barrels": [
+                        "The barrels field is required."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "title": "x",
+                    "barrels": {
+                        "first": {
+                            "kind": "a"
+                        },
+                        "7": {
+                            "kind": "b"
+                        }
+                    }
+                }
+            }
+        ]
+    },
+    "themed_repeater": {
+        "rules": {
+            "title": [
+                "required"
+            ],
+            "barrels": [
+                "required",
+                "max:3",
+                "array"
+            ],
+            "barrels.*.kind": [
+                "required"
+            ],
+            "barrels.*.seal": [
+                "exclude_unless:barrels.*.kind,full"
+            ],
+            "barrels.*.seal_number": [
+                "exclude_unless:barrels.*.seal,yes",
+                "exclude_unless:barrels.*.kind,full",
+                "required"
+            ],
+            "barrels.*.weight": [
+                "exclude_unless:barrels.*.kind,full",
+                "required",
+                "numeric"
+            ],
+            "barrels.*.labels": [
+                "nullable",
+                "array"
+            ],
+            "barrels.*.labels.*": [
+                "string"
+            ],
+            "barrels.*.code": [
+                "nullable",
+                "string"
+            ],
+            "barrels.*.city": [
+                {
+                    "dependsOn": "country",
+                    "allowedValues": {
+                        "nl": [
+                            "ams"
+                        ],
+                        "be": [
+                            "bru"
+                        ]
+                    }
+                }
+            ],
+            "barrels.*.photo": [
+                "mimetypes:image/png"
+            ],
+            "barrels.*.remove_photo": [
+                "nullable",
+                "boolean"
+            ],
+            "barrels.*.lots": [
+                "array"
+            ],
+            "barrels.*.lots.*.weight": [
+                "exclude_unless:barrels.*.lots.*.kind,full",
+                "required"
+            ],
+            "extra": [],
+            "extras": [
+                "exclude_unless:extra,true,1",
+                "array"
+            ],
+            "extras.*.name": [
+                "exclude_unless:extra,true,1",
+                "required"
+            ],
+            "plain": [
+                "array"
+            ]
+        },
+        "attributes": {
+            "title": "Title",
+            "barrels": "Barrels",
+            "extra": "Extra"
+        },
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "title": [
+                        "The Title field is required."
+                    ],
+                    "barrels": [
+                        "The Barrels field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "plain": [
+                        "The plain field must be an array."
+                    ],
+                    "barrels.2.kind": [
+                        "The barrels.2.kind field is required."
+                    ],
+                    "barrels.1.seal_number": [
+                        "The barrels.1.seal_number field is required."
+                    ],
+                    "barrels.1.weight": [
+                        "The barrels.1.weight field must be a number."
+                    ],
+                    "barrels.0.city": [
+                        "The selected barrels.0.city is invalid."
+                    ],
+                    "barrels.1.photo": [
+                        "The barrels.1.photo field must be a file of type: image/png."
+                    ],
+                    "barrels.1.remove_photo": [
+                        "The barrels.1.remove_photo field must be true or false."
+                    ],
+                    "barrels.0.lots.0.weight": [
+                        "The barrels.0.lots.0.weight field is required."
+                    ],
+                    "extras.0.name": [
+                        "The extras.0.name field is required."
+                    ]
+                }
+            }
+        ]
+    },
+    "shipment": {
+        "rules": {
+            "reference": [
+                "required"
+            ],
+            "manifest": [
+                "required",
+                "mimetypes:application/pdf"
+            ],
+            "photos": [],
+            "photos.*": [
+                "image",
+                "max:2048"
+            ],
+            "barrels": [
+                "array"
+            ],
+            "barrels.*.kind": [
+                "required"
+            ],
+            "barrels.*.weight": [
+                "exclude_unless:barrels.*.kind,full",
+                "required",
+                "nullable",
+                "numeric",
+                "min:1"
+            ],
+            "barrels.*.photo": [
+                "mimetypes:image/png,image/jpeg"
+            ]
+        },
+        "attributes": {},
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "reference": [
+                        "The reference field is required."
+                    ],
+                    "manifest": [
+                        "The manifest field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "manifest": [
+                        "The manifest field must be a file of type: application/pdf."
+                    ],
+                    "photos.0": [
+                        "The photos.0 field must be an image."
+                    ],
+                    "barrels.0.weight": [
+                        "The barrels.0.weight field is required."
+                    ],
+                    "barrels.2.weight": [
+                        "The barrels.2.weight field must be at least 1."
+                    ],
+                    "barrels.1.photo": [
+                        "The barrels.1.photo field must be a file of type: image/png, image/jpeg."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "manifest": [
+                        "The manifest field is required."
+                    ]
+                }
+            }
+        ]
     }
 }

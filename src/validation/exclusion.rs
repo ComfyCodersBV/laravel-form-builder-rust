@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use serde_json::{Map, Value};
 
 use crate::data;
@@ -13,16 +15,17 @@ pub(crate) fn exclude(
     rules: Vec<(String, Vec<FieldRule>)>,
     input: &Map<String, Value>,
 ) -> std::result::Result<Exclusion, String> {
-    let boolean_fields: Vec<String> = rules
+    let boolean_fields: HashSet<String> = rules
         .iter()
         .filter(|(_, field_rules)| field_rules.iter().any(|rule| rule.name() == "boolean"))
         .map(|(name, _)| name.clone())
         .collect();
     let mut excluded: Vec<String> = Vec::new();
+    let mut excluded_names: HashSet<String> = HashSet::new();
     let mut kept = Vec::new();
 
     for (name, field_rules) in rules {
-        let mut excludes = is_inside(&name, &excluded);
+        let mut excludes = is_inside(&name, &excluded_names);
 
         for rule in field_rules.iter().filter(|rule| is_exclusion(rule)) {
             if excludes {
@@ -38,6 +41,7 @@ pub(crate) fn exclude(
         }
 
         if excludes {
+            excluded_names.insert(name.clone());
             excluded.push(name);
             continue;
         }
@@ -59,19 +63,17 @@ fn is_exclusion(rule: &FieldRule) -> bool {
     name == "exclude" || name.starts_with("exclude_")
 }
 
-fn is_inside(name: &str, excluded: &[String]) -> bool {
-    excluded.iter().any(|excluded| {
-        name == excluded
-            || name
-                .strip_prefix(excluded.as_str())
-                .is_some_and(|rest| rest.starts_with('.'))
-    })
+fn is_inside(name: &str, excluded: &HashSet<String>) -> bool {
+    excluded.contains(name)
+        || name
+            .match_indices('.')
+            .any(|(end, _)| excluded.contains(&name[..end]))
 }
 
 fn rule_excludes(
     rule: &FieldRule,
     input: &Map<String, Value>,
-    boolean_fields: &[String],
+    boolean_fields: &HashSet<String>,
 ) -> std::result::Result<bool, String> {
     let parameters = rule.parameters();
 
@@ -98,10 +100,10 @@ fn holds(
     input: &Map<String, Value>,
     other: &str,
     values: &[String],
-    boolean_fields: &[String],
+    boolean_fields: &HashSet<String>,
 ) -> bool {
-    let current = data::get(input, other).cloned().unwrap_or(Value::Null);
-    let as_booleans = current.is_boolean() || boolean_fields.iter().any(|field| field == other);
+    let current = data::get(input, other).unwrap_or(&Value::Null);
+    let as_booleans = current.is_boolean() || boolean_fields.contains(other);
     let strict = current.is_boolean() || current.is_null();
 
     values
@@ -109,10 +111,10 @@ fn holds(
         .map(|value| candidate(value, as_booleans, current.is_null()))
         .any(|candidate| {
             if strict {
-                return candidate == current;
+                return candidate == *current;
             }
 
-            loosely_equal(&current, &candidate)
+            loosely_equal(current, &candidate)
         })
 }
 

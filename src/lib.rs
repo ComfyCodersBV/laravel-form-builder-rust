@@ -16,15 +16,16 @@ mod query;
 mod rule;
 mod safe_href;
 mod translations;
+mod upload;
 mod validation;
 
 pub use date::{AvailableDate, DateBounds, DisabledDate, MarkedDate};
 pub use error::Error;
 pub use field::{
-    Autocomplete, Checkable, Choice, Container, DatePicker, Field, FormField, Inline, NumberValue,
-    TextInput, Textfield, kind,
+    Autocomplete, Checkable, Choice, Container, CurrentFile, DatePicker, Field, FormField, Inline,
+    NumberValue, TextInput, Textfield, Upload, kind,
 };
-pub use form::{FormConfig, FormDefinition, RESERVED_FIELD_NAMES};
+pub use form::{FormConfig, FormDefinition, RESERVED_FIELD_NAMES, ValidatedForm};
 pub use money::MoneyBounds;
 pub use option::{DependentOption, DisabledOption};
 pub use provider::{FormBuilderServiceProvider, FormSettings};
@@ -40,6 +41,8 @@ pub type Date = Field<kind::Date>;
 pub type DateTime = Field<kind::DateTime>;
 pub type Display = Field<kind::Display>;
 pub type Email = Field<kind::Email>;
+pub type File = Field<kind::File>;
+pub type Files = Field<kind::Files>;
 pub type Hidden = Field<kind::Hidden>;
 pub type KeyValue = Field<kind::KeyValue>;
 pub type Money = Field<kind::Money>;
@@ -47,6 +50,7 @@ pub type Number = Field<kind::Number>;
 pub type Password = Field<kind::Password>;
 pub type Radio = Field<kind::Radio>;
 pub type Radios = Field<kind::Radio>;
+pub type Repeater = Field<kind::Repeater>;
 pub type Section = Field<kind::Section>;
 pub type Select = Field<kind::Select>;
 pub type Step = Field<kind::Step>;

@@ -1,26 +1,31 @@
+use std::collections::HashMap;
+
 use laravel::validation::{Number, Rule, Rules};
 use serde_json::{Map, Value};
 
 use laravel::time::tz::TimeZone;
 
 use super::dates::{Availability, Bounds, Comparison, DateComparison, DateFormat};
+use super::files::{FileCheck, UploadRule};
 use super::money::MoneyRange;
 use super::options::{Dependent, Disabled};
-use super::types::{Boolean, Integer, Limit, List, Numeric, Size, SizeType};
+use super::types::{Boolean, Integer, Limit, List, Numeric, Size, SizeRule, SizeType};
 use crate::data;
 use crate::moment::{check_format, timezone};
 use crate::php::numeric_string;
 use crate::provider::FormSettings;
 use crate::rule::FieldRule;
 use crate::translations::validation_translation;
+use crate::upload::Uploads;
 use crate::{Error, Result};
 
 struct Context<'a> {
     size: SizeType,
     format: Option<String>,
-    rules: &'a [(String, Vec<FieldRule>)],
+    rules: &'a HashMap<&'a str, &'a [FieldRule]>,
     timezone: &'a std::result::Result<TimeZone, String>,
     settings: &'a FormSettings,
+    uploads: &'a Uploads,
 }
 
 const NUMERIC_RULES: [&str; 3] = ["decimal", "integer", "numeric"];
@@ -31,17 +36,24 @@ pub(crate) fn validator(
     attributes: &[(String, String)],
     input: &Map<String, Value>,
     settings: &FormSettings,
+    uploads: &Uploads,
 ) -> Result<Rules> {
     let mut validator = Rules::new();
     let application_timezone = timezone(settings.timezone());
+    let by_name: HashMap<&str, &[FieldRule]> = rules
+        .iter()
+        .rev()
+        .map(|(name, rules)| (name.as_str(), rules.as_slice()))
+        .collect();
 
     for (name, field_rules) in rules {
         let context = Context {
             size: size_context(field_rules),
             format: date_format(field_rules),
-            rules,
+            rules: &by_name,
             timezone: &application_timezone,
             settings,
+            uploads,
         };
         let mut translated = Vec::new();
 
@@ -73,7 +85,7 @@ pub(crate) fn validator(
 
     for (name, label) in attributes {
         validator = match entries_of(name) {
-            Some(_) if !rules.iter().any(|(kept, _)| kept == name) => validator,
+            Some(_) if !by_name.contains_key(name.as_str()) => validator,
             Some(list) => validator.item_label(list, label.as_str()),
             None => validator.label(name.as_str(), label.as_str()),
         };
@@ -134,6 +146,7 @@ fn translate(rule: &FieldRule, context: &Context<'_>) -> std::result::Result<Rul
                 locale: context.settings.locale().to_owned(),
             }));
         }
+        FieldRule::In(values) => return Ok(Rule::one_of(values.clone())),
         FieldRule::Named(_) => {}
     }
 
@@ -147,9 +160,8 @@ fn translate(rule: &FieldRule, context: &Context<'_>) -> std::result::Result<Rul
             comparison,
             other_format: context
                 .rules
-                .iter()
-                .find(|(name, _)| *name == other)
-                .and_then(|(_, rules)| date_format(rules)),
+                .get(other.as_str())
+                .and_then(|rules| date_format(rules)),
             other,
             format: context.format.clone(),
             timezone: context.timezone.clone()?,
@@ -168,7 +180,7 @@ fn translate(rule: &FieldRule, context: &Context<'_>) -> std::result::Result<Rul
         "bail" => Rule::bail(),
         "between" => {
             let [min, max] = limits::<2>(&parameters)?;
-            Rule::custom(Size::Between(size, min, max))
+            sized(Size::Between(size, min, max), context)
         }
         "boolean" => Rule::custom(Boolean),
         "confirmed" => Rule::confirmed(),
@@ -202,11 +214,14 @@ fn translate(rule: &FieldRule, context: &Context<'_>) -> std::result::Result<Rul
         "doesnt_end_with" => Rule::doesnt_end_with(parameters),
         "doesnt_start_with" => Rule::doesnt_start_with(parameters),
         "email" => Rule::email(),
+        "extensions" => upload(FileCheck::Extensions(listed(parameters)?), context),
+        "file" => upload(FileCheck::File, context),
         "ends_with" => Rule::ends_with(parameters),
         "filled" => Rule::filled(),
         "gt" => Rule::gt(field(&parameters)?),
         "gte" => Rule::gte(field(&parameters)?),
         "hex_color" => Rule::hex_color(),
+        "image" => upload(FileCheck::Image, context),
         "in" => Rule::one_of(parameters),
         "integer" => Rule::custom(Integer),
         "ip" => Rule::ip(),
@@ -220,12 +235,14 @@ fn translate(rule: &FieldRule, context: &Context<'_>) -> std::result::Result<Rul
         "mac_address" => Rule::mac_address(),
         "max" => {
             let [max] = limits::<1>(&parameters)?;
-            Rule::custom(Size::Max(size, max))
+            sized(Size::Max(size, max), context)
         }
         "max_digits" => Rule::max_digits(count(&parameters)?),
+        "mimes" => upload(FileCheck::Mimes(listed(parameters)?), context),
+        "mimetypes" => upload(FileCheck::MimeTypes(listed(parameters)?), context),
         "min" => {
             let [min] = limits::<1>(&parameters)?;
-            Rule::custom(Size::Min(size, min))
+            sized(Size::Min(size, min), context)
         }
         "min_digits" => Rule::min_digits(count(&parameters)?),
         "missing" => Rule::missing(),
@@ -250,6 +267,28 @@ fn translate(rule: &FieldRule, context: &Context<'_>) -> std::result::Result<Rul
     };
 
     Ok(translated)
+}
+
+fn sized(size: Size, context: &Context<'_>) -> Rule {
+    Rule::custom(SizeRule {
+        size,
+        uploads: context.uploads.clone(),
+    })
+}
+
+fn upload(check: FileCheck, context: &Context<'_>) -> Rule {
+    Rule::custom(UploadRule {
+        check,
+        uploads: context.uploads.clone(),
+    })
+}
+
+fn listed(parameters: Vec<String>) -> std::result::Result<Vec<String>, String> {
+    if parameters.is_empty() {
+        return Err("needs at least one value".to_owned());
+    }
+
+    Ok(parameters)
 }
 
 fn field(parameters: &[String]) -> std::result::Result<String, String> {

@@ -1,6 +1,6 @@
 use std::future::Future;
 
-use laravel::http::Request;
+use laravel::http::{Request, UploadedFile};
 use laravel::validation::ValidationError;
 use serde::Serialize;
 use serde_json::{Map, Value};
@@ -9,11 +9,12 @@ use crate::condition::ConditionChain;
 use crate::data;
 use crate::field::{FieldState, FormField, group_radios, normalize_columns};
 use crate::naming::{snake_case, type_basename};
-use crate::php::empty_objects_as_lists;
+use crate::php::{empty_objects_as_lists, is_scalar, php_string};
 use crate::precognition::Precognition;
 use crate::provider::FormSettings;
 use crate::query::parse_query;
 use crate::rule::FieldRule;
+use crate::upload::Uploads;
 use crate::validation::{definition, failure, validated_values};
 use crate::{Error, Result, SCHEMA_VERSION};
 
@@ -97,6 +98,54 @@ pub trait FormDefinition: Send + Sync {
         Self: Sized,
     {
         async move { self.form().validate(request).await }
+    }
+
+    fn validate_with_files(
+        &self,
+        request: &Request,
+    ) -> impl Future<Output = std::result::Result<ValidatedForm, ValidationError>> + Send
+    where
+        Self: Sized,
+    {
+        async move { self.form().validate_with_files(request).await }
+    }
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct ValidatedForm {
+    values: Map<String, Value>,
+    files: Vec<(String, UploadedFile)>,
+}
+
+impl ValidatedForm {
+    pub fn values(&self) -> &Map<String, Value> {
+        &self.values
+    }
+
+    pub fn into_values(self) -> Map<String, Value> {
+        self.values
+    }
+
+    pub fn files(&self) -> &[(String, UploadedFile)] {
+        &self.files
+    }
+
+    pub fn file(&self, path: &str) -> Option<&UploadedFile> {
+        self.files
+            .iter()
+            .find(|(stored, _)| stored == path)
+            .map(|(_, file)| file)
+    }
+
+    pub fn files_of(&self, field: &str) -> Vec<&UploadedFile> {
+        self.files
+            .iter()
+            .filter(|(path, _)| {
+                path.strip_prefix(field)
+                    .is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
+            })
+            .map(|(_, file)| file)
+            .collect()
     }
 }
 
@@ -283,7 +332,7 @@ impl FormConfig {
         let mut rules = Vec::new();
 
         for field in fields {
-            for (name, field_rules) in field.validation_rules(&chain, settings) {
+            for (name, field_rules) in field.validation_rules(&chain, settings, "") {
                 upsert(&mut rules, name, field_rules);
             }
         }
@@ -317,15 +366,30 @@ impl FormConfig {
         &self,
         request: &Request,
     ) -> std::result::Result<Map<String, Value>, ValidationError> {
+        self.validate_with_files(request)
+            .await
+            .map(ValidatedForm::into_values)
+    }
+
+    pub async fn validate_with_files(
+        &self,
+        request: &Request,
+    ) -> std::result::Result<ValidatedForm, ValidationError> {
         let input: Map<String, Value> = request.parse().map_err(ValidationError::Failed)?;
         let settings = FormSettings::current().await;
         let precognition = Precognition::of(request);
+        let uploads = Uploads::collect(request, self.file_patterns()).await?;
         let result = self
-            .validate_only(&input, &settings, |name| {
-                precognition
-                    .as_ref()
-                    .is_none_or(|precognition| precognition.validates(name))
-            })
+            .validate_only(
+                &input,
+                &settings,
+                |name| {
+                    precognition
+                        .as_ref()
+                        .is_none_or(|precognition| precognition.validates(name))
+                },
+                &uploads,
+            )
             .await;
 
         let result = match (result, &self.error_bag) {
@@ -351,8 +415,28 @@ impl FormConfig {
     pub fn removal_requested(&self, field: &str, input: &Map<String, Value>) -> bool {
         self.value_states()
             .filter(|state| state.name == field)
-            .filter_map(|state| state.remove_flag.as_deref())
-            .any(|flag| data::get(input, flag).is_some_and(requests_removal))
+            .any(|state| {
+                let Some(flag) = state.remove_flag.as_deref() else {
+                    return false;
+                };
+
+                match state.removable_keys() {
+                    Some(keys) => !removed_keys(&keys, data::get(input, flag)).is_empty(),
+                    None => data::get(input, flag).is_some_and(requests_removal),
+                }
+            })
+    }
+
+    pub fn removed_keys(&self, field: &str, input: &Map<String, Value>) -> Vec<String> {
+        self.value_states()
+            .filter(|state| state.name == field)
+            .find_map(|state| {
+                let flag = state.remove_flag.as_deref()?;
+                let keys = state.removable_keys()?;
+
+                Some(removed_keys(&keys, data::get(input, flag)))
+            })
+            .unwrap_or_default()
     }
 
     pub async fn validate_input(
@@ -360,7 +444,9 @@ impl FormConfig {
         input: &Map<String, Value>,
         settings: &FormSettings,
     ) -> std::result::Result<Map<String, Value>, ValidationError> {
-        self.validate_only(input, settings, |_| true).await
+        self.validate_only(input, settings, |_| true, &Uploads::default())
+            .await
+            .map(ValidatedForm::into_values)
     }
 
     async fn validate_only(
@@ -368,22 +454,27 @@ impl FormConfig {
         input: &Map<String, Value>,
         settings: &FormSettings,
         validates: impl Fn(&str) -> bool,
-    ) -> std::result::Result<Map<String, Value>, ValidationError> {
+        uploads: &Uploads,
+    ) -> std::result::Result<ValidatedForm, ValidationError> {
         if self.has_date_fields() {
             definition(settings.check())?;
         }
 
-        let rules = definition(self.get_rules(settings))?
-            .into_iter()
-            .filter(|(name, _)| validates(name))
-            .collect();
+        let rules = definition(self.get_rules(settings))?;
+        let mut prepared = self.prepared_input(input);
+
+        uploads.place(&mut prepared);
+
         let mut values = validated_values(
             rules,
             &self.get_attributes(settings),
-            self.prepared_input(input),
+            prepared,
             settings,
+            validates,
+            uploads,
         )
         .await?;
+        let files = uploads.take(&mut values);
 
         for field in self.value_states() {
             if let Some(value) = values.get_mut(&field.name) {
@@ -393,7 +484,17 @@ impl FormConfig {
             }
         }
 
-        Ok(values)
+        Ok(ValidatedForm { values, files })
+    }
+
+    fn file_patterns(&self) -> Vec<Vec<String>> {
+        let mut patterns = Vec::new();
+
+        for field in self.value_states() {
+            field.collect_file_patterns(&[], &mut patterns);
+        }
+
+        patterns
     }
 
     fn prepared_input(&self, input: &Map<String, Value>) -> Map<String, Value> {
@@ -503,9 +604,19 @@ impl FormConfig {
             .filter(|field| field.submits_value())
     }
 
+    fn every_state(&self) -> Vec<&FieldState> {
+        let mut states = Vec::new();
+
+        for field in &self.fields {
+            field.state.collect_every_state(&mut states);
+        }
+
+        states
+    }
+
     fn guard_against_field_problems(&self, settings: &FormSettings) -> Result<()> {
         match self
-            .field_states()
+            .every_state()
             .into_iter()
             .find_map(|field| field.definition_problem(settings))
         {
@@ -517,12 +628,12 @@ impl FormConfig {
     fn guard_against_problems(&self, settings: &FormSettings) -> Result<()> {
         self.guard_against_field_problems(settings)?;
 
+        if let Some(problem) = self.every_state().into_iter().find_map(FieldState::problem) {
+            return Err(Error::Definition(problem));
+        }
+
         for field in self.field_states() {
             let name = field.name.as_str();
-
-            if let Some(problem) = field.problem() {
-                return Err(Error::Definition(problem));
-            }
 
             if !field.submits_value() {
                 continue;
@@ -595,6 +706,27 @@ impl FormConfig {
             })
             .collect()
     }
+}
+
+fn removed_keys(keys: &[String], requested: Option<&Value>) -> Vec<String> {
+    let requested: Vec<String> = match requested {
+        Some(Value::Array(items)) => items.iter().map(scalar_key).collect(),
+        Some(Value::Object(items)) => items.values().map(scalar_key).collect(),
+        _ => return Vec::new(),
+    };
+
+    keys.iter()
+        .filter(|key| requested.contains(key))
+        .cloned()
+        .collect()
+}
+
+fn scalar_key(value: &Value) -> String {
+    if !is_scalar(value) {
+        return String::new();
+    }
+
+    php_string(value)
 }
 
 fn requests_removal(value: &Value) -> bool {

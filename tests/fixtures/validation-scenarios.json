@@ -1043,5 +1043,223 @@
             "nights": "2",
             "terms": "0"
         }
+    ],
+    "files": [
+        {},
+        {
+            "avatar": "x",
+            "remove_avatar": "yes",
+            "attachments": "x",
+            "remove_attachments": [
+                "c",
+                "logo"
+            ],
+            "contract": "y",
+            "drop_photos": "1",
+            "photos": null
+        },
+        {
+            "avatar": null,
+            "remove_avatar": true,
+            "attachments": [],
+            "remove_attachments": [
+                "logo",
+                0,
+                "4"
+            ],
+            "drop_photos": false,
+            "none": [
+                "x"
+            ],
+            "switched": "y"
+        },
+        {
+            "attachments": [
+                "a",
+                "b",
+                "c",
+                "d"
+            ],
+            "remove_attachments": {
+                "first": "0"
+            },
+            "contract": null
+        }
+    ],
+    "repeater": [
+        {},
+        {
+            "title": "x",
+            "barrels": [
+                {
+                    "kind": "empty",
+                    "weight": "stale",
+                    "seal": "yes",
+                    "labels": "a, b",
+                    "code": "ab",
+                    "note": "n",
+                    "country": "nl",
+                    "city": "bru",
+                    "lots": [
+                        {
+                            "kind": "full"
+                        },
+                        {
+                            "kind": "empty",
+                            "weight": "1"
+                        }
+                    ]
+                },
+                {
+                    "kind": "full",
+                    "seal": "yes",
+                    "weight": "heavy",
+                    "photo": "x",
+                    "remove_photo": "maybe",
+                    "country": "be",
+                    "city": "bru"
+                },
+                "not a row"
+            ],
+            "extra": "1",
+            "extras": [
+                {
+                    "name": null
+                }
+            ],
+            "plain": "x"
+        },
+        {
+            "title": "x",
+            "barrels": [
+                {
+                    "kind": "empty",
+                    "weight": "stale",
+                    "labels": "a, b",
+                    "code": "ab",
+                    "note": "n",
+                    "extra_key": "dropped",
+                    "in_section": "s"
+                },
+                {
+                    "kind": "full",
+                    "seal": "no",
+                    "weight": "12",
+                    "lots": [
+                        {
+                            "kind": "full",
+                            "weight": "3"
+                        }
+                    ],
+                    "remove_photo": true,
+                    "photo": null,
+                    "country": "be",
+                    "city": "bru"
+                }
+            ],
+            "extra": "0",
+            "extras": [
+                {
+                    "name": "stale"
+                }
+            ],
+            "plain": [
+                {
+                    "a": 1
+                }
+            ]
+        },
+        {
+            "title": "x",
+            "barrels": [],
+            "plain": []
+        },
+        {
+            "title": "x",
+            "barrels": {
+                "first": {
+                    "kind": "a"
+                },
+                "7": {
+                    "kind": "b"
+                }
+            }
+        }
+    ],
+    "themed_repeater": [
+        {},
+        {
+            "title": "x",
+            "barrels": [
+                {
+                    "kind": "empty",
+                    "weight": "stale",
+                    "seal": "yes",
+                    "labels": "a, b",
+                    "code": "ab",
+                    "note": "n",
+                    "country": "nl",
+                    "city": "bru",
+                    "lots": [
+                        {
+                            "kind": "full"
+                        },
+                        {
+                            "kind": "empty",
+                            "weight": "1"
+                        }
+                    ]
+                },
+                {
+                    "kind": "full",
+                    "seal": "yes",
+                    "weight": "heavy",
+                    "photo": "x",
+                    "remove_photo": "maybe",
+                    "country": "be",
+                    "city": "bru"
+                },
+                "not a row"
+            ],
+            "extra": "1",
+            "extras": [
+                {
+                    "name": null
+                }
+            ],
+            "plain": "x"
+        }
+    ],
+    "shipment": [
+        {},
+        {
+            "reference": "SHIP-1",
+            "manifest": "x",
+            "photos": [
+                "a"
+            ],
+            "barrels": [
+                {
+                    "kind": "full"
+                },
+                {
+                    "kind": "empty",
+                    "weight": "",
+                    "photo": null
+                },
+                {
+                    "kind": "full",
+                    "weight": "0"
+                }
+            ]
+        },
+        {
+            "reference": "SHIP-2",
+            "barrels": [
+                {
+                    "kind": "empty"
+                }
+            ]
+        }
     ]
 }

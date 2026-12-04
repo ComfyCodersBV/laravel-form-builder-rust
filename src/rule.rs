@@ -1,3 +1,4 @@
+use serde::ser::SerializeMap;
 use serde::{Serialize, Serializer};
 
 use crate::date::{AvailableDate, DateBounds};
@@ -26,6 +27,7 @@ pub enum FieldRule {
     DependentOption(DependentOption),
     DisabledOption(DisabledOption),
     MoneyBounds(MoneyBounds),
+    In(Vec<String>),
 }
 
 impl FieldRule {
@@ -45,6 +47,15 @@ impl FieldRule {
         Self::Named(format!("exclude_unless:{}", parameters.join(",")))
     }
 
+    pub(crate) fn with_parameters(name: &str, parameters: &[String]) -> Self {
+        let parameters: Vec<String> = parameters
+            .iter()
+            .map(|parameter| rule_parameter(parameter))
+            .collect();
+
+        Self::Named(format!("{name}:{}", parameters.join(",")))
+    }
+
     pub(crate) fn name(&self) -> &str {
         match self {
             Self::Named(rule) => rule.split_once(':').map_or(rule.as_str(), |(name, _)| name),
@@ -53,10 +64,15 @@ impl FieldRule {
             Self::DependentOption(_) => "dependent_option",
             Self::DisabledOption(_) => "disabled_option",
             Self::MoneyBounds(_) => "money_bounds",
+            Self::In(_) => "in",
         }
     }
 
     pub(crate) fn parameters(&self) -> Vec<String> {
+        if let Self::In(values) = self {
+            return values.clone();
+        }
+
         match self.as_named().and_then(|rule| rule.split_once(':')) {
             Some((_, parameters)) => csv_parameters(parameters),
             None => Vec::new(),
@@ -84,6 +100,7 @@ impl Serialize for FieldRule {
             Self::DependentOption(rule) => rule.serialize(serializer),
             Self::DisabledOption(rule) => rule.serialize(serializer),
             Self::MoneyBounds(rule) => rule.serialize(serializer),
+            Self::In(_) => serializer.serialize_map(Some(0))?.end(),
             _ => serializer.serialize_str(self.name()),
         }
     }

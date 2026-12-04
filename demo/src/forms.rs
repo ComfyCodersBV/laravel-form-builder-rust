@@ -1,7 +1,8 @@
 use serde_json::json;
 use tranquil_tools_form_builder::{
-    Checkbox, Checkboxes, Color, Date, DateTime, Email, FormConfig, FormDefinition, Hidden, Money,
-    Number, Password, Radio, Section, Select, Step, Tags, Text, Textarea, Time, Toggle, Wysiwyg,
+    Checkbox, Checkboxes, Color, Date, DateTime, Email, File, Files, FormConfig, FormDefinition,
+    Hidden, Money, Number, Password, Radio, Repeater, Section, Select, Step, Tags, Text, Textarea,
+    Time, Toggle, Wysiwyg,
 };
 
 pub struct ProfileForm;
@@ -192,5 +193,53 @@ impl FormDefinition for BookingForm {
             .method("POST")
             .validate_steps(true)
             .step_param("step")
+    }
+}
+
+pub struct ShipmentForm;
+
+impl FormDefinition for ShipmentForm {
+    fn form(&self) -> FormConfig {
+        FormConfig::new()
+            .field(Text::make("reference").label("Reference").required(true))
+            .field(
+                File::make("manifest")
+                    .label("Manifest")
+                    .required(true)
+                    .accept(["application/pdf"]),
+            )
+            .field(
+                Files::make("photos")
+                    .label("Photos")
+                    .preview(true)
+                    .file_rules(["image", "max:2048"]),
+            )
+            .field(
+                Repeater::make("barrels")
+                    .label("Barrels")
+                    .add_action_label("Add barrel")
+                    .min(1)
+                    .max(5)
+                    .field(
+                        Select::make("kind")
+                            .label("Kind")
+                            .options(json!({ "full": "Full", "empty": "Empty" }))
+                            .required(true),
+                    )
+                    .field(
+                        Number::make("weight")
+                            .label("Weight in kg")
+                            .when("kind", "full")
+                            .required(true)
+                            .min_value(1),
+                    )
+                    .field(
+                        File::make("photo")
+                            .label("Photo")
+                            .accept(["image/png", "image/jpeg"]),
+                    ),
+            )
+            .action("/shipment")
+            .method("POST")
     }
 }
