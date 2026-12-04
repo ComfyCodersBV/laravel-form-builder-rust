@@ -215,11 +215,11 @@ impl FileOptions {
             .cloned()
             .collect();
 
-        let is_optional_or_required = rules
+        let has_presence_rule = rules
             .iter()
             .any(|rule| matches!(rule.as_named(), Some("required" | "nullable")));
 
-        if rules.is_empty() || is_optional_or_required {
+        if rules.is_empty() || has_presence_rule {
             return rules;
         }
 
