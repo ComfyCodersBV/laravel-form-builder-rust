@@ -606,6 +606,14 @@ impl FieldState {
             Variant::Money(money) => return money.rules(&self.rules, settings),
             Variant::Translatable(translatable) => return translatable.rules(&self.rules),
             Variant::File(file) => return file.rules(&self.rules, self.is_multiple()),
+            Variant::Repeater(_) => {
+                return self
+                    .rules
+                    .iter()
+                    .cloned()
+                    .chain(self.count_rules())
+                    .collect();
+            }
             _ => {}
         }
 
@@ -622,6 +630,17 @@ impl FieldState {
 
     fn is_multiple(&self) -> bool {
         self.attributes.get("multiple") == Some(&Value::Bool(true))
+    }
+
+    fn count_rules(&self) -> Vec<FieldRule> {
+        ["min", "max"]
+            .into_iter()
+            .filter_map(|bound| {
+                let value = self.attributes.get(bound)?;
+
+                Some(FieldRule::from(format!("{bound}:{value}")))
+            })
+            .collect()
     }
 
     pub(crate) fn normalize_value(
