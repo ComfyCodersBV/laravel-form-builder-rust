@@ -11,6 +11,8 @@ use laravel::validation::{InputValue, Rules, Validate, ValidatesRequest, Validat
 use serde::de::{DeserializeSeed, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde_json::{Map, Value};
 
+use crate::php::keys_form_a_list;
+
 const MARKER: &str = "\u{0}upload";
 const MULTIPART: &str = "multipart/form-data";
 
@@ -94,19 +96,12 @@ impl Uploads {
         match value {
             Value::Object(entries) => {
                 let before = entries.len();
-                let keys: Vec<String> = entries.keys().cloned().collect();
+                let is_list = keys_form_a_list(entries.keys().map(String::as_str));
 
-                for key in keys {
-                    let child_path = format!("{path}.{key}");
+                entries
+                    .retain(|key, child| !self.take_from(child, &format!("{path}.{key}"), taken));
 
-                    if let Some(child) = entries.get_mut(&key)
-                        && self.take_from(child, &child_path, taken)
-                    {
-                        entries.shift_remove(&key);
-                    }
-                }
-
-                before > 0 && entries.is_empty()
+                is_list && before > 0 && entries.is_empty()
             }
             Value::Array(items) => {
                 let before = items.len();

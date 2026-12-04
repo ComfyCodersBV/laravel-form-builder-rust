@@ -33,6 +33,25 @@ impl FormDefinition for DocumentForm {
     }
 }
 
+struct AlbumForm;
+
+impl FormDefinition for AlbumForm {
+    fn form(&self) -> FormConfig {
+        FormConfig::new()
+            .field(
+                Files::make("covers")
+                    .rules(["nullable", "array", "min:2", "max:3"])
+                    .file_rules(["file"]),
+            )
+            .field(
+                Repeater::make("pages")
+                    .field(Text::make("caption").rules(["nullable", "string"]))
+                    .field(File::make("scan").rules(["nullable", "image"])),
+            )
+            .field(Repeater::make("receipts").field(File::make("copy").rules(["nullable", "file"])))
+    }
+}
+
 fn described(validated: &ValidatedForm) -> Value {
     let files: Map<String, Value> = validated
         .files()
@@ -49,12 +68,19 @@ async fn upload(request: Request) -> laravel::Result<Json<Value>> {
     Ok(Json(described(&validated)))
 }
 
+async fn album(request: Request) -> laravel::Result<Json<Value>> {
+    let validated = AlbumForm.validate_with_files(&request).await?;
+
+    Ok(Json(described(&validated)))
+}
+
 fn app() -> Application {
     Application::configure()
         .for_testing("./")
         .with_routing(|routing, _| {
             routing.routes(|route| {
                 route.post("/documents", upload);
+                route.post("/albums", album);
             });
         })
         .create()
@@ -194,4 +220,76 @@ fn the_removed_keys_are_the_current_files_the_request_names() {
 
     assert!(single.removal_requested("avatar", &flagged));
     assert!(single.removed_keys("avatar", &flagged).is_empty());
+}
+
+#[laravel::test(app = app)]
+async fn a_row_that_holds_only_a_file_keeps_its_place_among_the_rows(app: Application) {
+    app.post("/albums")
+        .header("Accept", "application/json")
+        .attach("pages[0][scan]", Attachment::from_data(PNG, "first.png"))
+        .attach("pages[1][scan]", Attachment::from_data(PNG, "second.png"))
+        .attach("receipts[0][copy]", Attachment::from_data(PDF, "a.pdf"))
+        .attach("receipts[1][copy]", Attachment::from_data(PDF, "b.pdf"))
+        .form([("pages[1][caption]", "Second")])
+        .await
+        .assert_ok()
+        .assert_exact_json(json!({
+            "values": {
+                "pages": { "1": { "caption": "Second" }, "0": {} },
+                "receipts": [{}, {}],
+            },
+            "files": {
+                "pages.0.scan": "first.png",
+                "pages.1.scan": "second.png",
+                "receipts.0.copy": "a.pdf",
+                "receipts.1.copy": "b.pdf",
+            },
+        }));
+}
+
+#[laravel::test(app = app)]
+async fn a_files_field_counts_its_uploads_for_min_and_max(app: Application) {
+    app.post("/albums")
+        .header("Accept", "application/json")
+        .attach("covers[0]", Attachment::from_data(PNG, "a.png"))
+        .await
+        .assert_status(422)
+        .assert_exact_json(json!({
+            "message": "The covers field must have at least 2 items.",
+            "errors": { "covers": ["The covers field must have at least 2 items."] },
+        }));
+
+    app.post("/albums")
+        .header("Accept", "application/json")
+        .attach("covers[0]", Attachment::from_data(PNG, "a.png"))
+        .attach("covers[1]", Attachment::from_data(PNG, "b.png"))
+        .attach("covers[2]", Attachment::from_data(PNG, "c.png"))
+        .attach("covers[3]", Attachment::from_data(PNG, "d.png"))
+        .await
+        .assert_status(422)
+        .assert_exact_json(json!({
+            "message": "The covers field must not have more than 3 items.",
+            "errors": { "covers": ["The covers field must not have more than 3 items."] },
+        }));
+
+    app.post("/albums")
+        .header("Accept", "application/json")
+        .attach("covers[0]", Attachment::from_data(PNG, "a.png"))
+        .attach("covers[1]", Attachment::from_data(PNG, "b.png"))
+        .await
+        .assert_ok()
+        .assert_exact_json(json!({
+            "values": {},
+            "files": { "covers.0": "a.png", "covers.1": "b.png" },
+        }));
+}
+
+#[laravel::test(app = app)]
+async fn a_malformed_multipart_body_is_a_bad_request(app: Application) {
+    app.post("/albums")
+        .header("Accept", "application/json")
+        .header("content-type", "multipart/form-data; boundary=edge")
+        .body("--edge\r\nContent-Disposition: form-data; name=\"covers[0]\"; filename=\"a.png\"\r\n\r\nno closing boundary")
+        .await
+        .assert_status(400);
 }
