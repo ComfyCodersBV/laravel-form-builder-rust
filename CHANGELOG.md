@@ -4,7 +4,7 @@ All notable changes to `tranquil-tools-form-builder` will be documented in this 
 
 ## 0.1.0 - 2026-12-03
 * First release: a Laravel Rust port of the form options and simple fields of `tranquil-tools/laravel-form-builder`.
-  It renders the same props as the PHP package 1.26.4, so the Vue renderer `laravel-vue-form-builder` displays them unchanged.
+  It renders the same props as the PHP package 1.26.5, so the Vue renderer `laravel-vue-form-builder` displays them unchanged.
 * `FormConfig` with `id`, `action`, `method`, `class`, `fill`, `locale`, `reset_on_success`, `submit_on_change`, `validate_steps`, `fill_from_query`, `labels_as_attributes`, `columns`, `step_param` and `error_bag`, and schema version `1.20`.
 * `FormDefinition` derives the form id from its type name, as PHP does from the class name.
 * The text, textarea, email, password, hidden, number, checkbox, toggle and color fields, with every option the PHP fields send.
@@ -53,3 +53,10 @@ All notable changes to `tranquil-tools-form-builder` will be documented in this 
 * A repeater row that holds only files stays in the validated values as an empty map, and a posted upload marker is removed from the input.
 * `laravel-rust` is pinned to `=0.1.5`, because the uploads use its private `Project` trait.
 * The demo has a shipment form with a manifest upload, photos and barrels in a repeater.
+* `accept` on a files field, or on a file field with `multiple`, puts its `mimetypes` rule on every file, under `name.*` after the `file_rules`, as PHP 1.26.5 does. A second `accept` replaces the rule of the first.
+* A file or files field with rules but without `required` or `nullable` gets `nullable` in front, so an optional file may stay empty, also in a repeater row.
+* A repeater row field without rules gets an empty rule list and stays in the validated row, and the fields of a section in a row get their rules, with conditions on the same row. The form, a section and a repeater build their rules with one pass, as PHP's `FieldTree::rules()` does.
+* Repeater rows are prepared and normalized with the fields of the row, those of a section included: tags, a date time with a timezone and money come back as fields of the form do.
+* `min` and `max` on a repeater add `min:N` and `max:N` after its own rules, so the server checks the number of rows.
+* `get_attributes` names the fields of a repeater row with the row prefix, such as `barrels.*.kind`, and a message of an expanded field uses that label, or else the path of the field, as Laravel does.
+* A null files field without rules of its own passes the rules of its files, as in Laravel.
