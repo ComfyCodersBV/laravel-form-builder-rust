@@ -1084,6 +1084,22 @@
                 "first": "0"
             },
             "contract": null
+        },
+        {
+            "doc": null,
+            "signed": null,
+            "gallery": null,
+            "scans": null
+        },
+        {
+            "signed": "x",
+            "scans": [
+                "a"
+            ],
+            "gallery": [
+                "b"
+            ],
+            "doc": "c"
         }
     ],
     "repeater": [
@@ -1260,6 +1276,230 @@
                     "kind": "empty"
                 }
             ]
+        }
+    ],
+    "rows": [
+        {},
+        {
+            "rows": [
+                {
+                    "name": "A",
+                    "note": "n",
+                    "channel": "phone",
+                    "phone": "0612345678",
+                    "price": "1250",
+                    "labels": "a, b",
+                    "starts_at": "2026-07-01T12:00:00+02:00",
+                    "photo": null,
+                    "title": {
+                        "en": "E",
+                        "nl": "N"
+                    },
+                    "parts": [
+                        {
+                            "part": "x",
+                            "cost": "5"
+                        },
+                        {
+                            "part": "y",
+                            "cost": 7
+                        }
+                    ],
+                    "extra": "dropped"
+                },
+                {
+                    "name": "B",
+                    "note": null,
+                    "channel": "mail",
+                    "phone": "stale",
+                    "price": null,
+                    "labels": null,
+                    "starts_at": null,
+                    "parts": []
+                }
+            ],
+            "plain": [
+                {
+                    "a": 1
+                }
+            ]
+        },
+        {
+            "rows": [
+                {
+                    "name": null,
+                    "channel": "phone",
+                    "price": "abc",
+                    "photo": "x",
+                    "title": "plain",
+                    "parts": [
+                        {
+                            "part": null
+                        },
+                        {
+                            "part": "a"
+                        },
+                        {
+                            "part": "b"
+                        }
+                    ]
+                }
+            ],
+            "plain": [
+                1,
+                2,
+                3
+            ]
+        },
+        {
+            "rows": [
+                {
+                    "name": "a",
+                    "channel": "mail"
+                },
+                {
+                    "name": "b",
+                    "channel": "mail"
+                },
+                {
+                    "name": "c",
+                    "channel": "mail"
+                },
+                {
+                    "name": "d",
+                    "channel": "mail"
+                }
+            ],
+            "plain": []
+        },
+        {
+            "rows": {
+                "first": {
+                    "name": "a",
+                    "channel": "mail",
+                    "price": "3"
+                },
+                "7": {
+                    "name": "b",
+                    "channel": "phone",
+                    "phone": "1"
+                }
+            },
+            "plain": {
+                "x": 1
+            }
+        }
+    ],
+    "themed_rows": [
+        {},
+        {
+            "rows": [
+                {
+                    "name": "A",
+                    "note": "n",
+                    "channel": "phone",
+                    "phone": "0612345678",
+                    "price": "1250",
+                    "labels": "a, b",
+                    "starts_at": "2026-07-01T12:00:00+02:00",
+                    "photo": null,
+                    "title": {
+                        "en": "E",
+                        "nl": "N"
+                    },
+                    "parts": [
+                        {
+                            "part": "x",
+                            "cost": "5"
+                        },
+                        {
+                            "part": "y",
+                            "cost": 7
+                        }
+                    ],
+                    "extra": "dropped"
+                },
+                {
+                    "name": "B",
+                    "note": null,
+                    "channel": "mail",
+                    "phone": "stale",
+                    "price": null,
+                    "labels": null,
+                    "starts_at": null,
+                    "parts": []
+                }
+            ],
+            "plain": [
+                {
+                    "a": 1
+                }
+            ]
+        },
+        {
+            "rows": [
+                {
+                    "name": null,
+                    "channel": "phone",
+                    "price": "abc",
+                    "photo": "x",
+                    "title": "plain",
+                    "parts": [
+                        {
+                            "part": null
+                        },
+                        {
+                            "part": "a"
+                        },
+                        {
+                            "part": "b"
+                        }
+                    ]
+                }
+            ],
+            "plain": [
+                1,
+                2,
+                3
+            ]
+        },
+        {
+            "rows": [
+                {
+                    "name": "a",
+                    "channel": "mail"
+                },
+                {
+                    "name": "b",
+                    "channel": "mail"
+                },
+                {
+                    "name": "c",
+                    "channel": "mail"
+                },
+                {
+                    "name": "d",
+                    "channel": "mail"
+                }
+            ],
+            "plain": []
+        },
+        {
+            "rows": {
+                "first": {
+                    "name": "a",
+                    "channel": "mail",
+                    "price": "3"
+                },
+                "7": {
+                    "name": "b",
+                    "channel": "phone",
+                    "phone": "1"
+                }
+            },
+            "plain": {
+                "x": 1
+            }
         }
     ]
 }

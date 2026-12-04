@@ -2577,6 +2577,7 @@
     "files": {
         "rules": {
             "avatar": [
+                "nullable",
                 "mimetypes:image/png,image/jpeg"
             ],
             "remove_avatar": [
@@ -2610,23 +2611,47 @@
                 "mimes:pdf",
                 "extensions:pdf"
             ],
-            "photos": [
-                "mimetypes:image/*"
-            ],
+            "photos": [],
             "drop_photos": [
                 "nullable",
                 "boolean"
+            ],
+            "photos.*": [
+                "mimetypes:image/*"
             ],
             "none": [],
             "none.*": [
                 "image"
             ],
-            "switched": []
+            "switched": [],
+            "scans": [],
+            "scans.*": [
+                "file",
+                "max:10",
+                "mimetypes:application/pdf"
+            ],
+            "gallery": [],
+            "gallery.*": [
+                "mimetypes:image/png"
+            ],
+            "doc": [
+                "nullable",
+                "max:10"
+            ],
+            "signed": [
+                "required",
+                "mimetypes:application/pdf"
+            ]
         },
         "attributes": {},
         "results": [
             {
-                "values": {}
+                "bag": "default",
+                "errors": {
+                    "signed": [
+                        "The signed field is required."
+                    ]
+                }
             },
             {
                 "bag": "default",
@@ -2643,8 +2668,8 @@
                     "attachments": [
                         "The attachments field must be an array."
                     ],
-                    "photos": [
-                        "The photos field must be a file of type: image/*."
+                    "signed": [
+                        "The signed field is required."
                     ],
                     "remove_attachments.0": [
                         "The selected remove_attachments.0 is invalid."
@@ -2654,8 +2679,8 @@
             {
                 "bag": "default",
                 "errors": {
-                    "avatar": [
-                        "The avatar field must be a file of type: image/png, image/jpeg."
+                    "signed": [
+                        "The signed field is required."
                     ],
                     "remove_attachments.1": [
                         "The remove_attachments.1 field must be a string."
@@ -2670,6 +2695,9 @@
                 "errors": {
                     "attachments": [
                         "The attachments field must not have more than 3 items."
+                    ],
+                    "signed": [
+                        "The signed field is required."
                     ],
                     "attachments.0": [
                         "The attachments.0 field must be a file.",
@@ -2692,6 +2720,29 @@
                         "The attachments.3 field must have one of the following extensions: pdf."
                     ]
                 }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "signed": [
+                        "The signed field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "signed": [
+                        "The signed field must be a file of type: application/pdf."
+                    ],
+                    "scans.0": [
+                        "The scans.0 field must be a file.",
+                        "The scans.0 field must be a file of type: application/pdf."
+                    ],
+                    "gallery.0": [
+                        "The gallery.0 field must be a file of type: image/png."
+                    ]
+                }
             }
         ]
     },
@@ -2703,7 +2754,9 @@
             "barrels": [
                 "required",
                 "max:3",
-                "array"
+                "array",
+                "min:1",
+                "max:3"
             ],
             "barrels.*.kind": [
                 "required"
@@ -2732,6 +2785,8 @@
                 "nullable",
                 "string"
             ],
+            "barrels.*.note": [],
+            "barrels.*.country": [],
             "barrels.*.city": [
                 {
                     "dependsOn": "country",
@@ -2746,6 +2801,7 @@
                 }
             ],
             "barrels.*.photo": [
+                "nullable",
                 "mimetypes:image/png"
             ],
             "barrels.*.remove_photo": [
@@ -2755,8 +2811,12 @@
             "barrels.*.lots": [
                 "array"
             ],
+            "barrels.*.lots.*.kind": [],
             "barrels.*.lots.*.weight": [
                 "exclude_unless:barrels.*.lots.*.kind,full",
+                "required"
+            ],
+            "barrels.*.in_section": [
                 "required"
             ],
             "extra": [],
@@ -2772,7 +2832,9 @@
                 "array"
             ]
         },
-        "attributes": {},
+        "attributes": {
+            "barrels.*.labels.*": "Labels"
+        },
         "results": [
             {
                 "bag": "default",
@@ -2812,6 +2874,15 @@
                     "barrels.0.lots.0.weight": [
                         "The barrels.0.lots.0.weight field is required."
                     ],
+                    "barrels.0.in_section": [
+                        "The barrels.0.in_section field is required."
+                    ],
+                    "barrels.1.in_section": [
+                        "The barrels.1.in_section field is required."
+                    ],
+                    "barrels.2.in_section": [
+                        "The barrels.2.in_section field is required."
+                    ],
                     "extras.0.name": [
                         "The extras.0.name field is required."
                     ]
@@ -2820,8 +2891,8 @@
             {
                 "bag": "default",
                 "errors": {
-                    "barrels.1.photo": [
-                        "The barrels.1.photo field must be a file of type: image/png."
+                    "barrels.1.in_section": [
+                        "The barrels.1.in_section field is required."
                     ]
                 }
             },
@@ -2834,16 +2905,14 @@
                 }
             },
             {
-                "values": {
-                    "title": "x",
-                    "barrels": {
-                        "first": {
-                            "kind": "a"
-                        },
-                        "7": {
-                            "kind": "b"
-                        }
-                    }
+                "bag": "default",
+                "errors": {
+                    "barrels.first.in_section": [
+                        "The barrels.first.in_section field is required."
+                    ],
+                    "barrels.7.in_section": [
+                        "The barrels.7.in_section field is required."
+                    ]
                 }
             }
         ]
@@ -2856,7 +2925,9 @@
             "barrels": [
                 "required",
                 "max:3",
-                "array"
+                "array",
+                "min:1",
+                "max:3"
             ],
             "barrels.*.kind": [
                 "required"
@@ -2885,6 +2956,8 @@
                 "nullable",
                 "string"
             ],
+            "barrels.*.note": [],
+            "barrels.*.country": [],
             "barrels.*.city": [
                 {
                     "dependsOn": "country",
@@ -2899,6 +2972,7 @@
                 }
             ],
             "barrels.*.photo": [
+                "nullable",
                 "mimetypes:image/png"
             ],
             "barrels.*.remove_photo": [
@@ -2908,8 +2982,12 @@
             "barrels.*.lots": [
                 "array"
             ],
+            "barrels.*.lots.*.kind": [],
             "barrels.*.lots.*.weight": [
                 "exclude_unless:barrels.*.lots.*.kind,full",
+                "required"
+            ],
+            "barrels.*.in_section": [
                 "required"
             ],
             "extra": [],
@@ -2928,6 +3006,9 @@
         "attributes": {
             "title": "Title",
             "barrels": "Barrels",
+            "barrels.*.kind": "Kind",
+            "barrels.*.labels": "Labels",
+            "barrels.*.labels.*": "Labels",
             "extra": "Extra"
         },
         "results": [
@@ -2949,7 +3030,7 @@
                         "The plain field must be an array."
                     ],
                     "barrels.2.kind": [
-                        "The barrels.2.kind field is required."
+                        "The Kind field is required."
                     ],
                     "barrels.1.seal_number": [
                         "The barrels.1.seal_number field is required."
@@ -2968,6 +3049,15 @@
                     ],
                     "barrels.0.lots.0.weight": [
                         "The barrels.0.lots.0.weight field is required."
+                    ],
+                    "barrels.0.in_section": [
+                        "The barrels.0.in_section field is required."
+                    ],
+                    "barrels.1.in_section": [
+                        "The barrels.1.in_section field is required."
+                    ],
+                    "barrels.2.in_section": [
+                        "The barrels.2.in_section field is required."
                     ],
                     "extras.0.name": [
                         "The extras.0.name field is required."
@@ -2991,7 +3081,9 @@
                 "max:2048"
             ],
             "barrels": [
-                "array"
+                "array",
+                "min:1",
+                "max:5"
             ],
             "barrels.*.kind": [
                 "required"
@@ -3004,6 +3096,7 @@
                 "min:1"
             ],
             "barrels.*.photo": [
+                "nullable",
                 "mimetypes:image/png,image/jpeg"
             ]
         },
@@ -3034,9 +3127,6 @@
                     ],
                     "barrels.2.weight": [
                         "The barrels.2.weight field must be at least 1."
-                    ],
-                    "barrels.1.photo": [
-                        "The barrels.1.photo field must be a file of type: image/png, image/jpeg."
                     ]
                 }
             },
@@ -3046,6 +3136,391 @@
                     "manifest": [
                         "The manifest field is required."
                     ]
+                }
+            }
+        ]
+    },
+    "rows": {
+        "rules": {
+            "rows": [
+                "array",
+                "min:2",
+                "max:3"
+            ],
+            "rows.*.name": [
+                "required"
+            ],
+            "rows.*.note": [],
+            "rows.*.channel": [
+                "required",
+                "string"
+            ],
+            "rows.*.phone": [
+                "exclude_unless:rows.*.channel,phone",
+                "required"
+            ],
+            "rows.*.price": [
+                "nullable",
+                "integer"
+            ],
+            "rows.*.labels": [
+                "nullable",
+                "array"
+            ],
+            "rows.*.labels.*": [
+                "string"
+            ],
+            "rows.*.starts_at": [],
+            "rows.*.photo": [
+                "nullable",
+                "mimetypes:image/png"
+            ],
+            "rows.*.title": [
+                "nullable",
+                "array"
+            ],
+            "rows.*.title.en": [
+                "nullable"
+            ],
+            "rows.*.title.nl": [
+                "nullable"
+            ],
+            "rows.*.parts": [
+                "array",
+                "max:2"
+            ],
+            "rows.*.parts.*.part": [
+                "required"
+            ],
+            "rows.*.parts.*.cost": [
+                "nullable",
+                "integer"
+            ],
+            "plain": [
+                "required",
+                "array",
+                "max:2"
+            ]
+        },
+        "attributes": {
+            "rows.*.labels.*": "Labels",
+            "rows.*.title.en": "Title (English)",
+            "rows.*.title.nl": "Title (Dutch)"
+        },
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "plain": [
+                        "The plain field is required."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "plain": [
+                        {
+                            "a": 1
+                        }
+                    ],
+                    "rows": [
+                        {
+                            "name": "A",
+                            "note": "n",
+                            "channel": "phone",
+                            "phone": "0612345678",
+                            "price": 1250,
+                            "labels": [
+                                "a",
+                                "b"
+                            ],
+                            "starts_at": "2026-07-01 10:00:00",
+                            "photo": null,
+                            "title": {
+                                "en": "E",
+                                "nl": "N"
+                            },
+                            "parts": [
+                                {
+                                    "part": "x",
+                                    "cost": 5
+                                },
+                                {
+                                    "part": "y",
+                                    "cost": 7
+                                }
+                            ]
+                        },
+                        {
+                            "name": "B",
+                            "note": null,
+                            "channel": "mail",
+                            "price": null,
+                            "labels": [],
+                            "starts_at": null,
+                            "parts": []
+                        }
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "rows": [
+                        "The rows field must have at least 2 items."
+                    ],
+                    "plain": [
+                        "The plain field must not have more than 2 items."
+                    ],
+                    "rows.0.name": [
+                        "The rows.0.name field is required."
+                    ],
+                    "rows.0.phone": [
+                        "The rows.0.phone field is required."
+                    ],
+                    "rows.0.price": [
+                        "The rows.0.price field must be an integer."
+                    ],
+                    "rows.0.photo": [
+                        "The rows.0.photo field must be a file of type: image/png."
+                    ],
+                    "rows.0.title": [
+                        "The rows.0.title field must be an array."
+                    ],
+                    "rows.0.parts": [
+                        "The rows.0.parts field must not have more than 2 items."
+                    ],
+                    "rows.0.parts.0.part": [
+                        "The rows.0.parts.0.part field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "rows": [
+                        "The rows field must not have more than 3 items."
+                    ],
+                    "plain": [
+                        "The plain field is required."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "plain": {
+                        "x": 1
+                    },
+                    "rows": {
+                        "first": {
+                            "name": "a",
+                            "channel": "mail",
+                            "price": 3
+                        },
+                        "7": {
+                            "name": "b",
+                            "channel": "phone",
+                            "phone": "1"
+                        }
+                    }
+                }
+            }
+        ]
+    },
+    "themed_rows": {
+        "rules": {
+            "rows": [
+                "array",
+                "min:2",
+                "max:3"
+            ],
+            "rows.*.name": [
+                "required"
+            ],
+            "rows.*.note": [],
+            "rows.*.channel": [
+                "required",
+                "string"
+            ],
+            "rows.*.phone": [
+                "exclude_unless:rows.*.channel,phone",
+                "required"
+            ],
+            "rows.*.price": [
+                "nullable",
+                "integer"
+            ],
+            "rows.*.labels": [
+                "nullable",
+                "array"
+            ],
+            "rows.*.labels.*": [
+                "string"
+            ],
+            "rows.*.starts_at": [],
+            "rows.*.photo": [
+                "nullable",
+                "mimetypes:image/png"
+            ],
+            "rows.*.title": [
+                "nullable",
+                "array"
+            ],
+            "rows.*.title.en": [
+                "nullable"
+            ],
+            "rows.*.title.nl": [
+                "nullable"
+            ],
+            "rows.*.parts": [
+                "array",
+                "max:2"
+            ],
+            "rows.*.parts.*.part": [
+                "required"
+            ],
+            "rows.*.parts.*.cost": [
+                "nullable",
+                "integer"
+            ],
+            "plain": [
+                "required",
+                "array",
+                "max:2"
+            ]
+        },
+        "attributes": {
+            "rows": "Rows",
+            "rows.*.name": "Name",
+            "rows.*.channel": "Channel",
+            "rows.*.phone": "Phone",
+            "rows.*.price": "Price",
+            "rows.*.labels": "Labels",
+            "rows.*.labels.*": "Labels",
+            "rows.*.starts_at": "Starts at",
+            "rows.*.photo": "Photo",
+            "rows.*.title": "Title",
+            "rows.*.title.en": "Title (Engels)",
+            "rows.*.title.nl": "Title (Nederlands)",
+            "rows.*.parts": "Parts",
+            "rows.*.parts.*.part": "Part"
+        },
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "plain": [
+                        "The plain field is required."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "plain": [
+                        {
+                            "a": 1
+                        }
+                    ],
+                    "rows": [
+                        {
+                            "name": "A",
+                            "note": "n",
+                            "channel": "phone",
+                            "phone": "0612345678",
+                            "price": 1250,
+                            "labels": [
+                                "a",
+                                "b"
+                            ],
+                            "starts_at": "2026-07-01 12:00:00",
+                            "photo": null,
+                            "title": {
+                                "en": "E",
+                                "nl": "N"
+                            },
+                            "parts": [
+                                {
+                                    "part": "x",
+                                    "cost": 5
+                                },
+                                {
+                                    "part": "y",
+                                    "cost": 7
+                                }
+                            ]
+                        },
+                        {
+                            "name": "B",
+                            "note": null,
+                            "channel": "mail",
+                            "price": null,
+                            "labels": [],
+                            "starts_at": null,
+                            "parts": []
+                        }
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "rows": [
+                        "The Rows field must have at least 2 items."
+                    ],
+                    "plain": [
+                        "The plain field must not have more than 2 items."
+                    ],
+                    "rows.0.name": [
+                        "The Name field is required."
+                    ],
+                    "rows.0.phone": [
+                        "The Phone field is required."
+                    ],
+                    "rows.0.price": [
+                        "The Price field must be an integer."
+                    ],
+                    "rows.0.photo": [
+                        "The Photo field must be a file of type: image/png."
+                    ],
+                    "rows.0.title": [
+                        "The Title field must be an array."
+                    ],
+                    "rows.0.parts": [
+                        "The Parts field must not have more than 2 items."
+                    ],
+                    "rows.0.parts.0.part": [
+                        "The Part field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "rows": [
+                        "The Rows field must not have more than 3 items."
+                    ],
+                    "plain": [
+                        "The plain field is required."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "plain": {
+                        "x": 1
+                    },
+                    "rows": {
+                        "first": {
+                            "name": "a",
+                            "channel": "mail",
+                            "price": 3
+                        },
+                        "7": {
+                            "name": "b",
+                            "channel": "phone",
+                            "phone": "1"
+                        }
+                    }
                 }
             }
         ]

@@ -22,6 +22,7 @@ pub fn scenario(name: &str) -> Option<FormConfig> {
         "steps" => steps(),
         "files" => files(),
         "repeater" => repeater(),
+        "rows" => rows(),
         "get_query" => query_form("get", None),
         "get_query_opted_out" => query_form("GET", Some(false)),
         "post_query_ignored" => query_form("POST", None),
@@ -880,6 +881,20 @@ pub fn files() -> FormConfig {
             .current_files([CurrentFile::new().key("a").name("a.pdf")])
             .current("/files/c.pdf")
             .into(),
+        Files::make("scans")
+            .file_rules(["file", "max:10"])
+            .accept(["image/png"])
+            .accept(["application/pdf"])
+            .into(),
+        File::make("gallery")
+            .accept(["image/png"])
+            .multiple(true)
+            .into(),
+        File::make("doc").rules(["max:10"]).into(),
+        File::make("signed")
+            .required(true)
+            .accept(["application/pdf"])
+            .into(),
     ])
 }
 
@@ -956,4 +971,62 @@ pub fn repeater() -> FormConfig {
                 .field(Text::make("name").required(true)),
         )
         .field(Repeater::make("plain"))
+}
+
+pub fn rows() -> FormConfig {
+    FormConfig::new()
+        .field(
+            Repeater::make("rows")
+                .label("Rows")
+                .min(1)
+                .max(3)
+                .min(2)
+                .fields([
+                    FormField::from(Text::make("name").label("Name").required(true)),
+                    Text::make("note").into(),
+                    Section::make("")
+                        .title("Contact")
+                        .fields([
+                            FormField::from(
+                                Text::make("channel")
+                                    .label("Channel")
+                                    .rules(["required", "string"]),
+                            ),
+                            Text::make("phone")
+                                .label("Phone")
+                                .required(true)
+                                .when("channel", "phone")
+                                .into(),
+                            Section::make("")
+                                .fields([
+                                    FormField::from(Money::make("price").label("Price")),
+                                    Tags::make("labels").label("Labels").into(),
+                                ])
+                                .into(),
+                        ])
+                        .into(),
+                    DateTime::make("starts_at")
+                        .label("Starts at")
+                        .timezone("Europe/Amsterdam")
+                        .into(),
+                    File::make("photo")
+                        .label("Photo")
+                        .accept(["image/png"])
+                        .into(),
+                    Translatable::make("title")
+                        .label("Title")
+                        .locales(["en", "nl"])
+                        .into(),
+                    Repeater::make("parts")
+                        .label("Parts")
+                        .max(2)
+                        .fields([
+                            FormField::from(Text::make("part").label("Part").required(true)),
+                            Money::make("cost").into(),
+                        ])
+                        .into(),
+                    Display::make("hint").content("Hint").into(),
+                ]),
+        )
+        .field(Repeater::make("plain").required(true).max(2))
 }

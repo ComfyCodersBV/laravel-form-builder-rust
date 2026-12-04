@@ -770,6 +770,10 @@ function filesForm(): FormConfig
         Files::make('photos')->current('/files/b.jpg')->removable(true, 'drop_photos')->accept(['image/*']),
         Files::make('none')->current([])->fileRules('image'),
         Files::make('switched')->current([['key' => 'a', 'name' => 'a.pdf']])->current('/files/c.pdf'),
+        Files::make('scans')->fileRules(['file', 'max:10'])->accept('image/png')->accept('application/pdf'),
+        File::make('gallery')->accept('image/png')->multiple(),
+        File::make('doc')->rules(['max:10']),
+        File::make('signed')->required()->accept('application/pdf'),
     ]);
 }
 
@@ -820,6 +824,38 @@ function repeaterForm(): FormConfig
     ]);
 }
 
+function rowsForm(): FormConfig
+{
+    return FormConfig::make([
+        Repeater::make('rows')
+            ->label('Rows')
+            ->min(1)
+            ->max(3)
+            ->min(2)
+            ->fields([
+                Text::make('name')->label('Name')->required(),
+                Text::make('note'),
+                Section::make()->title('Contact')->fields([
+                    Text::make('channel')->label('Channel')->rules(['required', 'string']),
+                    Text::make('phone')->label('Phone')->required()->if('channel', 'phone'),
+                    Section::make()->fields([
+                        Money::make('price')->label('Price'),
+                        Tags::make('labels')->label('Labels'),
+                    ]),
+                ]),
+                DateTime::make('starts_at')->label('Starts at')->timezone('Europe/Amsterdam'),
+                File::make('photo')->label('Photo')->accept('image/png'),
+                Translatable::make('title')->label('Title')->locales(['en', 'nl']),
+                Repeater::make('parts')->label('Parts')->max(2)->fields([
+                    Text::make('part')->label('Part')->required(),
+                    Money::make('cost'),
+                ]),
+                Display::make('hint')->content('Hint'),
+            ]),
+        Repeater::make('plain')->required()->max(2),
+    ]);
+}
+
 function validationForm(string $scenario): FormConfig
 {
     return match ($scenario) {
@@ -839,6 +875,7 @@ function validationForm(string $scenario): FormConfig
         'steps' => stepsForm(),
         'files' => filesForm(),
         'repeater', 'themed_repeater' => repeaterForm(),
+        'rows', 'themed_rows' => rowsForm(),
     };
 }
 
@@ -879,6 +916,7 @@ function scenarioForm(string $scenario): array
         'steps' => stepsForm()->jsonSerialize(),
         'files' => filesForm()->jsonSerialize(),
         'repeater', 'themed_repeater' => repeaterForm()->jsonSerialize(),
+        'rows', 'themed_rows' => rowsForm()->jsonSerialize(),
     };
 }
 

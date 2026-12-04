@@ -5819,6 +5819,7 @@
                 "label": "Avatar",
                 "name": "avatar",
                 "rules": [
+                    "nullable",
                     "mimetypes:image/png,image/jpeg"
                 ],
                 "type": "file",
@@ -5918,9 +5919,7 @@
                 "default": null,
                 "label": null,
                 "name": "photos",
-                "rules": [
-                    "mimetypes:image/*"
-                ],
+                "rules": [],
                 "type": "file",
                 "multiple": true,
                 "currentUrl": "/files/b.jpg",
@@ -5949,6 +5948,56 @@
                 "multiple": true,
                 "currentUrl": "/files/c.pdf",
                 "currentName": "c.pdf"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "scans",
+                "rules": [],
+                "type": "file",
+                "multiple": true,
+                "accept": [
+                    "application/pdf"
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "gallery",
+                "rules": [],
+                "type": "file",
+                "accept": [
+                    "image/png"
+                ],
+                "multiple": true
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "doc",
+                "rules": [
+                    "nullable",
+                    "max:10"
+                ],
+                "type": "file"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "signed",
+                "rules": [
+                    "required",
+                    "mimetypes:application/pdf"
+                ],
+                "type": "file",
+                "markRequired": true,
+                "accept": [
+                    "application/pdf"
+                ]
             }
         ],
         "formClass": [],
@@ -5984,7 +6033,9 @@
                 "rules": [
                     "required",
                     "max:3",
-                    "array"
+                    "array",
+                    "min:1",
+                    "max:3"
                 ],
                 "type": "repeater",
                 "markRequired": true,
@@ -6153,6 +6204,7 @@
                         "label": null,
                         "name": "photo",
                         "rules": [
+                            "nullable",
                             "mimetypes:image/png"
                         ],
                         "type": "file",
@@ -6314,7 +6366,9 @@
                 "rules": [
                     "required",
                     "max:3",
-                    "array"
+                    "array",
+                    "min:1",
+                    "max:3"
                 ],
                 "type": "repeater",
                 "addActionLabel": "Add barrel",
@@ -6479,6 +6533,7 @@
                         "label": null,
                         "name": "photo",
                         "rules": [
+                            "nullable",
                             "mimetypes:image/png"
                         ],
                         "type": "file",
@@ -6664,7 +6719,9 @@
                 "label": "Barrels",
                 "name": "barrels",
                 "rules": [
-                    "array"
+                    "array",
+                    "min:1",
+                    "max:5"
                 ],
                 "type": "repeater",
                 "addActionLabel": "Add barrel",
@@ -6722,6 +6779,7 @@
                         "label": "Photo",
                         "name": "photo",
                         "rules": [
+                            "nullable",
                             "mimetypes:image/png,image/jpeg"
                         ],
                         "type": "file",
@@ -6737,6 +6795,486 @@
         "method": "POST",
         "theme": [],
         "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
+    },
+    "rows": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {},
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": "Rows",
+                "name": "rows",
+                "rules": [
+                    "array",
+                    "min:2",
+                    "max:3"
+                ],
+                "type": "repeater",
+                "min": 2,
+                "max": 3,
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Name",
+                        "name": "name",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "text",
+                        "markRequired": true
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "note",
+                        "rules": [],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": null,
+                        "rules": [],
+                        "type": "section",
+                        "title": "Contact",
+                        "fields": [
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": "Channel",
+                                "name": "channel",
+                                "rules": [
+                                    "required",
+                                    "string"
+                                ],
+                                "type": "text",
+                                "markRequired": true
+                            },
+                            {
+                                "condition": "!Array.isArray(form[\"channel\"]) && [\"phone\"].includes(String(form[\"channel\"] === '' ? null : (form[\"channel\"] ?? null)))",
+                                "when": {
+                                    "field": "channel",
+                                    "values": [
+                                        "phone"
+                                    ]
+                                },
+                                "default": null,
+                                "label": "Phone",
+                                "name": "phone",
+                                "rules": [
+                                    "required"
+                                ],
+                                "type": "text",
+                                "markRequired": true
+                            },
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": null,
+                                "name": null,
+                                "rules": [],
+                                "type": "section",
+                                "fields": [
+                                    {
+                                        "condition": null,
+                                        "default": null,
+                                        "label": "Price",
+                                        "name": "price",
+                                        "rules": [
+                                            "nullable",
+                                            "integer"
+                                        ],
+                                        "type": "money",
+                                        "currency": "EUR",
+                                        "decimals": 2
+                                    },
+                                    {
+                                        "condition": null,
+                                        "default": null,
+                                        "label": "Labels",
+                                        "name": "labels",
+                                        "rules": [
+                                            "nullable",
+                                            "array"
+                                        ],
+                                        "type": "tags"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Starts at",
+                        "name": "starts_at",
+                        "rules": [],
+                        "type": "date",
+                        "enableTime": true,
+                        "timezone": "Europe/Amsterdam",
+                        "serverTimezone": "UTC"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Photo",
+                        "name": "photo",
+                        "rules": [
+                            "nullable",
+                            "mimetypes:image/png"
+                        ],
+                        "type": "file",
+                        "accept": [
+                            "image/png"
+                        ]
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Title",
+                        "name": "title",
+                        "rules": [
+                            "nullable",
+                            "array"
+                        ],
+                        "type": "translatable",
+                        "locales": [
+                            {
+                                "value": "en",
+                                "label": "EN"
+                            },
+                            {
+                                "value": "nl",
+                                "label": "NL"
+                            }
+                        ],
+                        "defaultLocale": "en",
+                        "requiredLocales": [],
+                        "field": {
+                            "label": null,
+                            "rules": [],
+                            "type": "text"
+                        }
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Parts",
+                        "name": "parts",
+                        "rules": [
+                            "array",
+                            "max:2"
+                        ],
+                        "type": "repeater",
+                        "max": 2,
+                        "fields": [
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": "Part",
+                                "name": "part",
+                                "rules": [
+                                    "required"
+                                ],
+                                "type": "text",
+                                "markRequired": true
+                            },
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": null,
+                                "name": "cost",
+                                "rules": [
+                                    "nullable",
+                                    "integer"
+                                ],
+                                "type": "money",
+                                "currency": "EUR",
+                                "decimals": 2
+                            }
+                        ]
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "hint",
+                        "rules": [],
+                        "type": "display",
+                        "content": "Hint"
+                    }
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "plain",
+                "rules": [
+                    "required",
+                    "array",
+                    "max:2"
+                ],
+                "type": "repeater",
+                "markRequired": true,
+                "max": 2,
+                "fields": []
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": [],
+        "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
+    },
+    "themed_rows": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {},
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": "Rows",
+                "name": "rows",
+                "rules": [
+                    "array",
+                    "min:2",
+                    "max:3"
+                ],
+                "type": "repeater",
+                "min": 2,
+                "max": 3,
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Name",
+                        "name": "name",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "note",
+                        "rules": [],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": null,
+                        "rules": [],
+                        "type": "section",
+                        "title": "Contact",
+                        "fields": [
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": "Channel",
+                                "name": "channel",
+                                "rules": [
+                                    "required",
+                                    "string"
+                                ],
+                                "type": "text"
+                            },
+                            {
+                                "condition": "!Array.isArray(form[\"channel\"]) && [\"phone\"].includes(String(form[\"channel\"] === '' ? null : (form[\"channel\"] ?? null)))",
+                                "when": {
+                                    "field": "channel",
+                                    "values": [
+                                        "phone"
+                                    ]
+                                },
+                                "default": null,
+                                "label": "Phone",
+                                "name": "phone",
+                                "rules": [
+                                    "required"
+                                ],
+                                "type": "text"
+                            },
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": null,
+                                "name": null,
+                                "rules": [],
+                                "type": "section",
+                                "fields": [
+                                    {
+                                        "condition": null,
+                                        "default": null,
+                                        "label": "Price",
+                                        "name": "price",
+                                        "rules": [
+                                            "nullable",
+                                            "integer"
+                                        ],
+                                        "type": "money",
+                                        "currency": "GBP",
+                                        "decimals": 2
+                                    },
+                                    {
+                                        "condition": null,
+                                        "default": null,
+                                        "label": "Labels",
+                                        "name": "labels",
+                                        "rules": [
+                                            "nullable",
+                                            "array"
+                                        ],
+                                        "type": "tags"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Starts at",
+                        "name": "starts_at",
+                        "rules": [],
+                        "type": "date",
+                        "enableTime": true,
+                        "format": "DD-MM-YYYY",
+                        "weekNumbers": true,
+                        "markedDatesUrl": "/calendar/marked",
+                        "weekStartsOn": 0,
+                        "timezone": "Europe/Amsterdam",
+                        "serverTimezone": "Europe/Amsterdam"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Photo",
+                        "name": "photo",
+                        "rules": [
+                            "nullable",
+                            "mimetypes:image/png"
+                        ],
+                        "type": "file",
+                        "accept": [
+                            "image/png"
+                        ]
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Title",
+                        "name": "title",
+                        "rules": [
+                            "nullable",
+                            "array"
+                        ],
+                        "type": "translatable",
+                        "locales": [
+                            {
+                                "value": "en",
+                                "label": "EN"
+                            },
+                            {
+                                "value": "nl",
+                                "label": "NL"
+                            }
+                        ],
+                        "defaultLocale": "nl",
+                        "requiredLocales": [],
+                        "field": {
+                            "label": null,
+                            "rules": [],
+                            "type": "text"
+                        }
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Parts",
+                        "name": "parts",
+                        "rules": [
+                            "array",
+                            "max:2"
+                        ],
+                        "type": "repeater",
+                        "max": 2,
+                        "fields": [
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": "Part",
+                                "name": "part",
+                                "rules": [
+                                    "required"
+                                ],
+                                "type": "text"
+                            },
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": null,
+                                "name": "cost",
+                                "rules": [
+                                    "nullable",
+                                    "integer"
+                                ],
+                                "type": "money",
+                                "currency": "GBP",
+                                "decimals": 2
+                            }
+                        ]
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "hint",
+                        "rules": [],
+                        "type": "display",
+                        "content": "Hint"
+                    }
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "plain",
+                "rules": [
+                    "required",
+                    "array",
+                    "max:2"
+                ],
+                "type": "repeater",
+                "max": 2,
+                "fields": []
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": {
+            "wrapper": "space-y-2",
+            "label": "font-bold"
+        },
+        "locale": "nl",
         "resetOnSuccess": false,
         "submitOnChange": false,
         "validateSteps": false
