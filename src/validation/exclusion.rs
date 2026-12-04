@@ -102,7 +102,7 @@ fn holds(
     values: &[String],
     boolean_fields: &HashSet<String>,
 ) -> bool {
-    let current = data::get(input, other).cloned().unwrap_or(Value::Null);
+    let current = data::get(input, other).unwrap_or(&Value::Null);
     let as_booleans = current.is_boolean() || boolean_fields.contains(other);
     let strict = current.is_boolean() || current.is_null();
 
@@ -111,10 +111,10 @@ fn holds(
         .map(|value| candidate(value, as_booleans, current.is_null()))
         .any(|candidate| {
             if strict {
-                return candidate == current;
+                return candidate == *current;
             }
 
-            loosely_equal(&current, &candidate)
+            loosely_equal(current, &candidate)
         })
 }
 

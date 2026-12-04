@@ -80,9 +80,10 @@ impl Exploded {
 }
 
 fn wildcard_parent(pattern: &str) -> &str {
-    pattern
-        .split_once(".*")
-        .map_or(pattern, |(parent, _)| parent)
+    match pattern.split_once(".*") {
+        Some((parent, _)) if !parent.is_empty() => parent,
+        _ => pattern,
+    }
 }
 
 #[derive(Clone, Copy)]
