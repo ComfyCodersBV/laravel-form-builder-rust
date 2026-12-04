@@ -7,7 +7,7 @@ use serde_json::{Map, Value};
 
 use crate::condition::ConditionChain;
 use crate::data;
-use crate::field::{FieldState, FormField, group_radios, normalize_columns};
+use crate::field::{FieldState, FormField, group_radios, normalize_columns, tree_rules};
 use crate::naming::{snake_case, type_basename};
 use crate::php::{empty_objects_as_lists, is_scalar, php_string};
 use crate::precognition::Precognition;
@@ -329,15 +329,8 @@ impl FormConfig {
 
         let fields = self.top_level_states();
         let chain = ConditionChain::apply(&fields);
-        let mut rules = Vec::new();
 
-        for field in fields {
-            for (name, field_rules) in field.validation_rules(&chain, settings, "") {
-                upsert(&mut rules, name, field_rules);
-            }
-        }
-
-        Ok(rules)
+        Ok(tree_rules(&fields, &chain, settings, ""))
     }
 
     pub fn get_attributes(&self, settings: &FormSettings) -> Vec<(String, String)> {

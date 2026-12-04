@@ -72,6 +72,17 @@ impl RepeaterOptions {
         self.children.iter().map(|child| &child.state).collect()
     }
 
+    pub(crate) fn value_states(&self) -> Vec<&FieldState> {
+        let mut states = Vec::new();
+
+        for child in &self.children {
+            child.state.collect_states(&mut states);
+        }
+
+        states.retain(|state| state.submits_value());
+        states
+    }
+
     pub(crate) fn prepare_rows(&self, value: &Value) -> Option<Value> {
         match value {
             Value::Array(rows) => Some(Value::Array(
