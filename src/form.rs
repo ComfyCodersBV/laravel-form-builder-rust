@@ -7,7 +7,7 @@ use serde_json::{Map, Value};
 
 use crate::condition::ConditionChain;
 use crate::data;
-use crate::field::{FieldState, FormField, group_radios, normalize_columns, tree_rules};
+use crate::field::{FieldState, FormField, Variant, group_radios, normalize_columns, tree_rules};
 use crate::naming::{snake_case, type_basename};
 use crate::php::{empty_objects_as_lists, is_scalar, php_string};
 use crate::precognition::Precognition;
@@ -340,17 +340,13 @@ impl FormConfig {
 
         let mut attributes = Vec::new();
 
-        for field in self.value_states() {
-            if let Some(label) = field.validation_label().filter(|_| uses_labels)
-                && !field.name.is_empty()
-            {
-                upsert(&mut attributes, field.name.clone(), label.to_owned());
-            }
-
-            for (name, label) in field.extra_attributes(settings) {
-                upsert(&mut attributes, name, label);
-            }
-        }
+        attributes_of(
+            self.value_states(),
+            "",
+            uses_labels,
+            settings,
+            &mut attributes,
+        );
 
         attributes
     }
@@ -698,6 +694,46 @@ impl FormConfig {
                     .map(|value| (field.name.clone(), value.clone()))
             })
             .collect()
+    }
+}
+
+fn attributes_of<'a>(
+    fields: impl IntoIterator<Item = &'a FieldState>,
+    prefix: &str,
+    uses_labels: bool,
+    settings: &FormSettings,
+    attributes: &mut Vec<(String, String)>,
+) {
+    for field in fields {
+        if let Some(label) = field.validation_label().filter(|_| uses_labels)
+            && !field.name.is_empty()
+        {
+            upsert(
+                attributes,
+                format!("{prefix}{}", field.name),
+                label.to_owned(),
+            );
+        }
+
+        for (name, label) in field.extra_attributes(settings) {
+            upsert(attributes, format!("{prefix}{name}"), label);
+        }
+
+        let Variant::Repeater(repeater) = &field.variant else {
+            continue;
+        };
+
+        if field.name.is_empty() {
+            continue;
+        }
+
+        attributes_of(
+            repeater.value_states(),
+            &format!("{prefix}{}.*.", field.name),
+            uses_labels,
+            settings,
+            attributes,
+        );
     }
 }
 
