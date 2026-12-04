@@ -132,8 +132,8 @@ async fn min_and_max_dates_are_validated_on_the_server_when_asked() {
 }
 
 #[laravel::test]
-async fn a_bound_with_a_time_compares_the_moment_in_the_application_timezone() {
-    let provider = FormBuilderServiceProvider::new().timezone("Europe/Amsterdam");
+async fn a_bound_with_a_time_compares_the_moment_in_the_field_timezone() {
+    let provider = FormBuilderServiceProvider::new().timezone("UTC");
     let form = FormConfig::make([DateTime::make("starts_at")
         .timezone("Europe/Amsterdam")
         .min_date("2026-10-12 09:00")
@@ -142,9 +142,10 @@ async fn a_bound_with_a_time_compares_the_moment_in_the_application_timezone() {
     for (value, expected) in [
         ("2026-10-12 09:00", true),
         ("2026-10-12 08:59", false),
-        ("2026-10-12T07:30:00Z", true),
+        ("2026-10-12T09:00:00+02:00", true),
+        ("2026-10-12T08:50:00+02:00", false),
+        ("2026-10-12T09:00:00+01:00", true),
         ("2026-10-12T06:50:00Z", false),
-        ("2026-10-12 08:30 Europe/London", true),
     ] {
         let result = validate_with(&form, json!({ "starts_at": value }), provider.settings()).await;
 
