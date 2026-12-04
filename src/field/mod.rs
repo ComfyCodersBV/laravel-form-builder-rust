@@ -1,3 +1,4 @@
+mod button;
 mod check;
 mod choice;
 mod date;
@@ -8,6 +9,7 @@ mod money;
 mod number;
 mod plain;
 mod radio;
+mod recaptcha;
 mod repeater;
 mod section;
 mod select;
@@ -28,11 +30,13 @@ use crate::php::{empty_objects_as_lists, truthy};
 use crate::provider::FormSettings;
 use crate::rule::{FieldRule, presence_first};
 use crate::translations::field_translation;
+use button::ButtonOptions;
 use date::DateOptions;
 use file::FileOptions;
 use key_value::add_masked_key_pattern;
 use money::{MoneyOptions, normalize_money};
 use radio::radio_schema;
+use recaptcha::RecaptchaOptions;
 use repeater::RepeaterOptions;
 use section::SectionOptions;
 use select::SelectOptions;
@@ -41,6 +45,7 @@ use time::{add_time_defaults, time_rules};
 use translatable::TranslatableOptions;
 use wysiwyg::WysiwygOptions;
 
+pub use button::Clickable;
 pub use check::Checkable;
 pub use choice::{Choice, Inline};
 pub use date::DatePicker;
@@ -59,11 +64,13 @@ const VUE_DIRECTIVE_PREFIXES: [&str; 4] = ["@", ":", "v-on:", "v-bind:"];
 const COLUMN_WIDTH_UNITS: [&str; 5] = ["px", "rem", "em", "ch", "%"];
 
 pub mod kind {
+    pub struct Button;
     pub struct Checkbox;
     pub struct Checkboxes;
     pub struct Color;
     pub struct Date;
     pub struct DateTime;
+    pub struct DeleteButton;
     pub struct Display;
     pub struct Email;
     pub struct File;
@@ -74,10 +81,12 @@ pub mod kind {
     pub struct Number;
     pub struct Password;
     pub struct Radio;
+    pub struct Recaptcha;
     pub struct Repeater;
     pub struct Section;
     pub struct Select;
     pub struct Step;
+    pub struct Submit;
     pub struct Tags;
     pub struct Text;
     pub struct Textarea;
@@ -130,6 +139,8 @@ pub(crate) enum Variant {
     Section(SectionOptions),
     File(FileOptions),
     Repeater(RepeaterOptions),
+    Button(Box<ButtonOptions>),
+    Recaptcha(RecaptchaOptions),
 }
 
 #[derive(Debug, Clone)]
@@ -180,6 +191,10 @@ impl<K> Field<K> {
     }
 
     pub fn label(mut self, label: impl Into<String>) -> Self {
+        if let Variant::Button(button) = &mut self.state.variant {
+            button.label_html = None;
+        }
+
         self.state.label = Some(label.into());
         self
     }
@@ -402,6 +417,10 @@ impl FieldState {
             return mark;
         }
 
+        if matches!(self.variant, Variant::Recaptcha(_)) {
+            return false;
+        }
+
         if !settings.required_indicator() {
             return false;
         }
@@ -501,6 +520,10 @@ impl FieldState {
 
                 schema.insert("fields".to_owned(), Value::Array(fields));
             }
+            Variant::Button(button) => {
+                button.extend_schema(&mut schema, self.label.as_deref(), settings);
+            }
+            Variant::Recaptcha(recaptcha) => recaptcha.extend_schema(&mut schema, settings),
             _ => {}
         }
 
@@ -508,7 +531,9 @@ impl FieldState {
     }
 
     fn schema_name(&self) -> Value {
-        if self.children().is_some() && self.name.is_empty() {
+        let unnamed = self.children().is_some() || matches!(self.variant, Variant::Button(_));
+
+        if unnamed && self.name.is_empty() {
             return Value::Null;
         }
 
@@ -606,6 +631,7 @@ impl FieldState {
             Variant::Money(money) => return money.rules(&self.rules, settings),
             Variant::Translatable(translatable) => return translatable.rules(&self.rules),
             Variant::File(file) => return file.rules(&self.rules, self.is_multiple()),
+            Variant::Recaptcha(recaptcha) => return recaptcha.rules(settings),
             Variant::Repeater(_) => {
                 return self
                     .rules
@@ -715,6 +741,7 @@ impl FieldState {
     pub(crate) fn problem(&self) -> Option<String> {
         match &self.variant {
             Variant::Select(select) => select.problem(&self.name, &self.attributes),
+            Variant::Button(button) => button.problem(&self.name),
             Variant::Translatable(translatable) => {
                 translatable.inner().and_then(FieldState::problem)
             }
