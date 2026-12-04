@@ -211,3 +211,28 @@ async fn it_refuses_a_name_the_stub_imports() {
         .await
         .assert_successful();
 }
+
+#[laravel::test]
+async fn it_refuses_a_name_a_stub_uses_behind_comments_attributes_or_visibility() {
+    let project = Project::new("stub-identifiers");
+
+    project.write(
+        "stubs/form.stub",
+        "// Generated form\n#[allow(unused_imports)]\nuse\ttranquil_tools_form_builder::Email;\n\npub(crate) use\ntranquil_tools_form_builder::Select;\n\nmod helpers {}\nuse tranquil_tools_form_builder::Toggle;\n\npub struct {{ class }}(Option<String>);\n",
+    );
+
+    for name in ["Email", "Select", "Toggle", "Option", "String", "Generated"] {
+        project
+            .app()
+            .command(&format!("make:form {name}"))
+            .await
+            .assert_exit_code(1)
+            .assert_error_output_contains("is not a valid form name");
+    }
+
+    project
+        .app()
+        .command("make:form ContactForm")
+        .await
+        .assert_successful();
+}

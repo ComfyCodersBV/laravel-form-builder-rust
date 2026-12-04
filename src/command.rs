@@ -9,6 +9,7 @@ const STUB: &str = include_str!("../resources/stubs/form.stub");
 const CUSTOM_STUB: &str = "stubs/form.stub";
 const FORMS_DIRECTORY: &str = "src/forms";
 const INVALID_NAME: u8 = 1;
+const PLACEHOLDERS: [&str; 4] = ["{{ class }}", "{{class}}", "{{ name }}", "{{name}}"];
 const KEYWORDS: [&str; 52] = [
     "abstract", "as", "async", "await", "become", "box", "break", "const", "continue", "crate",
     "do", "dyn", "else", "enum", "extern", "false", "final", "fn", "for", "gen", "if", "impl",
@@ -32,9 +33,9 @@ impl MakeForm {
         let base_path = laravel::config().app.base_path.clone();
         let stub = stub(&base_path)?;
 
-        let Some(form) = FormFile::parse(&self.name, &imports(&stub)) else {
+        let Some(form) = FormFile::parse(&self.name, &stub_identifiers(&stub)) else {
             console.error(format!(
-                "The name \"{}\" is not a valid form name. Use letters, digits and underscores, with / between folders, no Rust keyword and no name the stub imports.",
+                "The name \"{}\" is not a valid form name. Use letters, digits and underscores, with / between folders, no Rust keyword and no name the stub uses.",
                 self.name
             ));
 
@@ -72,7 +73,7 @@ struct FormFile {
 }
 
 impl FormFile {
-    fn parse(name: &str, imports: &[String]) -> Option<Self> {
+    fn parse(name: &str, stub_identifiers: &[String]) -> Option<Self> {
         let mut segments: Vec<&str> = name
             .split(['/', '\\'])
             .filter(|segment| !segment.is_empty())
@@ -90,7 +91,7 @@ impl FormFile {
         let class = studly_case(last);
         let folders: Vec<String> = segments.into_iter().map(snake_case).collect();
 
-        if is_keyword(&class) || imports.contains(&class) {
+        if is_keyword(&class) || stub_identifiers.contains(&class) {
             return None;
         }
 
@@ -140,16 +141,14 @@ fn is_keyword(name: &str) -> bool {
     KEYWORDS.contains(&name)
 }
 
-fn imports(stub: &str) -> Vec<String> {
-    stub.split(';')
-        .map(str::trim_start)
-        .filter_map(|statement| {
-            statement
-                .strip_prefix("use ")
-                .or_else(|| statement.strip_prefix("pub use "))
+fn stub_identifiers(stub: &str) -> Vec<String> {
+    PLACEHOLDERS
+        .iter()
+        .fold(stub.to_owned(), |stub, placeholder| {
+            stub.replace(placeholder, " ")
         })
-        .flat_map(|path| path.split(|character: char| !is_identifier_character(character)))
-        .filter(|name| !name.is_empty())
+        .split(|character: char| !is_identifier_character(character))
+        .filter(|identifier| !identifier.is_empty())
         .map(str::to_owned)
         .collect()
 }
