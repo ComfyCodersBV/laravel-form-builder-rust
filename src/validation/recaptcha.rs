@@ -1,12 +1,14 @@
 use std::net::IpAddr;
 
 use laravel::http::client;
+use laravel::time::ToSpan;
 use laravel::validation::{Field, InputValue, Message, RuleError, ValidationRule};
 use serde_json::Value;
 
 use crate::php::{numeric_string, php_float_string, truthy};
 
 pub(crate) const SITEVERIFY_URL: &str = "https://www.google.com/recaptcha/api/siteverify";
+const SITEVERIFY_TIMEOUT_SECONDS: i64 = 5;
 
 pub(crate) struct Recaptcha {
     pub(crate) action: String,
@@ -56,7 +58,11 @@ impl Recaptcha {
             form.push(("remoteip", client_ip.to_string()));
         }
 
-        let response = client::post(SITEVERIFY_URL).form(form).await.ok()?;
+        let response = client::post(SITEVERIFY_URL)
+            .timeout(SITEVERIFY_TIMEOUT_SECONDS.seconds())
+            .form(form)
+            .await
+            .ok()?;
 
         if !response.successful() {
             return None;
