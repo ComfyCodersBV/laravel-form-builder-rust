@@ -161,6 +161,35 @@ final class BookingForm extends AbstractForm
     }
 }
 
+final class ShipmentForm extends AbstractForm
+{
+    public function fields(): array
+    {
+        return [
+            Text::make('reference')->label('Reference')->required(),
+            File::make('manifest')->label('Manifest')->required()->accept('application/pdf'),
+            Files::make('photos')->label('Photos')->preview()->fileRules(['image', 'max:2048']),
+            Repeater::make('barrels')
+                ->label('Barrels')
+                ->addActionLabel('Add barrel')
+                ->min(1)
+                ->max(5)
+                ->fields([
+                    Select::make('kind')->label('Kind')->options(['full' => 'Full', 'empty' => 'Empty'])->required(),
+                    Number::make('weight')->label('Weight in kg')->if('kind', 'full')->required()->minValue(1),
+                    File::make('photo')->label('Photo')->accept('image/png', 'image/jpeg'),
+                ]),
+        ];
+    }
+
+    public function configure(FormConfig $form): void
+    {
+        $form
+            ->action('/shipment')
+            ->method('POST');
+    }
+}
+
 function everythingForm(): FormConfig
 {
     return FormConfig::make([
@@ -798,6 +827,7 @@ function validationForm(string $scenario): FormConfig
         'conditions' => conditionsForm(),
         'definition', 'themed_definition' => ProfileForm::make(),
         'booking' => BookingForm::make(),
+        'shipment' => ShipmentForm::make(),
         'checkout' => checkoutForm(),
         'dates', 'themed_dates' => datesForm(),
         'times', 'themed_times' => timesForm(),
@@ -834,6 +864,7 @@ function scenarioForm(string $scenario): array
         'conditions' => conditionsForm()->jsonSerialize(),
         'definition', 'themed_definition' => ProfileForm::make()->jsonSerialize(),
         'booking' => BookingForm::make()->jsonSerialize(),
+        'shipment' => ShipmentForm::make()->jsonSerialize(),
         'get_query' => queryForm('get', null)->jsonSerialize(),
         'get_query_opted_out' => queryForm('GET', false)->jsonSerialize(),
         'post_query_ignored' => queryForm('POST', null)->jsonSerialize(),

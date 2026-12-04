@@ -1229,5 +1229,37 @@
             ],
             "plain": "x"
         }
+    ],
+    "shipment": [
+        {},
+        {
+            "reference": "SHIP-1",
+            "manifest": "x",
+            "photos": [
+                "a"
+            ],
+            "barrels": [
+                {
+                    "kind": "full"
+                },
+                {
+                    "kind": "empty",
+                    "weight": "",
+                    "photo": null
+                },
+                {
+                    "kind": "full",
+                    "weight": "0"
+                }
+            ]
+        },
+        {
+            "reference": "SHIP-2",
+            "barrels": [
+                {
+                    "kind": "empty"
+                }
+            ]
+        }
     ]
 }

@@ -91,6 +91,7 @@ fn validation_form(name: &str) -> laravel::Result<FormConfig> {
         "conditions" => Ok(forms::conditions()),
         "definition" => Ok(demo_forms::ProfileForm.form()),
         "booking" => Ok(demo_forms::BookingForm.form()),
+        "shipment" => Ok(demo_forms::ShipmentForm.form()),
         "checkout" => Ok(forms::checkout()),
         "dates" => Ok(forms::dates()),
         "times" => Ok(forms::times()),
@@ -129,6 +130,7 @@ async fn validate(request: Request) -> laravel::Result<Json<Value>> {
     let result = match unthemed {
         "definition" => demo_forms::ProfileForm.validate(&request).await,
         "booking" => demo_forms::BookingForm.validate(&request).await,
+        "shipment" => demo_forms::ShipmentForm.validate(&request).await,
         _ => validation_form(&name)?.validate(&request).await,
     };
 
@@ -149,6 +151,7 @@ async fn scenario(request: Request) -> laravel::Result<Json<Value>> {
     let props = match unthemed {
         "definition" => demo_forms::ProfileForm.render(&request).await?,
         "booking" => demo_forms::BookingForm.render(&request).await?,
+        "shipment" => demo_forms::ShipmentForm.render(&request).await?,
         other => {
             let form = forms::scenario(other).ok_or_else(|| laravel::abort(404))?;
 

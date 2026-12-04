@@ -6615,5 +6615,130 @@
         "resetOnSuccess": false,
         "submitOnChange": false,
         "validateSteps": false
+    },
+    "shipment": {
+        "schemaVersion": "1.20",
+        "id": "shipment_form",
+        "action": "/shipment",
+        "defaults": {},
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": "Reference",
+                "name": "reference",
+                "rules": [
+                    "required"
+                ],
+                "type": "text",
+                "markRequired": true
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Manifest",
+                "name": "manifest",
+                "rules": [
+                    "required",
+                    "mimetypes:application/pdf"
+                ],
+                "type": "file",
+                "markRequired": true,
+                "accept": [
+                    "application/pdf"
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Photos",
+                "name": "photos",
+                "rules": [],
+                "type": "file",
+                "multiple": true,
+                "preview": true
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Barrels",
+                "name": "barrels",
+                "rules": [
+                    "array"
+                ],
+                "type": "repeater",
+                "addActionLabel": "Add barrel",
+                "min": 1,
+                "max": 5,
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Kind",
+                        "name": "kind",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "select",
+                        "markRequired": true,
+                        "options": {
+                            "full": "Full",
+                            "empty": "Empty"
+                        },
+                        "searchPlaceholder": "Search...",
+                        "noResultsLabel": "No results",
+                        "choosePlaceholder": "Choose an option",
+                        "optionOrder": [
+                            "full",
+                            "empty"
+                        ]
+                    },
+                    {
+                        "condition": "!Array.isArray(form[\"kind\"]) && [\"full\"].includes(String(form[\"kind\"] === '' ? null : (form[\"kind\"] ?? null)))",
+                        "when": {
+                            "field": "kind",
+                            "values": [
+                                "full"
+                            ]
+                        },
+                        "default": null,
+                        "label": "Weight in kg",
+                        "name": "weight",
+                        "rules": [
+                            "required",
+                            "nullable",
+                            "numeric",
+                            "min:1"
+                        ],
+                        "type": "number",
+                        "markRequired": true,
+                        "min": 1,
+                        "decrementLabel": "Decrease",
+                        "incrementLabel": "Increase"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Photo",
+                        "name": "photo",
+                        "rules": [
+                            "mimetypes:image/png,image/jpeg"
+                        ],
+                        "type": "file",
+                        "accept": [
+                            "image/png",
+                            "image/jpeg"
+                        ]
+                    }
+                ]
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": [],
+        "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
     }
 }
