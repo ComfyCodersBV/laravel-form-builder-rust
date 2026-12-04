@@ -272,6 +272,50 @@ async fn a_time_stays_between_its_min_and_max() {
     );
 }
 
+#[test]
+fn a_repeated_min_or_max_replaces_the_bound_of_a_time() {
+    let rules = |form: FormConfig| -> Vec<String> {
+        form.get_rules(&FormSettings::default())
+            .unwrap()
+            .into_iter()
+            .flat_map(|(_, rules)| rules)
+            .filter_map(|rule| rule.as_named().map(str::to_owned))
+            .collect()
+    };
+
+    assert_eq!(
+        rules(FormConfig::make([Time::make("at")
+            .min("09:00")
+            .max("17:00")
+            .min("08:00")
+            .max("18:00")])),
+        [
+            "nullable",
+            "date_format:H:i",
+            "after_or_equal:08:00",
+            "before_or_equal:18:00",
+        ]
+    );
+    assert_eq!(
+        rules(FormConfig::make([Time::make("at")
+            .min("08:00")
+            .min("08:00")])),
+        ["nullable", "date_format:H:i", "after_or_equal:08:00"]
+    );
+}
+
+#[laravel::test]
+async fn a_time_with_a_replaced_bound_validates_against_the_last_one() {
+    let form = FormConfig::make([Time::make("at")
+        .min("09:00")
+        .max("17:00")
+        .min("08:00")
+        .max("18:00")]);
+
+    assert!(passes(&form, "at", json!("08:30")).await);
+    assert!(passes(&form, "at", json!("17:30")).await);
+}
+
 #[laravel::test]
 async fn a_time_compares_with_another_time_field_through_its_format() {
     let form = FormConfig::make([

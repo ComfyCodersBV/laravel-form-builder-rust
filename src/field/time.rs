@@ -20,26 +20,39 @@ impl Field<kind::Time> {
         self.attribute("step", minutes.clamp(1, 720))
     }
 
-    pub fn min(mut self, time: impl Into<String>) -> Self {
-        let time = time.into();
-
-        self.state
-            .rules
-            .push(FieldRule::from(format!("after_or_equal:{time}")));
-        self.attribute("min", time)
+    pub fn min(self, time: impl Into<String>) -> Self {
+        self.bound("min", "after_or_equal:", time.into())
     }
 
-    pub fn max(mut self, time: impl Into<String>) -> Self {
-        let time = time.into();
-
-        self.state
-            .rules
-            .push(FieldRule::from(format!("before_or_equal:{time}")));
-        self.attribute("max", time)
+    pub fn max(self, time: impl Into<String>) -> Self {
+        self.bound("max", "before_or_equal:", time.into())
     }
 
     pub fn clearable(self, clearable: bool) -> Self {
         self.attribute("clearable", clearable)
+    }
+
+    fn bound(mut self, attribute: &str, prefix: &str, time: String) -> Self {
+        let rule = FieldRule::from(format!("{prefix}{time}"));
+        let previous = self
+            .state
+            .attributes
+            .get(attribute)
+            .and_then(Value::as_str)
+            .map(|previous| FieldRule::from(format!("{prefix}{previous}")));
+        let index = previous.and_then(|previous| {
+            self.state
+                .rules
+                .iter()
+                .position(|existing| *existing == previous)
+        });
+
+        match index {
+            Some(index) => self.state.rules[index] = rule,
+            None => self.state.rules.push(rule),
+        }
+
+        self.attribute(attribute, time)
     }
 }
 
