@@ -1646,6 +1646,51 @@
         {
             "name": "Bob",
             "g-recaptcha-response": true
+        },
+        {
+            "name": "Bob"
+        },
+        {
+            "name": "Bob",
+            "g-recaptcha-response": " \t "
+        },
+        {
+            "name": "Bob",
+            "g-recaptcha-response": [
+                "good-submit"
+            ]
+        },
+        {
+            "name": "Bob",
+            "g-recaptcha-response": {
+                "token": "good-submit"
+            }
+        },
+        {
+            "name": "Bob",
+            "g-recaptcha-response": "string-success"
+        },
+        {
+            "name": "Bob",
+            "g-recaptcha-response": "json-list"
+        },
+        {
+            "name": "Bob",
+            "g-recaptcha-response": "json-string"
+        },
+        {
+            "name": "Bob",
+            "g-recaptcha-response": "good-submit",
+            "check": "string-score"
+        }
+    ],
+    "unconfigured_recaptcha": [
+        {
+            "name": "Bob",
+            "g-recaptcha-response": "good-submit"
+        },
+        {
+            "name": "Bob"
         }
     ]
 }

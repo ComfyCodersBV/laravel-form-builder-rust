@@ -3624,7 +3624,10 @@
             "publish": [],
             "add": [],
             "plain_save": [],
-            "remove": []
+            "remove": [],
+            "unsafe": [],
+            "scheme": [],
+            "tel": []
         },
         "attributes": {},
         "results": [
@@ -3669,14 +3672,18 @@
             "publish": [],
             "add": [],
             "plain_save": [],
-            "remove": []
+            "remove": [],
+            "unsafe": [],
+            "scheme": [],
+            "tel": []
         },
         "attributes": {
             "archive": "Archive",
             "make_rows": "Rows",
             "confirm": "Confirm plain",
             "publish": "Publish",
-            "remove": "Remove"
+            "remove": "Remove",
+            "unsafe": "Unsafe"
         },
         "results": [
             {
@@ -3730,6 +3737,12 @@
                 "errors": {
                     "name": [
                         "The name field is required."
+                    ],
+                    "g-recaptcha-response": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ],
+                    "check": [
+                        "The reCAPTCHA verification failed. Please try again."
                     ]
                 },
                 "sent": []
@@ -3791,9 +3804,11 @@
                 ]
             },
             {
-                "values": {
-                    "name": "Bob",
-                    "g-recaptcha-response": "edge"
+                "bag": "default",
+                "errors": {
+                    "check": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ]
                 },
                 "sent": [
                     {
@@ -3810,6 +3825,9 @@
                         "The reCAPTCHA verification failed. Please try again."
                     ],
                     "captcha": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ],
+                    "check": [
                         "The reCAPTCHA verification failed. Please try again."
                     ]
                 },
@@ -3831,6 +3849,9 @@
                 "errors": {
                     "g-recaptcha-response": [
                         "The reCAPTCHA verification failed. Please try again."
+                    ],
+                    "check": [
+                        "The reCAPTCHA verification failed. Please try again."
                     ]
                 },
                 "sent": [
@@ -3845,6 +3866,9 @@
                 "bag": "default",
                 "errors": {
                     "g-recaptcha-response": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ],
+                    "check": [
                         "The reCAPTCHA verification failed. Please try again."
                     ]
                 },
@@ -3861,6 +3885,9 @@
                 "errors": {
                     "g-recaptcha-response": [
                         "The reCAPTCHA verification failed. Please try again."
+                    ],
+                    "check": [
+                        "The reCAPTCHA verification failed. Please try again."
                     ]
                 },
                 "sent": [
@@ -3876,6 +3903,9 @@
                 "errors": {
                     "g-recaptcha-response": [
                         "The reCAPTCHA verification failed. Please try again."
+                    ],
+                    "check": [
+                        "The reCAPTCHA verification failed. Please try again."
                     ]
                 },
                 "sent": []
@@ -3885,14 +3915,28 @@
                 "errors": {
                     "g-recaptcha-response": [
                         "The reCAPTCHA verification failed. Please try again."
+                    ],
+                    "check": [
+                        "The reCAPTCHA verification failed. Please try again."
                     ]
                 },
-                "sent": []
+                "sent": [
+                    {
+                        "secret": "test-secret",
+                        "response": "0",
+                        "remoteip": "127.0.0.1"
+                    }
+                ]
             },
             {
-                "values": {
-                    "name": "Bob",
-                    "g-recaptcha-response": "string-score"
+                "bag": "default",
+                "errors": {
+                    "g-recaptcha-response": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ],
+                    "check": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ]
                 },
                 "sent": [
                     {
@@ -3903,9 +3947,14 @@
                 ]
             },
             {
-                "values": {
-                    "name": "Bob",
-                    "g-recaptcha-response": "truthy"
+                "bag": "default",
+                "errors": {
+                    "g-recaptcha-response": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ],
+                    "check": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ]
                 },
                 "sent": [
                     {
@@ -3919,6 +3968,9 @@
                 "bag": "default",
                 "errors": {
                     "g-recaptcha-response": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ],
+                    "check": [
                         "The reCAPTCHA verification failed. Please try again."
                     ]
                 },
@@ -3935,12 +3987,87 @@
                 "errors": {
                     "g-recaptcha-response": [
                         "The reCAPTCHA verification failed. Please try again."
+                    ],
+                    "check": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ]
+                },
+                "sent": []
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "g-recaptcha-response": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ],
+                    "check": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ]
+                },
+                "sent": []
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "g-recaptcha-response": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ],
+                    "check": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ]
+                },
+                "sent": []
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "g-recaptcha-response": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ],
+                    "check": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ]
+                },
+                "sent": []
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "g-recaptcha-response": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ],
+                    "check": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ]
+                },
+                "sent": []
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "g-recaptcha-response": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ],
+                    "check": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ]
+                },
+                "sent": []
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "g-recaptcha-response": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ],
+                    "check": [
+                        "The reCAPTCHA verification failed. Please try again."
                     ]
                 },
                 "sent": [
                     {
                         "secret": "test-secret",
-                        "response": "123",
+                        "response": "string-success",
                         "remoteip": "127.0.0.1"
                     }
                 ]
@@ -3950,15 +4077,99 @@
                 "errors": {
                     "g-recaptcha-response": [
                         "The reCAPTCHA verification failed. Please try again."
+                    ],
+                    "check": [
+                        "The reCAPTCHA verification failed. Please try again."
                     ]
                 },
                 "sent": [
                     {
                         "secret": "test-secret",
-                        "response": "1",
+                        "response": "json-list",
                         "remoteip": "127.0.0.1"
                     }
                 ]
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "g-recaptcha-response": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ],
+                    "check": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ]
+                },
+                "sent": [
+                    {
+                        "secret": "test-secret",
+                        "response": "json-string",
+                        "remoteip": "127.0.0.1"
+                    }
+                ]
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "check": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ]
+                },
+                "sent": [
+                    {
+                        "secret": "test-secret",
+                        "response": "good-submit",
+                        "remoteip": "127.0.0.1"
+                    },
+                    {
+                        "secret": "test-secret",
+                        "response": "string-score",
+                        "remoteip": "127.0.0.1"
+                    }
+                ]
+            }
+        ]
+    },
+    "unconfigured_recaptcha": {
+        "rules": {
+            "name": [
+                "required"
+            ],
+            "g-recaptcha-response": [
+                "recaptcha:submit,0.5"
+            ],
+            "captcha": [
+                "exclude_unless:name,Ada",
+                "recaptcha:contact,0.7"
+            ],
+            "check": [
+                "nullable",
+                "recaptcha:,0.95x"
+            ]
+        },
+        "attributes": {},
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "g-recaptcha-response": [
+                        "reCAPTCHA is not properly configured."
+                    ],
+                    "check": [
+                        "reCAPTCHA is not properly configured."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "g-recaptcha-response": [
+                        "reCAPTCHA is not properly configured."
+                    ],
+                    "check": [
+                        "reCAPTCHA is not properly configured."
+                    ]
+                }
             }
         ]
     }

@@ -942,6 +942,9 @@ function buttonsForm(): FormConfig
             ->icon('trash-2')
             ->variant('destructive')
             ->disabled(),
+        Button::make('unsafe')->label('Unsafe')->deleteUrl('javascript:alert(1)'),
+        DeleteButton::make('scheme')->deleteUrl(" java\tscript:alert(1)"),
+        Submit::make('tel')->deleteUrl('tel:+31101234567'),
     ]);
 }
 
@@ -975,6 +978,9 @@ function recaptchaAnswer(mixed $token): mixed
         'no-score' => ['success' => true, 'action' => 'submit'],
         'truthy' => ['success' => 1, 'action' => 'submit', 'score' => 1],
         'no-success' => ['action' => 'submit', 'score' => 0.9],
+        'string-success' => ['success' => 'true', 'action' => 'submit', 'score' => 0.9],
+        'json-list' => Http::response('[true]', 200, ['Content-Type' => 'application/json']),
+        'json-string' => Http::response('"success"', 200, ['Content-Type' => 'application/json']),
         'server-error' => Http::response(['success' => true, 'action' => 'submit', 'score' => 0.9], 500),
         'not-json' => Http::response('<html>', 200),
         'offline' => Http::failedConnection(),
@@ -1005,7 +1011,7 @@ function validationForm(string $scenario): FormConfig
         'null_files' => nullFilesForm(),
         'loose_rows' => looseRowsForm(),
         'buttons', 'themed_buttons' => buttonsForm(),
-        'recaptcha' => recaptchaForm(),
+        'recaptcha', 'unconfigured_recaptcha' => recaptchaForm(),
     };
 }
 
@@ -1111,7 +1117,7 @@ function configureScenario(\Illuminate\Foundation\Application $app, string $scen
     $app['config']->set('form-builder.buttons.submit_icon', $themed ? 'save' : null);
     $app['config']->set('form-builder.recaptcha', [
         'site_key' => $themed ? 'themed-site-key' : 'site-key',
-        'secret_key' => 'test-secret',
+        'secret_key' => $scenario === 'unconfigured_recaptcha' ? '' : 'test-secret',
         'default_action' => $themed ? 'login' : 'submit',
         'default_score' => $themed ? 0.3 : 0.5,
         'enabled' => true,
