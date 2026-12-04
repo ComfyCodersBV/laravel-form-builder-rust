@@ -1119,6 +1119,13 @@ pub fn buttons() -> FormConfig {
                 .variant("destructive")
                 .disabled(true),
         )
+        .field(
+            Button::named("unsafe")
+                .label("Unsafe")
+                .delete_url("javascript:alert(1)"),
+        )
+        .field(DeleteButton::named("scheme").delete_url(" java\tscript:alert(1)"))
+        .field(Submit::named("tel").delete_url("tel:+31101234567"))
 }
 
 pub fn recaptcha() -> FormConfig {
@@ -1150,6 +1157,9 @@ pub fn recaptcha_answer(token: &Value) -> FakeHandler {
         "no-score" => json!({ "success": true, "action": "submit" }),
         "truthy" => json!({ "success": 1, "action": "submit", "score": 1 }),
         "no-success" => json!({ "action": "submit", "score": 0.9 }),
+        "string-success" => json!({ "success": "true", "action": "submit", "score": 0.9 }),
+        "json-list" => json!([true]),
+        "json-string" => json!("success"),
         "server-error" => {
             return client::response()
                 .status(500)

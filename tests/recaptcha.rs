@@ -134,6 +134,20 @@ fn the_script_tag_needs_a_site_key_and_an_enabled_recaptcha() {
         r#"<script src="https://www.google.com/recaptcha/api.js?render=site"></script>"#
     );
     assert_eq!(disabled.settings().recaptcha_script(), "");
+    assert_eq!(
+        FormBuilderServiceProvider::new()
+            .recaptcha_site_key(r#"key"><script>"#)
+            .settings()
+            .recaptcha_script(),
+        r#"<script src="https://www.google.com/recaptcha/api.js?render=key%22%3E%3Cscript%3E"></script>"#
+    );
+    assert_eq!(
+        FormBuilderServiceProvider::new()
+            .recaptcha_site_key("0")
+            .settings()
+            .recaptcha_script(),
+        ""
+    );
     assert_eq!(FormSettings::default().recaptcha_script(), "");
 }
 
@@ -203,20 +217,59 @@ async fn a_token_google_scores_too_low_fails_with_the_recaptcha_message(app: App
 }
 
 #[laravel::test(app = app)]
-async fn a_missing_token_is_not_verified_as_in_php(app: Application) {
+async fn a_missing_blank_or_non_text_token_fails_without_asking_google(app: Application) {
+    let http = client::fake().prevent_stray_requests();
+
+    for input in [
+        json!({ "message": "Hi" }),
+        json!({ "g-recaptcha-response": null, "message": "Hi" }),
+        json!({ "g-recaptcha-response": " \t\n", "message": "Hi" }),
+        json!({ "g-recaptcha-response": ["token"], "message": "Hi" }),
+        json!({ "g-recaptcha-response": 123, "message": "Hi" }),
+        json!({ "g-recaptcha-response": true, "message": "Hi" }),
+    ] {
+        app.post("/contact")
+            .json(input)
+            .await
+            .assert_status(422)
+            .assert_json_path(
+                "errors.g-recaptcha-response.0",
+                "The reCAPTCHA verification failed. Please try again.",
+            );
+    }
+
+    http.assert_nothing_sent();
+}
+
+#[laravel::test(app = app)]
+async fn an_answer_google_did_not_give_as_expected_fails(app: Application) {
+    for answer in [
+        json!("success"),
+        json!([true]),
+        json!({ "success": "true", "action": "submit", "score": 0.9 }),
+        json!({ "success": 1, "action": "submit", "score": 0.9 }),
+        json!({ "success": true, "action": "submit", "score": "0.9" }),
+        json!({ "success": true, "action": "submit", "score": true }),
+    ] {
+        let _http = client::fake()
+            .with(SITEVERIFY, answer)
+            .prevent_stray_requests();
+
+        app.post("/contact")
+            .json(json!({ "g-recaptcha-response": "token", "message": "Hi" }))
+            .await
+            .assert_status(422);
+    }
+}
+
+#[laravel::test(app = disabled_app)]
+async fn a_disabled_recaptcha_passes_without_asking_google(app: Application) {
     let http = client::fake().prevent_stray_requests();
 
     app.post("/contact")
         .json(json!({ "message": "Hi" }))
         .await
         .assert_ok();
-
-    http.assert_nothing_sent();
-}
-
-#[laravel::test(app = disabled_app)]
-async fn a_disabled_recaptcha_passes_without_asking_google(app: Application) {
-    let http = client::fake().prevent_stray_requests();
 
     app.post("/contact")
         .json(json!({ "g-recaptcha-response": "token", "message": "Hi" }))
@@ -233,7 +286,11 @@ async fn without_a_secret_key_a_token_fails_without_asking_google(app: Applicati
     app.post("/contact")
         .json(json!({ "g-recaptcha-response": "token", "message": "Hi" }))
         .await
-        .assert_status(422);
+        .assert_status(422)
+        .assert_json_path(
+            "errors.g-recaptcha-response.0",
+            "reCAPTCHA is not properly configured.",
+        );
 
     http.assert_nothing_sent();
 }

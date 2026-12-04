@@ -119,7 +119,7 @@ fn validation_form(name: &str) -> laravel::Result<FormConfig> {
         "null_files" => Ok(forms::null_files()),
         "loose_rows" => Ok(forms::loose_rows()),
         "buttons" => Ok(forms::buttons()),
-        "recaptcha" => Ok(forms::recaptcha()),
+        "recaptcha" | "unconfigured_recaptcha" => Ok(forms::recaptcha()),
         _ => Err(laravel::abort(404)),
     }
 }
@@ -142,6 +142,10 @@ async fn rules(request: Request) -> laravel::Result<Json<Value>> {
 }
 
 async fn validate(request: Request) -> laravel::Result<Json<Value>> {
+    if scenario_name(&request) == "unconfigured_recaptcha" {
+        return validate_unconfigured_recaptcha(request).await;
+    }
+
     if scenario_name(&request) != "recaptcha" {
         return validate_scenario(request).await;
     }
@@ -159,6 +163,16 @@ async fn validate(request: Request) -> laravel::Result<Json<Value>> {
     Ok(Json(result))
 }
 
+async fn validate_unconfigured_recaptcha(request: Request) -> laravel::Result<Json<Value>> {
+    let input: Map<String, Value> = request.parse()?;
+    let provider = FormBuilderServiceProvider::new().recaptcha_site_key("site-key");
+    let result = forms::recaptcha()
+        .validate_input(&input, provider.settings())
+        .await;
+
+    validation_json(result)
+}
+
 async fn validate_scenario(request: Request) -> laravel::Result<Json<Value>> {
     let name = scenario_name(&request);
     let unthemed = name.strip_prefix(THEMED_PREFIX).unwrap_or(&name);
@@ -169,6 +183,12 @@ async fn validate_scenario(request: Request) -> laravel::Result<Json<Value>> {
         _ => validation_form(&name)?.validate(&request).await,
     };
 
+    validation_json(result)
+}
+
+fn validation_json(
+    result: Result<Map<String, Value>, ValidationError>,
+) -> laravel::Result<Json<Value>> {
     match result {
         Ok(values) => Ok(Json(json!({ "values": values }))),
         Err(ValidationError::Invalid(errors)) => Ok(Json(json!({

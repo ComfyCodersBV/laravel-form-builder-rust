@@ -6,8 +6,6 @@ use laravel::time::ToSpan;
 use laravel::validation::{Field, InputValue, Message, RuleError, ValidationRule};
 use serde_json::Value;
 
-use crate::php::{numeric_string, php_float_string, truthy};
-
 pub(crate) const SITEVERIFY_URL: &str = "https://www.google.com/recaptcha/api/siteverify";
 const SITEVERIFY_TIMEOUT_SECONDS: i64 = 5;
 const MAX_TOKEN_BYTES: usize = 4096;
@@ -18,38 +16,55 @@ pub(crate) struct Recaptcha {
     pub(crate) enabled: bool,
     pub(crate) secret_key: String,
     pub(crate) client_ip: Option<IpAddr>,
-    pub(crate) message: String,
+    pub(crate) messages: RecaptchaMessages,
+}
+
+pub(crate) struct RecaptchaMessages {
+    pub(crate) validation_failed: String,
+    pub(crate) not_configured: String,
 }
 
 impl ValidationRule for Recaptcha {
     async fn validate(&self, field: &Field<'_>) -> Result<(), RuleError> {
-        if self.passes(field.value).await {
+        let Some(message) = self.failure_message(field.value).await else {
             return Ok(());
-        }
+        };
 
-        Err(field.reject(Message::new(self.message.clone())))
+        Err(field.reject(Message::new(message.to_owned())))
+    }
+
+    fn implicit(&self) -> bool {
+        true
     }
 }
 
 impl Recaptcha {
-    async fn passes(&self, value: Option<&InputValue>) -> bool {
+    async fn failure_message(&self, value: Option<&InputValue>) -> Option<&str> {
         if !self.enabled {
-            return true;
+            return None;
         }
 
         if self.secret_key.is_empty() {
-            return false;
+            return Some(&self.messages.not_configured);
         }
 
-        let Some(token) = value.and_then(token) else {
+        if self.passes(value).await {
+            return None;
+        }
+
+        Some(&self.messages.validation_failed)
+    }
+
+    async fn passes(&self, value: Option<&InputValue>) -> bool {
+        let Some(InputValue::String(token)) = value else {
             return false;
         };
 
-        if token.len() > MAX_TOKEN_BYTES || Context::current().is_none() {
+        if is_blank(token) || token.len() > MAX_TOKEN_BYTES || Context::current().is_none() {
             return false;
         }
 
-        self.siteverify(&token)
+        self.siteverify(token)
             .await
             .is_some_and(|answer| self.accepts(&answer))
     }
@@ -78,7 +93,7 @@ impl Recaptcha {
     }
 
     fn accepts(&self, answer: &Value) -> bool {
-        if !answer.get("success").is_some_and(truthy) {
+        if answer.get("success") != Some(&Value::Bool(true)) {
             return false;
         }
 
@@ -88,37 +103,18 @@ impl Recaptcha {
             return false;
         }
 
-        !is_below(answer.get("score"), self.min_score)
+        let score = match answer.get("score") {
+            None | Some(Value::Null) => 0.0,
+            Some(Value::Number(score)) => score.as_f64().unwrap_or(f64::NAN),
+            Some(_) => return false,
+        };
+
+        score >= self.min_score
     }
 }
 
-fn token(value: &InputValue) -> Option<String> {
-    match value {
-        InputValue::String(text) if !text.is_empty() && text != "0" => Some(text.clone()),
-        InputValue::Bool(true) => Some("1".to_owned()),
-        InputValue::Number(number) => {
-            if let Some(integer) = number.as_i64() {
-                return (integer != 0).then(|| integer.to_string());
-            }
-
-            number
-                .as_f64()
-                .filter(|float| *float != 0.0)
-                .map(php_float_string)
-        }
-        _ => None,
-    }
-}
-
-fn is_below(score: Option<&Value>, min_score: f64) -> bool {
-    match score {
-        None | Some(Value::Null) => 0.0 < min_score,
-        Some(Value::Number(number)) => number.as_f64().is_some_and(|score| score < min_score),
-        Some(Value::String(text)) => match numeric_string(text) {
-            Some(score) => score < min_score,
-            None => text.as_str() < php_float_string(min_score).as_str(),
-        },
-        Some(Value::Bool(score)) => !score && min_score != 0.0,
-        Some(Value::Array(_) | Value::Object(_)) => false,
-    }
+fn is_blank(token: &str) -> bool {
+    token
+        .trim_matches(|character: char| " \t\n\r\0\x0B".contains(character))
+        .is_empty()
 }

@@ -3,6 +3,7 @@ use serde_json::{Map, Value};
 use super::{Field, Variant, kind};
 use crate::html::strip_tags;
 use crate::provider::FormSettings;
+use crate::safe_href::SafeHref;
 use crate::translations::button_translation;
 
 const PHP_TRIMMED: [char; 6] = [' ', '\t', '\n', '\r', '\0', '\x0B'];
@@ -207,7 +208,10 @@ impl ButtonOptions {
             ("cancelLabel", cancel_label),
             ("confirmTitle", confirm_title),
             ("confirmMessage", confirm_message),
-            ("deleteUrl", self.delete_url.clone()),
+            (
+                "deleteUrl",
+                self.delete_url.clone().filter(|url| SafeHref::is_safe(url)),
+            ),
             ("variant", self.variant.clone()),
             ("labelHtml", self.label_html.clone()),
             ("ariaLabel", self.aria_label.clone()),

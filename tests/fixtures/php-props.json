@@ -7532,6 +7532,34 @@
                 "deleteUrl": "/items/2",
                 "variant": "destructive",
                 "icon": "trash-2"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Unsafe",
+                "name": "unsafe",
+                "rules": [],
+                "type": "button"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Delete",
+                "name": "scheme",
+                "rules": [],
+                "type": "delete",
+                "cancelLabel": "Cancel",
+                "confirmTitle": "Are you sure?",
+                "confirmMessage": "This action cannot be undone. This will permanently delete this record."
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Save",
+                "name": "tel",
+                "rules": [],
+                "type": "submit",
+                "deleteUrl": "tel:+31101234567"
             }
         ],
         "formClass": [],
@@ -7681,6 +7709,35 @@
                 "deleteUrl": "/items/2",
                 "variant": "destructive",
                 "icon": "trash-2"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Unsafe",
+                "name": "unsafe",
+                "rules": [],
+                "type": "button"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Verwijderen",
+                "name": "scheme",
+                "rules": [],
+                "type": "delete",
+                "cancelLabel": "Annuleren",
+                "confirmTitle": "Weet je het zeker?",
+                "confirmMessage": "Deze actie kan niet ongedaan worden gemaakt. Dit record wordt permanent verwijderd."
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Opslaan",
+                "name": "tel",
+                "rules": [],
+                "type": "submit",
+                "deleteUrl": "tel:+31101234567",
+                "icon": "save"
             }
         ],
         "formClass": [],
