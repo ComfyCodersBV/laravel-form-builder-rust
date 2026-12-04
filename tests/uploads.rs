@@ -4,7 +4,8 @@ use laravel::http::{Json, Request};
 use laravel::testing::prelude::*;
 use serde_json::{Map, Value, json};
 use tranquil_tools_form_builder::{
-    CurrentFile, File, Files, FormConfig, FormDefinition, Repeater, Text, ValidatedForm,
+    CurrentFile, File, Files, FormConfig, FormDefinition, FormSettings, Repeater, Text,
+    ValidatedForm,
 };
 
 const PNG: &[u8] = &[
@@ -292,4 +293,19 @@ async fn a_malformed_multipart_body_is_a_bad_request(app: Application) {
         .body("--edge\r\nContent-Disposition: form-data; name=\"covers[0]\"; filename=\"a.png\"\r\n\r\nno closing boundary")
         .await
         .assert_status(400);
+}
+
+#[laravel::test]
+async fn a_posted_upload_marker_is_ignored() {
+    let form = FormConfig::make([Text::make("note").rules(["nullable"])]);
+    let Value::Object(input) = json!({ "note": { "\u{0}upload": 0, "kept": "yes" } }) else {
+        unreachable!();
+    };
+
+    let values = form
+        .validate_input(&input, &FormSettings::default())
+        .await
+        .unwrap_or_else(|_| panic!("the note is valid"));
+
+    assert_eq!(Value::Object(values), json!({ "note": { "kept": "yes" } }));
 }

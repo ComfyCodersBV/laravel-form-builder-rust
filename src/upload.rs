@@ -46,6 +46,8 @@ impl Uploads {
     }
 
     pub(crate) fn place(&self, input: &mut Map<String, Value>) {
+        strip_markers(input);
+
         for (index, (path, _)) in self.0.iter().enumerate() {
             let segments: Vec<&str> = path.split('.').collect();
             let mut placeholder = Map::new();
@@ -125,6 +127,22 @@ impl Uploads {
         let (stored_path, file) = self.0.get(usize::try_from(index).ok()?)?;
 
         (stored_path == path).then_some(file)
+    }
+}
+
+fn strip_markers(input: &mut Map<String, Value>) {
+    input.shift_remove(MARKER);
+
+    for value in input.values_mut() {
+        strip_value_markers(value);
+    }
+}
+
+fn strip_value_markers(value: &mut Value) {
+    match value {
+        Value::Object(entries) => strip_markers(entries),
+        Value::Array(items) => items.iter_mut().for_each(strip_value_markers),
+        _ => {}
     }
 }
 
