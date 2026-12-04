@@ -334,3 +334,50 @@ async fn a_files_field_with_sparse_or_unordered_keys_leaves_no_empty_value(app: 
             "files": { "covers.1": "b.png", "covers.0": "a.png" },
         }));
 }
+
+#[laravel::test(app = app)]
+async fn a_multipart_marker_next_to_a_real_upload_is_refused(app: Application) {
+    app.post("/documents")
+        .header("Accept", "application/json")
+        .attach("avatar", Attachment::from_data(PNG, "me.png"))
+        .form([("attachments[0][\u{0}upload]", "0")])
+        .await
+        .assert_status(400);
+}
+
+#[laravel::test(app = app)]
+async fn input_nested_deeper_than_laravel_rust_reads_is_a_bad_request(app: Application) {
+    let nested = |depth: usize| format!("{{\"rows\":{}{}}}", "[".repeat(depth), "]".repeat(depth));
+
+    app.post("/documents")
+        .header("Accept", "application/json")
+        .header("content-type", "application/json")
+        .body(nested(100))
+        .await
+        .assert_status(422);
+
+    app.post("/documents")
+        .header("Accept", "application/json")
+        .header("content-type", "application/json")
+        .body(nested(500))
+        .await
+        .assert_status(400);
+}
+
+#[laravel::test]
+async fn a_posted_upload_marker_inside_a_list_is_ignored() {
+    let form = FormConfig::make([Text::make("notes").rules(["nullable", "array"])]);
+    let Value::Object(input) = json!({ "notes": [{ "\u{0}upload": 0, "kept": "yes" }] }) else {
+        unreachable!();
+    };
+
+    let values = form
+        .validate_input(&input, &FormSettings::default())
+        .await
+        .unwrap_or_else(|_| panic!("the notes are valid"));
+
+    assert_eq!(
+        Value::Object(values),
+        json!({ "notes": [{ "kept": "yes" }] })
+    );
+}
