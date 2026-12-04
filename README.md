@@ -2,6 +2,8 @@
 
 A [Laravel Rust](https://laravel.com/rust/docs) port of [`tranquil-tools/laravel-form-builder`](https://github.com/ComfyCodersBV/laravel-form-builder). Define a form in Rust: its fields, their options and the form options. The crate turns it into the same Inertia props as the PHP package, so the unchanged Vue renderer [`laravel-vue-form-builder`](https://github.com/ComfyCodersBV/laravel-vue-form-builder) displays it.
 
+The documentation is on [docs.comfycoders.nl](https://docs.comfycoders.nl/laravel-crud-builder-rust/v1/form-builder/index).
+
 ## Installation
 
 ```shell
@@ -10,7 +12,7 @@ cargo add tranquil-tools-form-builder
 
 Your application enables the database driver of `laravel-rust`, so no feature is needed there. Only to build the crate on its own, add one: `cargo add tranquil-tools-form-builder --features sqlite`, or `mysql` or `postgres`.
 
-The crate supports `laravel-rust` 0.1.4 and later 0.1 releases.
+The crate depends on `laravel-rust` 0.1.5 exactly.
 
 Register the provider. Its options replace the `form-builder` config of the PHP package:
 

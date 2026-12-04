@@ -2,6 +2,10 @@
 
 All notable changes to `tranquil-tools-form-builder` will be documented in this file.
 
+## 0.1.2 - 2026-12-04
+* The README links to the docs on docs.comfycoders.nl.
+* The README says that the crate depends on `laravel-rust` 0.1.5 exactly, as its `Cargo.toml` pins it, instead of 0.1.4 and later.
+
 ## 0.1.1 - 2026-12-04
 * The crate metadata and the README link to the public GitHub repositories instead of the private GitLab ones, ahead of the first release on crates.io.
 
