@@ -272,7 +272,11 @@ async fn without_a_secret_key_a_token_fails_without_asking_google(app: Applicati
     app.post("/contact")
         .json(json!({ "g-recaptcha-response": "token", "message": "Hi" }))
         .await
-        .assert_status(422);
+        .assert_status(422)
+        .assert_json_path(
+            "errors.g-recaptcha-response.0",
+            "reCAPTCHA is not properly configured.",
+        );
 
     http.assert_nothing_sent();
 }

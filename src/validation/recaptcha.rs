@@ -16,7 +16,12 @@ pub(crate) struct Recaptcha {
     pub(crate) enabled: bool,
     pub(crate) secret_key: String,
     pub(crate) client_ip: Option<IpAddr>,
-    pub(crate) message: String,
+    pub(crate) messages: RecaptchaMessages,
+}
+
+pub(crate) struct RecaptchaMessages {
+    pub(crate) validation_failed: String,
+    pub(crate) not_configured: String,
 }
 
 impl ValidationRule for Recaptcha {
@@ -40,14 +45,14 @@ impl Recaptcha {
         }
 
         if self.secret_key.is_empty() {
-            return Some(&self.message);
+            return Some(&self.messages.not_configured);
         }
 
         if self.passes(value).await {
             return None;
         }
 
-        Some(&self.message)
+        Some(&self.messages.validation_failed)
     }
 
     async fn passes(&self, value: Option<&InputValue>) -> bool {

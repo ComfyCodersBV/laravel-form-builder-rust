@@ -10,7 +10,7 @@ use super::dates::{Availability, Bounds, Comparison, DateComparison, DateFormat}
 use super::files::{FileCheck, UploadRule};
 use super::money::MoneyRange;
 use super::options::{Dependent, Disabled};
-use super::recaptcha::Recaptcha;
+use super::recaptcha::{Recaptcha, RecaptchaMessages};
 use super::types::{Boolean, Integer, Limit, List, Numeric, Size, SizeRule, SizeType};
 use crate::data;
 use crate::moment::{check_format, timezone};
@@ -339,7 +339,10 @@ fn recaptcha(parameters: &[String], context: &Context<'_>) -> Rule {
         enabled: settings.recaptcha_enabled(),
         secret_key: settings.recaptcha_secret_key().to_owned(),
         client_ip: context.client_ip,
-        message: recaptcha_translation(settings.locale(), "validation-failed"),
+        messages: RecaptchaMessages {
+            validation_failed: recaptcha_translation(settings.locale(), "validation-failed"),
+            not_configured: recaptcha_translation(settings.locale(), "not-configured"),
+        },
     })
 }
 
