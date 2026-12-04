@@ -76,6 +76,9 @@ pub(crate) fn validator(
         }
 
         validator = match entries_of {
+            Some(list) if is_null_without_rules(list, input, &by_name) => {
+                validator.nullable(list).each_value(list, translated)
+            }
             Some(list) if data::get(input, list).is_some_and(Value::is_object) => {
                 validator.keyed(list).each_value(list, translated)
             }
@@ -119,6 +122,15 @@ pub(crate) fn validator(
     }
 
     Ok(validator)
+}
+
+fn is_null_without_rules(
+    list: &str,
+    input: &Map<String, Value>,
+    rules: &HashMap<&str, &[FieldRule]>,
+) -> bool {
+    data::get(input, list).is_some_and(Value::is_null)
+        && rules.get(list).is_none_or(|own| own.is_empty())
 }
 
 fn matches_pattern(pattern: &str, name: &str) -> bool {
