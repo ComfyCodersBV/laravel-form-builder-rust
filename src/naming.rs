@@ -32,6 +32,19 @@ pub(crate) fn snake_case(value: &str) -> String {
     snake.to_lowercase()
 }
 
+pub(crate) fn studly_case(value: &str) -> String {
+    value
+        .split('_')
+        .map(|word| {
+            let mut characters = word.chars();
+
+            characters.next().map_or_else(String::new, |first| {
+                first.to_ascii_uppercase().to_string() + characters.as_str()
+            })
+        })
+        .collect()
+}
+
 pub(crate) fn type_basename(type_name: &str) -> &str {
     let path = type_name
         .split_once('<')
@@ -42,7 +55,15 @@ pub(crate) fn type_basename(type_name: &str) -> &str {
 
 #[cfg(test)]
 mod tests {
-    use super::{snake_case, type_basename};
+    use super::{snake_case, studly_case, type_basename};
+
+    #[test]
+    fn it_studly_cases_like_laravels_str_studly() {
+        assert_eq!(studly_case("contact_form"), "ContactForm");
+        assert_eq!(studly_case("contactForm"), "ContactForm");
+        assert_eq!(studly_case("ContactForm"), "ContactForm");
+        assert_eq!(studly_case("_contact__form_"), "ContactForm");
+    }
 
     #[test]
     fn it_snake_cases_like_laravels_str_snake() {

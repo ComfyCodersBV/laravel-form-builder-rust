@@ -1,3 +1,4 @@
+mod command;
 mod condition;
 mod data;
 mod date;
@@ -19,6 +20,7 @@ mod translations;
 mod upload;
 mod validation;
 
+pub use command::MakeForm;
 pub use date::{AvailableDate, DateBounds, DisabledDate, MarkedDate};
 pub use error::Error;
 pub use field::{

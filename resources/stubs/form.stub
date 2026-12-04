@@ -1,0 +1,19 @@
+use tranquil_tools_form_builder::{FormConfig, FormDefinition, Submit, Text};
+
+pub struct {{ class }};
+
+impl FormDefinition for {{ class }} {
+    fn form(&self) -> FormConfig {
+        FormConfig::new()
+            .action("/...")
+            .method("POST")
+            .class("space-y-4")
+            .field(
+                Text::make("...")
+                    .label("...")
+                    .rules(["required", "string", "max:255"])
+                    .attributes([("autocomplete", "off")]),
+            )
+            .field(Submit::make().label("Submit"))
+    }
+}
