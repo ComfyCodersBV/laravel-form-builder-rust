@@ -354,6 +354,11 @@ pub fn dates() -> FormConfig {
             .validate_bounds(true),
     )
     .field(DateTime::make("dst_gap_at").timezone("Europe/Amsterdam"))
+    .field(
+        DateTime::make("loose_bound_at")
+            .min_date("2026-10-12 9:00")
+            .validate_bounds(true),
+    )
 }
 
 pub fn times() -> FormConfig {
@@ -374,6 +379,11 @@ pub fn times() -> FormConfig {
             .clearable(false),
         Time::make("after_open").rules(["after:opens_at"]),
         Time::make("late_at").max("24:00"),
+        Time::make("shift_at")
+            .min("09:00")
+            .max("17:00")
+            .min("08:00")
+            .max("18:00"),
     ])
 }
 
