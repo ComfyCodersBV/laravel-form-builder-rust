@@ -143,3 +143,71 @@ async fn it_refuses_a_name_that_is_no_rust_identifier() {
 
     assert!(!project.path.join("src").exists());
 }
+
+#[laravel::test]
+async fn it_refuses_a_name_whose_module_is_a_rust_keyword() {
+    let project = Project::new("keyword");
+
+    for name in [
+        "type",
+        "Match",
+        "loop",
+        "mod",
+        "super",
+        "crate",
+        "self",
+        "Self",
+        "yield",
+        "Admin/type/UserForm",
+    ] {
+        project
+            .app()
+            .command(&format!("make:form {name}"))
+            .await
+            .assert_exit_code(1)
+            .assert_error_output_contains("is not a valid form name");
+    }
+
+    assert!(!project.path.join("src").exists());
+}
+
+#[laravel::test]
+async fn it_refuses_a_name_the_stub_imports() {
+    let project = Project::new("imports");
+
+    for name in [
+        "Text",
+        "Submit",
+        "FormConfig",
+        "FormDefinition",
+        "form_config",
+    ] {
+        project
+            .app()
+            .command(&format!("make:form {name}"))
+            .await
+            .assert_exit_code(1)
+            .assert_error_output_contains("is not a valid form name");
+    }
+
+    assert!(!project.path.join("src").exists());
+
+    project.write(
+        "stubs/form.stub",
+        "use tranquil_tools_form_builder::{\n    Email,\n    forms::{Select as Choice},\n};\n\nstruct {{ class }};\n",
+    );
+
+    for name in ["Email", "Choice", "Select"] {
+        project
+            .app()
+            .command(&format!("make:form {name}"))
+            .await
+            .assert_exit_code(1);
+    }
+
+    project
+        .app()
+        .command("make:form Text")
+        .await
+        .assert_successful();
+}

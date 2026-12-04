@@ -9,6 +9,13 @@ const STUB: &str = include_str!("../resources/stubs/form.stub");
 const CUSTOM_STUB: &str = "stubs/form.stub";
 const FORMS_DIRECTORY: &str = "src/forms";
 const INVALID_NAME: u8 = 1;
+const KEYWORDS: [&str; 52] = [
+    "abstract", "as", "async", "await", "become", "box", "break", "const", "continue", "crate",
+    "do", "dyn", "else", "enum", "extern", "false", "final", "fn", "for", "gen", "if", "impl",
+    "in", "let", "loop", "macro", "match", "mod", "move", "mut", "override", "priv", "pub", "ref",
+    "return", "self", "Self", "static", "struct", "super", "trait", "true", "try", "type",
+    "typeof", "unsafe", "unsized", "use", "virtual", "where", "while", "yield",
+];
 
 #[derive(clap::Parser)]
 #[command(name = "make:form", about = "Create a new form definition")]
@@ -22,16 +29,18 @@ pub struct MakeForm {
 #[laravel::console::command]
 impl MakeForm {
     async fn handle(self, console: &mut Console) -> laravel::Result<u8> {
-        let Some(form) = FormFile::parse(&self.name) else {
+        let base_path = laravel::config().app.base_path.clone();
+        let stub = stub(&base_path)?;
+
+        let Some(form) = FormFile::parse(&self.name, &imports(&stub)) else {
             console.error(format!(
-                "The name \"{}\" is not a valid form name. Use letters, digits and underscores, with / between folders.",
+                "The name \"{}\" is not a valid form name. Use letters, digits and underscores, with / between folders, no Rust keyword and no name the stub imports.",
                 self.name
             ));
 
             return Ok(INVALID_NAME);
         };
 
-        let base_path = laravel::config().app.base_path.clone();
         let file = base_path.join(form.path());
 
         if file.exists() && !self.force {
@@ -41,7 +50,7 @@ impl MakeForm {
         }
 
         fs::create_dir_all(file.parent().unwrap_or(&base_path))?;
-        fs::write(&file, form.contents(&stub(&base_path)?))?;
+        fs::write(&file, form.contents(&stub))?;
 
         console.info(format!(
             "Form [{}] created successfully.",
@@ -63,7 +72,7 @@ struct FormFile {
 }
 
 impl FormFile {
-    fn parse(name: &str) -> Option<Self> {
+    fn parse(name: &str, imports: &[String]) -> Option<Self> {
         let mut segments: Vec<&str> = name
             .split(['/', '\\'])
             .filter(|segment| !segment.is_empty())
@@ -79,15 +88,17 @@ impl FormFile {
         }
 
         let class = studly_case(last);
+        let folders: Vec<String> = segments.into_iter().map(snake_case).collect();
 
-        if class == "Self" {
+        if is_keyword(&class) || imports.contains(&class) {
             return None;
         }
 
-        Some(Self {
-            folders: segments.into_iter().map(snake_case).collect(),
-            class,
-        })
+        if is_keyword(&snake_case(&class)) || folders.iter().any(|folder| is_keyword(folder)) {
+            return None;
+        }
+
+        Some(Self { folders, class })
     }
 
     fn module(&self) -> String {
@@ -121,10 +132,30 @@ fn is_identifier(segment: &str) -> bool {
         .chars()
         .next()
         .is_some_and(|first| first.is_ascii_alphabetic() || first == '_')
-        && segment
-            .chars()
-            .all(|character| character.is_ascii_alphanumeric() || character == '_')
+        && segment.chars().all(is_identifier_character)
         && segment.chars().any(|character| character != '_')
+}
+
+fn is_keyword(name: &str) -> bool {
+    KEYWORDS.contains(&name)
+}
+
+fn imports(stub: &str) -> Vec<String> {
+    stub.split(';')
+        .map(str::trim_start)
+        .filter_map(|statement| {
+            statement
+                .strip_prefix("use ")
+                .or_else(|| statement.strip_prefix("pub use "))
+        })
+        .flat_map(|path| path.split(|character: char| !is_identifier_character(character)))
+        .filter(|name| !name.is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
+fn is_identifier_character(character: char) -> bool {
+    character.is_ascii_alphanumeric() || character == '_'
 }
 
 fn stub(base_path: &Path) -> std::io::Result<String> {
