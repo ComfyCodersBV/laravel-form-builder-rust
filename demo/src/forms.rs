@@ -1,8 +1,8 @@
 use serde_json::json;
 use tranquil_tools_form_builder::{
-    Checkbox, Checkboxes, Color, Date, DateTime, Email, File, Files, FormConfig, FormDefinition,
-    Hidden, Money, Number, Password, Radio, Repeater, Section, Select, Step, Tags, Text, Textarea,
-    Time, Toggle, Wysiwyg,
+    Button, Checkbox, Checkboxes, Color, Date, DateTime, DeleteButton, Email, File, Files,
+    FormConfig, FormDefinition, Hidden, Money, Number, Password, Radio, Recaptcha, Repeater,
+    Section, Select, Step, Submit, Tags, Text, Textarea, Time, Toggle, Wysiwyg,
 };
 
 pub struct ProfileForm;
@@ -240,6 +240,37 @@ impl FormDefinition for ShipmentForm {
                     ),
             )
             .action("/shipment")
+            .method("POST")
+    }
+}
+
+pub struct ContactForm;
+
+impl FormDefinition for ContactForm {
+    fn form(&self) -> FormConfig {
+        FormConfig::new()
+            .field(Text::make("name").label("Name").required(true))
+            .field(Email::make("email").label("Email").required(true))
+            .field(
+                Textarea::make("message")
+                    .label("Message")
+                    .required(true)
+                    .rows(4),
+            )
+            .field(Recaptcha::make().action("contact"))
+            .field(Submit::make().label("Send message").icon("send"))
+            .field(
+                Button::named("preview")
+                    .label("Preview")
+                    .variant("outline")
+                    .emit("preview"),
+            )
+            .field(
+                DeleteButton::make()
+                    .label("Delete draft")
+                    .delete_url("/contact"),
+            )
+            .action("/contact")
             .method("POST")
     }
 }
