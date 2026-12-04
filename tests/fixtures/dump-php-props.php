@@ -196,6 +196,29 @@ final class ShipmentForm extends AbstractForm
     }
 }
 
+final class ContactForm extends AbstractForm
+{
+    public function fields(): array
+    {
+        return [
+            Text::make('name')->label('Name')->required(),
+            Email::make('email')->label('Email')->required(),
+            Textarea::make('message')->label('Message')->required()->rows(4),
+            Recaptcha::make()->action('contact'),
+            Submit::make()->label('Send message')->icon('send'),
+            Button::make('preview')->label('Preview')->variant('outline')->emit('preview'),
+            DeleteButton::make()->label('Delete draft')->deleteUrl('/contact'),
+        ];
+    }
+
+    public function configure(FormConfig $form): void
+    {
+        $form
+            ->action('/contact')
+            ->method('POST');
+    }
+}
+
 function everythingForm(): FormConfig
 {
     return FormConfig::make([
@@ -1031,6 +1054,7 @@ function scenarioForm(string $scenario): array
         'definition', 'themed_definition' => ProfileForm::make()->jsonSerialize(),
         'booking' => BookingForm::make()->jsonSerialize(),
         'shipment' => ShipmentForm::make()->jsonSerialize(),
+        'contact' => ContactForm::make()->jsonSerialize(),
         'get_query' => queryForm('get', null)->jsonSerialize(),
         'get_query_opted_out' => queryForm('GET', false)->jsonSerialize(),
         'post_query_ignored' => queryForm('POST', null)->jsonSerialize(),

@@ -187,6 +187,7 @@ async fn scenario(request: Request) -> laravel::Result<Json<Value>> {
         "definition" => demo_forms::ProfileForm.render(&request).await?,
         "booking" => demo_forms::BookingForm.render(&request).await?,
         "shipment" => demo_forms::ShipmentForm.render(&request).await?,
+        "contact" => demo_forms::ContactForm.render(&request).await?,
         other => {
             let form = forms::scenario(other).ok_or_else(|| laravel::abort(404))?;
 
