@@ -630,6 +630,7 @@ impl FieldState {
         settings: &FormSettings,
     ) -> Result<Value, String> {
         match &self.variant {
+            Variant::Repeater(repeater) => return repeater.normalize_rows(value, settings),
             Variant::Tags(_) => return Ok(normalize_tags(value)),
             Variant::Money(_) => return normalize_money(value),
             Variant::Translatable(translatable) => return translatable.normalize(value, settings),
