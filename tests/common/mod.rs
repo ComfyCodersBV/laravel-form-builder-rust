@@ -100,6 +100,8 @@ fn validation_form(name: &str) -> laravel::Result<FormConfig> {
         "content" => Ok(forms::content()),
         "sections" => Ok(forms::sections()),
         "steps" => Ok(forms::steps()),
+        "files" => Ok(forms::files()),
+        "repeater" => Ok(forms::repeater()),
         _ => Err(laravel::abort(404)),
     }
 }

@@ -5806,5 +5806,814 @@
         "submitOnChange": false,
         "validateSteps": true,
         "stepParam": "step"
+    },
+    "files": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {},
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": "Avatar",
+                "name": "avatar",
+                "rules": [
+                    "mimetypes:image/png,image/jpeg"
+                ],
+                "type": "file",
+                "accept": [
+                    "image/png",
+                    "image/jpeg"
+                ],
+                "currentUrl": "https://cdn.test/avatars/jane.jpg?v=2",
+                "currentName": "jane.jpg",
+                "preview": false,
+                "removeFlag": "remove_avatar"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "contract",
+                "rules": [
+                    "nullable",
+                    "file",
+                    "max:2048"
+                ],
+                "type": "file",
+                "currentUrl": "/files/a.pdf",
+                "currentName": "Contract.pdf",
+                "multiple": true
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "unsafe",
+                "rules": [],
+                "type": "file"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "image_data",
+                "rules": [],
+                "type": "file",
+                "currentUrl": "DATA:IMAGE/png;base64,AAAA",
+                "currentName": "png;base64,AAAA"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "cleared",
+                "rules": [],
+                "type": "file"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Attachments",
+                "name": "attachments",
+                "rules": [
+                    "nullable",
+                    "array",
+                    "max:3"
+                ],
+                "type": "file",
+                "multiple": true,
+                "currentFiles": [
+                    {
+                        "key": "0",
+                        "name": "offerte.pdf",
+                        "size": 81234,
+                        "url": "https://cdn.test/files/offerte.pdf"
+                    },
+                    {
+                        "key": "logo",
+                        "name": "logo.png",
+                        "url": "https://cdn.test/files/logo.png?v=3"
+                    },
+                    {
+                        "key": "2",
+                        "name": "script.pdf"
+                    },
+                    {
+                        "key": "3",
+                        "name": "png;base64,AAAA",
+                        "url": "data:image/png;base64,AAAA"
+                    },
+                    {
+                        "key": "4",
+                        "name": "",
+                        "size": 12
+                    }
+                ],
+                "removeFlag": "remove_attachments"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "photos",
+                "rules": [
+                    "mimetypes:image/*"
+                ],
+                "type": "file",
+                "multiple": true,
+                "currentUrl": "/files/b.jpg",
+                "currentName": "b.jpg",
+                "accept": [
+                    "image/*"
+                ],
+                "removeFlag": "drop_photos"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "none",
+                "rules": [],
+                "type": "file",
+                "multiple": true
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "switched",
+                "rules": [],
+                "type": "file",
+                "multiple": true,
+                "currentUrl": "/files/c.pdf",
+                "currentName": "c.pdf"
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": [],
+        "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
+    },
+    "repeater": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {},
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": "Title",
+                "name": "title",
+                "rules": [
+                    "required"
+                ],
+                "type": "text",
+                "markRequired": true
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Barrels",
+                "name": "barrels",
+                "rules": [
+                    "required",
+                    "max:3",
+                    "array"
+                ],
+                "type": "repeater",
+                "markRequired": true,
+                "addActionLabel": "Add barrel",
+                "itemLabel": "Barrel",
+                "table": true,
+                "inline": false,
+                "min": 1,
+                "max": 3,
+                "addable": false,
+                "deletable": true,
+                "reorderable": true,
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Kind",
+                        "name": "kind",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "text",
+                        "markRequired": true,
+                        "columnWidth": "8rem"
+                    },
+                    {
+                        "condition": "!Array.isArray(form[\"kind\"]) && [\"full\"].includes(String(form[\"kind\"] === '' ? null : (form[\"kind\"] ?? null)))",
+                        "when": {
+                            "field": "kind",
+                            "values": [
+                                "full"
+                            ]
+                        },
+                        "default": null,
+                        "label": null,
+                        "name": "seal",
+                        "rules": [],
+                        "type": "text"
+                    },
+                    {
+                        "condition": "!Array.isArray(form[\"seal\"]) && [\"yes\"].includes(String(form[\"seal\"] === '' ? null : (form[\"seal\"] ?? null))) && !Array.isArray(form[\"kind\"]) && [\"full\"].includes(String(form[\"kind\"] === '' ? null : (form[\"kind\"] ?? null)))",
+                        "when": {
+                            "field": "seal",
+                            "values": [
+                                "yes"
+                            ],
+                            "also": [
+                                {
+                                    "field": "kind",
+                                    "values": [
+                                        "full"
+                                    ]
+                                }
+                            ]
+                        },
+                        "default": null,
+                        "label": null,
+                        "name": "seal_number",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "text",
+                        "markRequired": true
+                    },
+                    {
+                        "condition": "!Array.isArray(form[\"kind\"]) && [\"full\"].includes(String(form[\"kind\"] === '' ? null : (form[\"kind\"] ?? null)))",
+                        "when": {
+                            "field": "kind",
+                            "values": [
+                                "full"
+                            ]
+                        },
+                        "default": null,
+                        "label": null,
+                        "name": "weight",
+                        "rules": [
+                            "required",
+                            "numeric"
+                        ],
+                        "type": "number",
+                        "markRequired": true,
+                        "decrementLabel": "Decrease",
+                        "incrementLabel": "Increase"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Labels",
+                        "name": "labels",
+                        "rules": [
+                            "nullable",
+                            "array"
+                        ],
+                        "type": "tags"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "code",
+                        "rules": [
+                            "nullable",
+                            "string"
+                        ],
+                        "type": "text",
+                        "uppercase": true
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "note",
+                        "rules": [],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "country",
+                        "rules": [],
+                        "type": "select",
+                        "options": {
+                            "nl": "Netherlands",
+                            "be": "Belgium"
+                        },
+                        "searchPlaceholder": "Search...",
+                        "noResultsLabel": "No results",
+                        "choosePlaceholder": "Choose an option",
+                        "optionOrder": [
+                            "nl",
+                            "be"
+                        ]
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "city",
+                        "rules": [],
+                        "type": "select",
+                        "searchPlaceholder": "Search...",
+                        "noResultsLabel": "No results",
+                        "choosePlaceholder": "Choose an option",
+                        "dependentOptions": {
+                            "field": "country",
+                            "options": {
+                                "nl": [
+                                    {
+                                        "id": "ams",
+                                        "name": "Amsterdam"
+                                    }
+                                ],
+                                "be": [
+                                    {
+                                        "id": "bru",
+                                        "name": "Brussels"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "photo",
+                        "rules": [
+                            "mimetypes:image/png"
+                        ],
+                        "type": "file",
+                        "accept": [
+                            "image/png"
+                        ],
+                        "removeFlag": "remove_photo"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "lots",
+                        "rules": [
+                            "array"
+                        ],
+                        "type": "repeater",
+                        "fields": [
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": null,
+                                "name": "kind",
+                                "rules": [],
+                                "type": "text"
+                            },
+                            {
+                                "condition": "!Array.isArray(form[\"kind\"]) && [\"full\"].includes(String(form[\"kind\"] === '' ? null : (form[\"kind\"] ?? null)))",
+                                "when": {
+                                    "field": "kind",
+                                    "values": [
+                                        "full"
+                                    ]
+                                },
+                                "default": null,
+                                "label": null,
+                                "name": "weight",
+                                "rules": [
+                                    "required"
+                                ],
+                                "type": "text",
+                                "markRequired": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": null,
+                        "rules": [],
+                        "type": "section",
+                        "fields": [
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": null,
+                                "name": "in_section",
+                                "rules": [
+                                    "required"
+                                ],
+                                "type": "text",
+                                "markRequired": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "hint",
+                        "rules": [],
+                        "type": "display",
+                        "content": "Weigh full barrels"
+                    }
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Extra",
+                "name": "extra",
+                "rules": [],
+                "type": "checkbox",
+                "value": "1",
+                "falseValue": "0"
+            },
+            {
+                "condition": "!Array.isArray(form[\"extra\"]) && [\"true\",\"1\"].includes(String(form[\"extra\"] === '' ? null : (form[\"extra\"] ?? null)))",
+                "when": {
+                    "field": "extra",
+                    "values": [
+                        "true",
+                        "1"
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "extras",
+                "rules": [
+                    "array"
+                ],
+                "type": "repeater",
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "name",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "text",
+                        "markRequired": true
+                    }
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "plain",
+                "rules": [
+                    "array"
+                ],
+                "type": "repeater",
+                "fields": []
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": [],
+        "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
+    },
+    "themed_repeater": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {},
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": "Title",
+                "name": "title",
+                "rules": [
+                    "required"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Barrels",
+                "name": "barrels",
+                "rules": [
+                    "required",
+                    "max:3",
+                    "array"
+                ],
+                "type": "repeater",
+                "addActionLabel": "Add barrel",
+                "itemLabel": "Barrel",
+                "table": true,
+                "inline": false,
+                "min": 1,
+                "max": 3,
+                "addable": false,
+                "deletable": true,
+                "reorderable": true,
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Kind",
+                        "name": "kind",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "text",
+                        "columnWidth": "8rem"
+                    },
+                    {
+                        "condition": "!Array.isArray(form[\"kind\"]) && [\"full\"].includes(String(form[\"kind\"] === '' ? null : (form[\"kind\"] ?? null)))",
+                        "when": {
+                            "field": "kind",
+                            "values": [
+                                "full"
+                            ]
+                        },
+                        "default": null,
+                        "label": null,
+                        "name": "seal",
+                        "rules": [],
+                        "type": "text"
+                    },
+                    {
+                        "condition": "!Array.isArray(form[\"seal\"]) && [\"yes\"].includes(String(form[\"seal\"] === '' ? null : (form[\"seal\"] ?? null))) && !Array.isArray(form[\"kind\"]) && [\"full\"].includes(String(form[\"kind\"] === '' ? null : (form[\"kind\"] ?? null)))",
+                        "when": {
+                            "field": "seal",
+                            "values": [
+                                "yes"
+                            ],
+                            "also": [
+                                {
+                                    "field": "kind",
+                                    "values": [
+                                        "full"
+                                    ]
+                                }
+                            ]
+                        },
+                        "default": null,
+                        "label": null,
+                        "name": "seal_number",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": "!Array.isArray(form[\"kind\"]) && [\"full\"].includes(String(form[\"kind\"] === '' ? null : (form[\"kind\"] ?? null)))",
+                        "when": {
+                            "field": "kind",
+                            "values": [
+                                "full"
+                            ]
+                        },
+                        "default": null,
+                        "label": null,
+                        "name": "weight",
+                        "rules": [
+                            "required",
+                            "numeric"
+                        ],
+                        "type": "number",
+                        "decrementLabel": "Verlagen",
+                        "incrementLabel": "Verhogen"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Labels",
+                        "name": "labels",
+                        "rules": [
+                            "nullable",
+                            "array"
+                        ],
+                        "type": "tags"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "code",
+                        "rules": [
+                            "nullable",
+                            "string"
+                        ],
+                        "type": "text",
+                        "uppercase": true
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "note",
+                        "rules": [],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "country",
+                        "rules": [],
+                        "type": "select",
+                        "options": {
+                            "nl": "Netherlands",
+                            "be": "Belgium"
+                        },
+                        "searchPlaceholder": "Zoeken...",
+                        "noResultsLabel": "Geen resultaten",
+                        "choosePlaceholder": "Kies een optie",
+                        "optionOrder": [
+                            "nl",
+                            "be"
+                        ]
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "city",
+                        "rules": [],
+                        "type": "select",
+                        "searchPlaceholder": "Zoeken...",
+                        "noResultsLabel": "Geen resultaten",
+                        "choosePlaceholder": "Kies een optie",
+                        "dependentOptions": {
+                            "field": "country",
+                            "options": {
+                                "nl": [
+                                    {
+                                        "id": "ams",
+                                        "name": "Amsterdam"
+                                    }
+                                ],
+                                "be": [
+                                    {
+                                        "id": "bru",
+                                        "name": "Brussels"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "photo",
+                        "rules": [
+                            "mimetypes:image/png"
+                        ],
+                        "type": "file",
+                        "accept": [
+                            "image/png"
+                        ],
+                        "removeFlag": "remove_photo"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "lots",
+                        "rules": [
+                            "array"
+                        ],
+                        "type": "repeater",
+                        "fields": [
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": null,
+                                "name": "kind",
+                                "rules": [],
+                                "type": "text"
+                            },
+                            {
+                                "condition": "!Array.isArray(form[\"kind\"]) && [\"full\"].includes(String(form[\"kind\"] === '' ? null : (form[\"kind\"] ?? null)))",
+                                "when": {
+                                    "field": "kind",
+                                    "values": [
+                                        "full"
+                                    ]
+                                },
+                                "default": null,
+                                "label": null,
+                                "name": "weight",
+                                "rules": [
+                                    "required"
+                                ],
+                                "type": "text"
+                            }
+                        ]
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": null,
+                        "rules": [],
+                        "type": "section",
+                        "fields": [
+                            {
+                                "condition": null,
+                                "default": null,
+                                "label": null,
+                                "name": "in_section",
+                                "rules": [
+                                    "required"
+                                ],
+                                "type": "text"
+                            }
+                        ]
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "hint",
+                        "rules": [],
+                        "type": "display",
+                        "content": "Weigh full barrels"
+                    }
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Extra",
+                "name": "extra",
+                "rules": [],
+                "type": "checkbox",
+                "value": "1",
+                "falseValue": "0"
+            },
+            {
+                "condition": "!Array.isArray(form[\"extra\"]) && [\"true\",\"1\"].includes(String(form[\"extra\"] === '' ? null : (form[\"extra\"] ?? null)))",
+                "when": {
+                    "field": "extra",
+                    "values": [
+                        "true",
+                        "1"
+                    ]
+                },
+                "default": null,
+                "label": null,
+                "name": "extras",
+                "rules": [
+                    "array"
+                ],
+                "type": "repeater",
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "name",
+                        "rules": [
+                            "required"
+                        ],
+                        "type": "text"
+                    }
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "plain",
+                "rules": [
+                    "array"
+                ],
+                "type": "repeater",
+                "fields": []
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": {
+            "wrapper": "space-y-2",
+            "label": "font-bold"
+        },
+        "locale": "nl",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
     }
 }

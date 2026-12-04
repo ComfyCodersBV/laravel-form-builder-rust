@@ -16,6 +16,8 @@ use TranquilTools\FormBuilder\Fields\Date;
 use TranquilTools\FormBuilder\Fields\DateTime;
 use TranquilTools\FormBuilder\Fields\Display;
 use TranquilTools\FormBuilder\Fields\Email;
+use TranquilTools\FormBuilder\Fields\File;
+use TranquilTools\FormBuilder\Fields\Files;
 use TranquilTools\FormBuilder\Fields\Hidden;
 use TranquilTools\FormBuilder\Fields\KeyValue;
 use TranquilTools\FormBuilder\Fields\Money;
@@ -23,6 +25,7 @@ use TranquilTools\FormBuilder\Fields\Number;
 use TranquilTools\FormBuilder\Fields\Password;
 use TranquilTools\FormBuilder\Fields\Radio;
 use TranquilTools\FormBuilder\Fields\Radios;
+use TranquilTools\FormBuilder\Fields\Repeater;
 use TranquilTools\FormBuilder\Fields\Section;
 use TranquilTools\FormBuilder\Fields\Select;
 use TranquilTools\FormBuilder\Fields\Step;
@@ -710,6 +713,84 @@ function stepsForm(): FormConfig
         ->fillFromQuery();
 }
 
+function filesForm(): FormConfig
+{
+    return FormConfig::make([
+        File::make('avatar')
+            ->label('Avatar')
+            ->accept('image/png', 'image/jpeg')
+            ->current('https://cdn.test/avatars/jane.jpg?v=2')
+            ->preview(false)
+            ->removable(),
+        File::make('contract')->current('/files/a.pdf', 'Contract.pdf')->multiple()->rules(['nullable', 'file', 'max:2048']),
+        File::make('unsafe')->current('javascript:alert(1)'),
+        File::make('image_data')->current('DATA:IMAGE/png;base64,AAAA'),
+        File::make('cleared')->current('/files/b.pdf')->current(null),
+        Files::make('attachments')
+            ->label('Attachments')
+            ->current([
+                ['key' => 0, 'name' => 'offerte.pdf', 'size' => 81234, 'url' => 'https://cdn.test/files/offerte.pdf'],
+                ['key' => 'logo', 'url' => 'https://cdn.test/files/logo.png?v=3'],
+                ['name' => 'script.pdf', 'url' => 'javascript:alert(1)'],
+                ['url' => 'data:image/png;base64,AAAA'],
+                ['size' => 12],
+            ])
+            ->removable()
+            ->rules(['nullable', 'array', 'max:3'])
+            ->fileRules(['file', 'max:10'], 'mimes:pdf|extensions:pdf'),
+        Files::make('photos')->current('/files/b.jpg')->removable(true, 'drop_photos')->accept(['image/*']),
+        Files::make('none')->current([])->fileRules('image'),
+        Files::make('switched')->current([['key' => 'a', 'name' => 'a.pdf']])->current('/files/c.pdf'),
+    ]);
+}
+
+function repeaterForm(): FormConfig
+{
+    return FormConfig::make([
+        Text::make('title')->label('Title')->required(),
+        Repeater::make('barrels')
+            ->label('Barrels')
+            ->addActionLabel('Add barrel')
+            ->itemLabel('Barrel')
+            ->table()
+            ->inline(false)
+            ->min(1)
+            ->max(3)
+            ->addable(false)
+            ->deletable()
+            ->reorderable()
+            ->rules(['required', 'max:3'])
+            ->fields([
+                Text::make('kind')->label('Kind')->rules(['required'])->columnWidth('8rem'),
+                Text::make('seal')->if('kind', 'full'),
+                Text::make('seal_number')->if('seal', 'yes')->rules(['required']),
+                Number::make('weight')->if('kind', 'full')->rules(['required', 'numeric']),
+                Tags::make('labels')->label('Labels'),
+                Text::make('code')->uppercase()->rules(['nullable', 'string']),
+                Text::make('note'),
+                Select::make('country')->options(['nl' => 'Netherlands', 'be' => 'Belgium']),
+                Select::make('city')->optionsFor('country', [
+                    'nl' => ['ams' => 'Amsterdam'],
+                    'be' => ['bru' => 'Brussels'],
+                ]),
+                File::make('photo')->removable()->accept('image/png'),
+                Repeater::make('lots')->fields([
+                    Text::make('kind'),
+                    Text::make('weight')->if('kind', 'full')->rules(['required']),
+                ]),
+                Section::make()->fields([
+                    Text::make('in_section')->required(),
+                ]),
+                Display::make('hint')->content('Weigh full barrels'),
+            ]),
+        Checkbox::make('extra')->label('Extra'),
+        Repeater::make('extras')->if('extra', true)->fields([
+            Text::make('name')->required(),
+        ]),
+        Repeater::make('plain'),
+    ]);
+}
+
 function validationForm(string $scenario): FormConfig
 {
     return match ($scenario) {
@@ -726,6 +807,8 @@ function validationForm(string $scenario): FormConfig
         'content', 'themed_content' => contentForm(),
         'sections', 'themed_sections' => sectionsForm(),
         'steps' => stepsForm(),
+        'files' => filesForm(),
+        'repeater', 'themed_repeater' => repeaterForm(),
     };
 }
 
@@ -763,6 +846,8 @@ function scenarioForm(string $scenario): array
         'content', 'themed_content' => contentForm()->jsonSerialize(),
         'sections', 'themed_sections' => sectionsForm()->jsonSerialize(),
         'steps' => stepsForm()->jsonSerialize(),
+        'files' => filesForm()->jsonSerialize(),
+        'repeater', 'themed_repeater' => repeaterForm()->jsonSerialize(),
     };
 }
 

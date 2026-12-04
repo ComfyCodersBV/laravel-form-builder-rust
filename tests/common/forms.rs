@@ -1,9 +1,10 @@
 use laravel::time::civil::date;
 use serde_json::{Value, json};
 use tranquil_tools_form_builder::{
-    Checkbox, Checkboxes, Color, Date, DateTime, DisabledDate, Display, Email, FormConfig,
-    FormField, Hidden, KeyValue, MarkedDate, Money, Number, Password, Radio, Radios, Section,
-    Select, Step, Tags, Text, Textarea, Time, Toggle, Translatable, Wysiwyg,
+    Checkbox, Checkboxes, Color, CurrentFile, Date, DateTime, DisabledDate, Display, Email, File,
+    Files, FormConfig, FormField, Hidden, KeyValue, MarkedDate, Money, Number, Password, Radio,
+    Radios, Repeater, Section, Select, Step, Tags, Text, Textarea, Time, Toggle, Translatable,
+    Wysiwyg,
 };
 
 pub fn scenario(name: &str) -> Option<FormConfig> {
@@ -19,6 +20,8 @@ pub fn scenario(name: &str) -> Option<FormConfig> {
         "content" => content(),
         "sections" => sections(),
         "steps" => steps(),
+        "files" => files(),
+        "repeater" => repeater(),
         "get_query" => query_form("get", None),
         "get_query_opted_out" => query_form("GET", Some(false)),
         "post_query_ignored" => query_form("POST", None),
@@ -818,4 +821,139 @@ pub fn steps() -> FormConfig {
         .validate_steps(true)
         .step_param("step")
         .fill_from_query(true)
+}
+
+pub fn files() -> FormConfig {
+    FormConfig::make([
+        FormField::from(
+            File::make("avatar")
+                .label("Avatar")
+                .accept(["image/png", "image/jpeg"])
+                .current("https://cdn.test/avatars/jane.jpg?v=2")
+                .preview(false)
+                .removable(true),
+        ),
+        File::make("contract")
+            .current_as("/files/a.pdf", "Contract.pdf")
+            .multiple(true)
+            .rules(["nullable", "file", "max:2048"])
+            .into(),
+        File::make("unsafe").current("javascript:alert(1)").into(),
+        File::make("image_data")
+            .current("DATA:IMAGE/png;base64,AAAA")
+            .into(),
+        File::make("cleared")
+            .current("/files/b.pdf")
+            .current("")
+            .into(),
+        Files::make("attachments")
+            .label("Attachments")
+            .current_files([
+                CurrentFile::new()
+                    .key(0)
+                    .name("offerte.pdf")
+                    .size(81234)
+                    .url("https://cdn.test/files/offerte.pdf"),
+                CurrentFile::new()
+                    .key("logo")
+                    .url("https://cdn.test/files/logo.png?v=3"),
+                CurrentFile::new()
+                    .name("script.pdf")
+                    .url("javascript:alert(1)"),
+                CurrentFile::new().url("data:image/png;base64,AAAA"),
+                CurrentFile::new().size(12),
+            ])
+            .removable(true)
+            .rules(["nullable", "array", "max:3"])
+            .file_rules(["file", "max:10", "mimes:pdf|extensions:pdf"])
+            .into(),
+        Files::make("photos")
+            .current("/files/b.jpg")
+            .remove_flag("drop_photos")
+            .accept(["image/*"])
+            .into(),
+        Files::make("none")
+            .current_files([])
+            .file_rules(["image"])
+            .into(),
+        Files::make("switched")
+            .current_files([CurrentFile::new().key("a").name("a.pdf")])
+            .current("/files/c.pdf")
+            .into(),
+    ])
+}
+
+pub fn repeater() -> FormConfig {
+    FormConfig::new()
+        .field(Text::make("title").label("Title").required(true))
+        .field(
+            Repeater::make("barrels")
+                .label("Barrels")
+                .add_action_label("Add barrel")
+                .item_label("Barrel")
+                .table(true)
+                .inline(false)
+                .min(1)
+                .max(3)
+                .addable(false)
+                .deletable(true)
+                .reorderable(true)
+                .rules(["required", "max:3"])
+                .fields([
+                    FormField::from(
+                        Text::make("kind")
+                            .label("Kind")
+                            .rules(["required"])
+                            .column_width("8rem"),
+                    ),
+                    Text::make("seal").when("kind", "full").into(),
+                    Text::make("seal_number")
+                        .when("seal", "yes")
+                        .rules(["required"])
+                        .into(),
+                    Number::make("weight")
+                        .when("kind", "full")
+                        .rules(["required", "numeric"])
+                        .into(),
+                    Tags::make("labels").label("Labels").into(),
+                    Text::make("code")
+                        .uppercase(true)
+                        .rules(["nullable", "string"])
+                        .into(),
+                    Text::make("note").into(),
+                    Select::make("country")
+                        .options(json!({ "nl": "Netherlands", "be": "Belgium" }))
+                        .into(),
+                    Select::make("city")
+                        .options_for(
+                            "country",
+                            json!({ "nl": { "ams": "Amsterdam" }, "be": { "bru": "Brussels" } }),
+                        )
+                        .into(),
+                    File::make("photo")
+                        .removable(true)
+                        .accept(["image/png"])
+                        .into(),
+                    Repeater::make("lots")
+                        .fields([
+                            FormField::from(Text::make("kind")),
+                            Text::make("weight")
+                                .when("kind", "full")
+                                .rules(["required"])
+                                .into(),
+                        ])
+                        .into(),
+                    Section::make("")
+                        .field(Text::make("in_section").required(true))
+                        .into(),
+                    Display::make("hint").content("Weigh full barrels").into(),
+                ]),
+        )
+        .field(Checkbox::make("extra").label("Extra"))
+        .field(
+            Repeater::make("extras")
+                .when("extra", true)
+                .field(Text::make("name").required(true)),
+        )
+        .field(Repeater::make("plain"))
 }

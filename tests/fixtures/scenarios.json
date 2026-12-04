@@ -24,5 +24,8 @@
     "sections": "",
     "themed_sections": "",
     "steps": "step=who&name=Ada&nights=2&unknown=x",
-    "booking": "step=who"
+    "booking": "step=who",
+    "files": "",
+    "repeater": "",
+    "themed_repeater": ""
 }
