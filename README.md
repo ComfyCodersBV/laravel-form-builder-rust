@@ -12,7 +12,7 @@ cargo add tranquil-tools-form-builder
 
 Your application enables the database driver of `laravel-rust`, so no feature is needed there. Only to build the crate on its own, add one: `cargo add tranquil-tools-form-builder --features sqlite`, or `mysql` or `postgres`.
 
-The crate supports `laravel-rust` 0.1.4 and later 0.1 releases.
+The crate depends on `laravel-rust` 0.1.5 exactly.
 
 Register the provider. Its options replace the `form-builder` config of the PHP package:
 
