@@ -2913,6 +2913,73 @@
                 "clearable": true,
                 "noResultsLabel": "No results",
                 "choosePlaceholder": "Choose an option"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "grade",
+                "rules": [],
+                "type": "select",
+                "searchPlaceholder": "Search...",
+                "noResultsLabel": "No results",
+                "choosePlaceholder": "Choose an option",
+                "dependentOptions": {
+                    "field": "metal",
+                    "options": {
+                        "rows": [
+                            {
+                                "value": "gold",
+                                "label": "Gold"
+                            },
+                            {
+                                "value": "silver",
+                                "label": "Silver",
+                                "disabled": true
+                            }
+                        ],
+                        "keyed": [
+                            {
+                                "id": "7",
+                                "name": "Gold"
+                            },
+                            {
+                                "value": "silver",
+                                "name": "Silver"
+                            },
+                            {
+                                "separator": true
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "alloy",
+                "rules": [],
+                "type": "select",
+                "searchPlaceholder": "Search...",
+                "noResultsLabel": "No results",
+                "choosePlaceholder": "Choose an option",
+                "options": [
+                    {
+                        "id": "7",
+                        "name": "Gold",
+                        "group": "Metals"
+                    },
+                    {
+                        "value": "silver",
+                        "name": "Silver",
+                        "group": "Metals"
+                    },
+                    {
+                        "separator": true,
+                        "group": "Metals"
+                    }
+                ]
             }
         ],
         "formClass": [],
@@ -3078,11 +3145,33 @@
                 "inline": false,
                 "options": [
                     {
+                        "value": false,
                         "label": "Off"
                     },
                     {
                         "value": true,
                         "label": "1"
+                    }
+                ]
+            },
+            {
+                "type": "radios",
+                "name": "seat",
+                "label": null,
+                "inline": false,
+                "options": [
+                    {
+                        "value": "window",
+                        "label": "Window"
+                    },
+                    {
+                        "value": "aisle",
+                        "label": "Aisle"
+                    },
+                    {
+                        "value": "wing",
+                        "label": "Wing",
+                        "disabled": true
                     }
                 ]
             },
@@ -3689,6 +3778,73 @@
                 "clearable": true,
                 "noResultsLabel": "Geen resultaten",
                 "choosePlaceholder": "Kies een optie"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "grade",
+                "rules": [],
+                "type": "select",
+                "searchPlaceholder": "Zoeken...",
+                "noResultsLabel": "Geen resultaten",
+                "choosePlaceholder": "Kies een optie",
+                "dependentOptions": {
+                    "field": "metal",
+                    "options": {
+                        "rows": [
+                            {
+                                "value": "gold",
+                                "label": "Gold"
+                            },
+                            {
+                                "value": "silver",
+                                "label": "Silver",
+                                "disabled": true
+                            }
+                        ],
+                        "keyed": [
+                            {
+                                "id": "7",
+                                "name": "Gold"
+                            },
+                            {
+                                "value": "silver",
+                                "name": "Silver"
+                            },
+                            {
+                                "separator": true
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "alloy",
+                "rules": [],
+                "type": "select",
+                "searchPlaceholder": "Zoeken...",
+                "noResultsLabel": "Geen resultaten",
+                "choosePlaceholder": "Kies een optie",
+                "options": [
+                    {
+                        "id": "7",
+                        "name": "Gold",
+                        "group": "Metals"
+                    },
+                    {
+                        "value": "silver",
+                        "name": "Silver",
+                        "group": "Metals"
+                    },
+                    {
+                        "separator": true,
+                        "group": "Metals"
+                    }
+                ]
             }
         ],
         "formClass": [],
@@ -3856,11 +4012,33 @@
                 "inline": false,
                 "options": [
                     {
+                        "value": false,
                         "label": "Off"
                     },
                     {
                         "value": true,
                         "label": "1"
+                    }
+                ]
+            },
+            {
+                "type": "radios",
+                "name": "seat",
+                "label": null,
+                "inline": false,
+                "options": [
+                    {
+                        "value": "window",
+                        "label": "Window"
+                    },
+                    {
+                        "value": "aisle",
+                        "label": "Aisle"
+                    },
+                    {
+                        "value": "wing",
+                        "label": "Wing",
+                        "disabled": true
                     }
                 ]
             },
@@ -4116,7 +4294,7 @@
                 "currency": "EUR",
                 "decimals": 4,
                 "min": 0,
-                "max": 123
+                "max": 12345
             },
             {
                 "condition": null,
@@ -4146,6 +4324,65 @@
                 "currency": "EUR",
                 "decimals": 2,
                 "locale": ""
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "late_yen",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "JPY",
+                "decimals": 0,
+                "max": 5
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "inward_cents",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "EUR",
+                "decimals": 2,
+                "min": 29,
+                "max": 100
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "inward_yen",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "JPY",
+                "decimals": 0,
+                "min": 6,
+                "max": 19
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "odd_locale",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "EUR",
+                "decimals": 2,
+                "locale": "xx",
+                "max": 100000
             },
             {
                 "condition": null,
@@ -4690,7 +4927,7 @@
                 "currency": "EUR",
                 "decimals": 4,
                 "min": 0,
-                "max": 123
+                "max": 12345
             },
             {
                 "condition": null,
@@ -4720,6 +4957,65 @@
                 "currency": "GBP",
                 "decimals": 2,
                 "locale": ""
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "late_yen",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "JPY",
+                "decimals": 0,
+                "max": 5
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "inward_cents",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "GBP",
+                "decimals": 2,
+                "min": 29,
+                "max": 100
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "inward_yen",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "JPY",
+                "decimals": 0,
+                "min": 6,
+                "max": 19
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "odd_locale",
+                "rules": [
+                    "nullable",
+                    "integer"
+                ],
+                "type": "money",
+                "currency": "GBP",
+                "decimals": 2,
+                "locale": "xx",
+                "max": 100000
             },
             {
                 "condition": null,

@@ -488,6 +488,27 @@ pub fn selects() -> FormConfig {
             .clearable(true)
             .option_code("number")
             .option_code(""),
+        Select::make("grade").options_for(
+            "metal",
+            json!({
+                "rows": [
+                    { "value": "gold", "label": "Gold" },
+                    { "value": "silver", "label": "Silver", "disabled": true },
+                ],
+                "keyed": {
+                    "7": { "name": "Gold" },
+                    "8": { "value": "silver", "name": "Silver" },
+                    "break": { "separator": true },
+                },
+            }),
+        ),
+        Select::make("alloy").option_groups(json!({
+            "Metals": {
+                "7": { "name": "Gold" },
+                "8": { "value": "silver", "name": "Silver" },
+                "break": { "separator": true },
+            },
+        })),
     ])
 }
 
@@ -575,6 +596,24 @@ pub fn choices() -> FormConfig {
         ),
         FormField::from(Radio::make("flag").value(false).label("Off")),
         FormField::from(Radio::make("flag").value(true).inline(false)),
+        FormField::from(
+            Radio::make("seat")
+                .value("window")
+                .label("Window")
+                .attributes([("disabled", false)]),
+        ),
+        FormField::from(
+            Radio::make("seat")
+                .value("aisle")
+                .label("Aisle")
+                .attributes([("disabled", 0)]),
+        ),
+        FormField::from(
+            Radio::make("seat")
+                .value("wing")
+                .label("Wing")
+                .attributes([("disabled", "yes")]),
+        ),
         FormField::from(
             Checkboxes::make("perms")
                 .label("Permissions")
@@ -676,6 +715,15 @@ pub fn content() -> FormConfig {
                 .max_value(5),
         ),
         FormField::from(Money::make("blank_locale").locale("nl").locale("")),
+        FormField::from(Money::make("late_yen").max_value(5).currency("JPY")),
+        FormField::from(Money::make("inward_cents").min_value(0.29).max_value(1.005)),
+        FormField::from(
+            Money::make("inward_yen")
+                .currency("JPY")
+                .min_value(5.5)
+                .max_value(19.99),
+        ),
+        FormField::from(Money::make("odd_locale").locale("xx").max_value(1000)),
         FormField::from(Checkbox::make("translated").label("Translated")),
         FormField::from(
             Translatable::make("title")

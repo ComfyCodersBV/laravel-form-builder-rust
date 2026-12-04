@@ -2,6 +2,15 @@
 
 All notable changes to `tranquil-tools-form-builder` will be documented in this file.
 
+## 0.1.3 - 2026-12-04
+* `options_for` reads the value of an option row the same way as a disabled option: the `option_value` column, then `value`, then the key of a row in a map, as PHP 1.26.9 does. Before this the `DependentOption` rule only read the `option_value` column, so rows that carry their value under `value` were refused for every choice.
+* A row in a map without a value in `option_groups` or `options_for` sends its key under the `option_value` column, so the frontend can select it, as PHP 1.26.9 does. Separator rows, rows in a list and plain options in a map are unchanged.
+* Separate radios grouped into one keep a radio with `value(false)`, and mark a radio disabled only when its `disabled` value is truthy, as PHP 1.26.9 does. Before this the `false` value was dropped and `"disabled": false` gave a disabled option.
+* `Money::min_value` and `Money::max_value` keep the amount in major units and convert it to minor units when the rule and the schema are built, as PHP 1.26.10 does. Before this `max_value(5).currency("JPY")` allowed 500 yen instead of 5.
+* A money bound between two minor units rounds inwards: up for the minimum, down for the maximum, after rounding to 6 decimals, as PHP 1.26.10 does. Before this `currency("JPY").max_value(5.5)` allowed 6 yen.
+* `MoneyBounds` checks every amount the `integer` rule accepts, as PHP 1.26.10 does. Before this an amount with surrounding whitespace, a plus sign, a whole float or `true` skipped the bounds check and passed validation.
+* The parity fixture comes from PHP 1.26.10.
+
 ## 0.1.2 - 2026-12-04
 * The README links to the docs on docs.comfycoders.nl.
 * The README says that the crate depends on `laravel-rust` 0.1.5 exactly, as its `Cargo.toml` pins it, instead of 0.1.4 and later.

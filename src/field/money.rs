@@ -9,6 +9,8 @@ use crate::rule::FieldRule;
 const MAX_DECIMALS: u32 = 4;
 const LOWEST_WHOLE_FLOAT: f64 = -9_223_372_036_854_775_808.0;
 const PAST_HIGHEST_WHOLE_FLOAT: f64 = 9_223_372_036_854_775_808.0;
+const MICRO_UNITS_PER_UNIT: f64 = 1_000_000.0;
+const LARGEST_EXACT_FLOAT_INTEGER: f64 = 9_007_199_254_740_992.0;
 
 const ZERO_DECIMAL_CURRENCIES: [&str; 17] = [
     "BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG", "RWF", "UGX", "UYI", "VND",
@@ -22,14 +24,14 @@ pub(crate) struct MoneyOptions {
     currency: Option<String>,
     locale: Option<String>,
     decimals: Option<u32>,
-    min: Option<Amount>,
-    max: Option<Amount>,
+    min: Option<f64>,
+    max: Option<f64>,
 }
 
 #[derive(Debug, Clone, Copy)]
-struct Amount {
-    major_units: f64,
-    decimals: Option<u32>,
+enum Bound {
+    Minimum,
+    Maximum,
 }
 
 impl Field<kind::Money> {
@@ -58,13 +60,13 @@ impl Field<kind::Money> {
     pub fn min_value(self, amount: impl Into<NumberValue>) -> Self {
         let amount = amount.into();
 
-        self.with_money(|money| money.min = Some(money.amount(amount)))
+        self.with_money(|money| money.min = Some(major_units(amount)))
     }
 
     pub fn max_value(self, amount: impl Into<NumberValue>) -> Self {
         let amount = amount.into();
 
-        self.with_money(|money| money.max = Some(money.amount(amount)))
+        self.with_money(|money| money.max = Some(major_units(amount)))
     }
 
     pub fn unsigned(self) -> Self {
@@ -81,18 +83,6 @@ impl Field<kind::Money> {
 }
 
 impl MoneyOptions {
-    fn amount(&self, amount: NumberValue) -> Amount {
-        let major_units = match amount {
-            NumberValue::Integer(integer) => integer as f64,
-            NumberValue::Float(float) => float,
-        };
-
-        Amount {
-            major_units,
-            decimals: self.known_decimals(),
-        }
-    }
-
     fn known_decimals(&self) -> Option<u32> {
         if self.decimals.is_some() {
             return self.decimals;
@@ -112,32 +102,45 @@ impl MoneyOptions {
             .unwrap_or_else(|| currency_decimals(settings.money_currency()))
     }
 
-    fn exact_minor_units(
-        amount: Option<Amount>,
+    fn bound_in_minor_units(
+        &self,
+        bound: Bound,
         settings: &FormSettings,
     ) -> Result<Option<i64>, String> {
+        let amount = match bound {
+            Bound::Minimum => self.min,
+            Bound::Maximum => self.max,
+        };
         let Some(amount) = amount else {
             return Ok(None);
         };
 
-        let decimals = amount
-            .decimals
-            .unwrap_or_else(|| currency_decimals(settings.money_currency()));
+        let scaled = amount * 10f64.powi(self.decimals(settings) as i32);
+        let micro_units = scaled * MICRO_UNITS_PER_UNIT;
+        let exact = if micro_units.abs() < LARGEST_EXACT_FLOAT_INTEGER {
+            micro_units.round() / MICRO_UNITS_PER_UNIT
+        } else {
+            scaled
+        };
+        let inwards = match bound {
+            Bound::Minimum => exact.ceil(),
+            Bound::Maximum => exact.floor(),
+        };
 
-        whole_number(amount.major_units * 10f64.powi(decimals as i32)).map(Some)
+        whole_number(inwards).map(Some)
     }
 
-    fn minor_units(amount: Option<Amount>, settings: &FormSettings) -> Option<i64> {
-        Self::exact_minor_units(amount, settings).ok().flatten()
+    fn minor_units(&self, bound: Bound, settings: &FormSettings) -> Option<i64> {
+        self.bound_in_minor_units(bound, settings).ok().flatten()
     }
 
     pub(crate) fn problem(&self, name: &str, settings: &FormSettings) -> Option<String> {
-        [("minimum", self.min), ("maximum", self.max)]
+        [("minimum", Bound::Minimum), ("maximum", Bound::Maximum)]
             .into_iter()
-            .find_map(|(bound, amount)| {
-                Self::exact_minor_units(amount, settings)
+            .find_map(|(label, bound)| {
+                self.bound_in_minor_units(bound, settings)
                     .err()
-                    .map(|problem| format!("the {bound} of money field \"{name}\": {problem}"))
+                    .map(|problem| format!("the {label} of money field \"{name}\": {problem}"))
             })
     }
 
@@ -161,8 +164,8 @@ impl MoneyOptions {
     }
 
     pub(crate) fn bounds_rule(&self, settings: &FormSettings) -> Option<MoneyBounds> {
-        let min = Self::minor_units(self.min, settings);
-        let max = Self::minor_units(self.max, settings);
+        let min = self.minor_units(Bound::Minimum, settings);
+        let max = self.minor_units(Bound::Maximum, settings);
 
         if min.is_none() && max.is_none() {
             return None;
@@ -189,8 +192,8 @@ impl MoneyOptions {
             schema.insert("locale".to_owned(), Value::String(locale.clone()));
         }
 
-        for (key, amount) in [("min", self.min), ("max", self.max)] {
-            if let Some(minor_units) = Self::minor_units(amount, settings) {
+        for (key, bound) in [("min", Bound::Minimum), ("max", Bound::Maximum)] {
+            if let Some(minor_units) = self.minor_units(bound, settings) {
                 schema.insert(key.to_owned(), minor_units.into());
             }
         }
@@ -209,6 +212,13 @@ pub(crate) fn normalize_money(value: Value) -> Result<Value, String> {
             None => Ok(Value::String(text)),
         },
         other => Ok(other),
+    }
+}
+
+fn major_units(amount: NumberValue) -> f64 {
+    match amount {
+        NumberValue::Integer(integer) => integer as f64,
+        NumberValue::Float(float) => float,
     }
 }
 

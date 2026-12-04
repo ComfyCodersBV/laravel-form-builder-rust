@@ -1,7 +1,8 @@
 use laravel::validation::ValidationError;
 use serde_json::{Map, Value, json};
 use tranquil_tools_form_builder::{
-    DependentOption, Error, FieldRule, FormConfig, FormField, FormSettings, Select, Tags, Text,
+    DependentOption, Error, FieldRule, FormConfig, FormField, FormSettings, Radio, Select, Tags,
+    Text,
 };
 
 fn problem(form: FormConfig) -> String {
@@ -156,5 +157,142 @@ async fn a_hidden_tags_field_with_a_label_is_left_out() {
     assert_eq!(
         validate(&form, json!({ "action": "rebook", "cc": "nope" })).await,
         Err(json!({ "cc.0": ["The CC field must be a valid email address."] }))
+    );
+}
+
+fn grouped_options(form: &FormConfig) -> Value {
+    form.props(&FormSettings::default(), "").unwrap()["fields"][0]["options"].clone()
+}
+
+#[test]
+fn an_individual_radio_keeps_a_false_value() {
+    let form = FormConfig::make([
+        Radio::make("member").value(true).label("Yes"),
+        Radio::make("member").value(false).label("No"),
+    ]);
+
+    assert_eq!(
+        grouped_options(&form),
+        json!([
+            { "value": true, "label": "Yes" },
+            { "value": false, "label": "No" },
+        ])
+    );
+}
+
+#[test]
+fn an_individual_radio_is_disabled_only_by_a_truthy_disabled_value() {
+    let form = FormConfig::make([
+        Radio::make("plan")
+            .value("a")
+            .label("A")
+            .attributes([("disabled", false)]),
+        Radio::make("plan")
+            .value("b")
+            .label("B")
+            .attributes([("disabled", true)]),
+    ]);
+
+    assert_eq!(
+        grouped_options(&form),
+        json!([
+            { "value": "a", "label": "A" },
+            { "value": "b", "label": "B", "disabled": true },
+        ])
+    );
+}
+
+#[test]
+fn an_individual_radio_leaves_out_a_null_value() {
+    let form = FormConfig::make([Radio::make("plan").value(Value::Null).label("None")]);
+
+    assert_eq!(grouped_options(&form), json!([{ "label": "None" }]));
+}
+
+fn select_schema(select: Select) -> Value {
+    FormConfig::make([select])
+        .props(&FormSettings::default(), "")
+        .unwrap()["fields"][0]
+        .clone()
+}
+
+#[laravel::test]
+async fn dependent_option_rows_may_carry_their_value_under_value() {
+    let form = FormConfig::make([Select::make("plan").options_for(
+        "member",
+        json!({ "yes": [
+            { "value": "gold", "label": "Gold" },
+            { "value": "silver", "label": "Silver", "disabled": true },
+        ] }),
+    )]);
+
+    assert_eq!(
+        validate(&form, json!({ "member": "yes", "plan": "gold" })).await,
+        Ok(json!({ "plan": "gold" }))
+    );
+    assert!(
+        validate(&form, json!({ "member": "yes", "plan": "silver" }))
+            .await
+            .is_err()
+    );
+}
+
+#[laravel::test]
+async fn a_keyed_dependent_option_row_without_a_value_is_chosen_by_its_key() {
+    let options = json!({ "yes": { "7": { "name": "Gold" } } });
+    let form = FormConfig::make([Select::make("plan").options_for("member", &options)]);
+
+    assert_eq!(
+        validate(&form, json!({ "member": "yes", "plan": "7" })).await,
+        Ok(json!({ "plan": "7" }))
+    );
+    assert_eq!(
+        select_schema(Select::make("plan").options_for("member", &options))["dependentOptions"]["options"]
+            ["yes"],
+        json!([{ "id": "7", "name": "Gold" }])
+    );
+}
+
+#[test]
+fn a_keyed_dependent_option_row_without_a_value_sends_its_key() {
+    let schema = select_schema(Select::make("plan").options_for(
+        "member",
+        json!({ "yes": {
+            "7": { "name": "Gold" },
+            "8": { "value": "silver", "name": "Silver" },
+            "break": { "separator": true },
+        } }),
+    ));
+    let rows = &schema["dependentOptions"]["options"]["yes"];
+
+    assert_eq!(
+        serde_json::to_string(rows).unwrap(),
+        r#"[{"id":"7","name":"Gold"},{"value":"silver","name":"Silver"},{"separator":true}]"#
+    );
+}
+
+#[test]
+fn keyed_plain_option_rows_stay_the_map_the_frontend_reads() {
+    let schema = select_schema(Select::make("plan").options(json!({
+        "7": { "name": "Gold" },
+        "3": { "name": "Silver" },
+    })));
+
+    assert_eq!(
+        schema["options"],
+        json!({ "7": { "name": "Gold" }, "3": { "name": "Silver" } })
+    );
+    assert_eq!(schema["optionOrder"], json!(["7", "3"]));
+}
+
+#[test]
+fn a_keyed_grouped_option_row_without_a_value_sends_its_key() {
+    let schema = select_schema(Select::make("plan").option_groups(json!({
+        "Metals": { "7": { "name": "Gold" } },
+    })));
+
+    assert_eq!(
+        serde_json::to_string(&schema["options"]).unwrap(),
+        r#"[{"id":"7","name":"Gold","group":"Metals"}]"#
     );
 }
