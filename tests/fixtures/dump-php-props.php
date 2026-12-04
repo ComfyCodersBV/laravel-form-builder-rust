@@ -4,16 +4,20 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
+use Illuminate\Http\Client\Request as SentRequest;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\HtmlString;
 use Illuminate\Validation\ValidationException;
 use Orchestra\Testbench\Foundation\Application;
 use TranquilTools\FormBuilder\AbstractForm;
+use TranquilTools\FormBuilder\Fields\Button;
 use TranquilTools\FormBuilder\Fields\Checkbox;
 use TranquilTools\FormBuilder\Fields\Checkboxes;
 use TranquilTools\FormBuilder\Fields\Color;
 use TranquilTools\FormBuilder\Fields\Date;
 use TranquilTools\FormBuilder\Fields\DateTime;
+use TranquilTools\FormBuilder\Fields\DeleteButton;
 use TranquilTools\FormBuilder\Fields\Display;
 use TranquilTools\FormBuilder\Fields\Email;
 use TranquilTools\FormBuilder\Fields\File;
@@ -25,10 +29,12 @@ use TranquilTools\FormBuilder\Fields\Number;
 use TranquilTools\FormBuilder\Fields\Password;
 use TranquilTools\FormBuilder\Fields\Radio;
 use TranquilTools\FormBuilder\Fields\Radios;
+use TranquilTools\FormBuilder\Fields\Recaptcha;
 use TranquilTools\FormBuilder\Fields\Repeater;
 use TranquilTools\FormBuilder\Fields\Section;
 use TranquilTools\FormBuilder\Fields\Select;
 use TranquilTools\FormBuilder\Fields\Step;
+use TranquilTools\FormBuilder\Fields\Submit;
 use TranquilTools\FormBuilder\Fields\Tags;
 use TranquilTools\FormBuilder\Fields\Text;
 use TranquilTools\FormBuilder\Fields\Textarea;
@@ -876,6 +882,83 @@ function looseRowsForm(): FormConfig
     ]);
 }
 
+function buttonsForm(): FormConfig
+{
+    return FormConfig::make([
+        Text::make('kind'),
+        Button::make()->label('Do it')->variant('secondary'),
+        Button::make('archive')
+            ->label('Archive')
+            ->icon('archive')
+            ->confirmTitle('Sure?')
+            ->confirmMessage('No undo')
+            ->deleteUrl('/items/1')
+            ->ariaLabel('Archive item'),
+        Button::make('make_rows')
+            ->label('Rows')
+            ->emit('make-rows')
+            ->labelExpression("form.kind + ' rows'")
+            ->disabledIf('!form.kind')
+            ->if('kind', 'rows')
+            ->attributes(['variant' => 'ghost', 'data-test' => 'rows']),
+        Button::make('confirm')
+            ->required()
+            ->label(new HtmlString('<b>Confirm</b>'))
+            ->label('Confirm plain')
+            ->cancelLabel('Back'),
+        Button::make('zero')->variant('0')->cancelLabel('')->confirmTitle('')->icon(''),
+        Submit::make(),
+        Submit::make('publish')->label(new HtmlString('<svg class="icon"></svg> <b>Publish</b>'))->class('ml-auto'),
+        Submit::make('add')->label(new HtmlString('<svg></svg>'))->ariaLabel('Add')->icon('plus'),
+        Submit::make('plain_save')->icon(null),
+        DeleteButton::make(),
+        DeleteButton::make('remove')
+            ->label('Remove')
+            ->deleteUrl('/items/2')
+            ->confirmTitle('Remove it?')
+            ->icon('trash-2')
+            ->variant('destructive')
+            ->disabled(),
+    ]);
+}
+
+function recaptchaForm(): FormConfig
+{
+    return FormConfig::make([
+        Text::make('name')->required(),
+        Recaptcha::make(),
+        Recaptcha::make('captcha')
+            ->label('Captcha')
+            ->action('contact')
+            ->minScore(0.7)
+            ->siteKey('own-key')
+            ->required()
+            ->rules(['string'])
+            ->if('name', 'Ada'),
+        Text::make('check')->rules(['nullable', 'recaptcha:,0.95x']),
+        Submit::make(),
+    ]);
+}
+
+function recaptchaAnswer(mixed $token): mixed
+{
+    return match ($token) {
+        'good-submit' => ['success' => true, 'action' => 'submit', 'score' => 0.9],
+        'good-contact' => ['success' => true, 'action' => 'contact', 'score' => 0.9],
+        'low-contact' => ['success' => true, 'action' => 'contact', 'score' => 0.6],
+        'edge' => ['success' => true, 'action' => 'submit', 'score' => 0.5],
+        'high' => ['success' => true, 'action' => 'other', 'score' => 0.99],
+        'string-score' => ['success' => true, 'action' => 'submit', 'score' => '0.9'],
+        'no-score' => ['success' => true, 'action' => 'submit'],
+        'truthy' => ['success' => 1, 'action' => 'submit', 'score' => 1],
+        'no-success' => ['action' => 'submit', 'score' => 0.9],
+        'server-error' => Http::response(['success' => true, 'action' => 'submit', 'score' => 0.9], 500),
+        'not-json' => Http::response('<html>', 200),
+        'offline' => Http::failedConnection(),
+        default => ['success' => false],
+    };
+}
+
 function validationForm(string $scenario): FormConfig
 {
     return match ($scenario) {
@@ -898,6 +981,8 @@ function validationForm(string $scenario): FormConfig
         'rows', 'themed_rows' => rowsForm(),
         'null_files' => nullFilesForm(),
         'loose_rows' => looseRowsForm(),
+        'buttons', 'themed_buttons' => buttonsForm(),
+        'recaptcha' => recaptchaForm(),
     };
 }
 
@@ -913,6 +998,28 @@ function validationResult(FormConfig $form, array $input): array
             'errors' => (object) $exception->errors(),
         ];
     }
+}
+
+function recordedValidationResult(string $scenario, array $input): array
+{
+    if ($scenario !== 'recaptcha') {
+        return validationResult(validationForm($scenario), $input);
+    }
+
+    $before = count(Http::recorded());
+    $result = validationResult(validationForm($scenario), $input);
+
+    return [
+        ...$result,
+        'sent' => array_map(
+            function (array $pair): array {
+                parse_str($pair[0]->body(), $form);
+
+                return $form;
+            },
+            array_slice(Http::recorded()->all(), $before),
+        ),
+    ];
 }
 
 function scenarioForm(string $scenario): array
@@ -941,6 +1048,8 @@ function scenarioForm(string $scenario): array
         'rows', 'themed_rows' => rowsForm()->jsonSerialize(),
         'null_files' => nullFilesForm()->jsonSerialize(),
         'loose_rows' => looseRowsForm()->jsonSerialize(),
+        'buttons', 'themed_buttons' => buttonsForm()->jsonSerialize(),
+        'recaptcha', 'themed_recaptcha' => recaptchaForm()->jsonSerialize(),
     };
 }
 
@@ -975,6 +1084,14 @@ function configureScenario(\Illuminate\Foundation\Application $app, string $scen
     $app['config']->set('form-builder.wysiwyg.default-editor', $themed ? 'trix' : 'quill');
     $app['config']->set('form-builder.wysiwyg.editors.trix', $themed ? ['options' => ['toolbar' => false]] : null);
     $app['config']->set('form-builder.wysiwyg.profiles.email', $themed ? ['bold', 'link', 'bold'] : Wysiwyg::DEFAULT_PROFILES['email']);
+    $app['config']->set('form-builder.buttons.submit_icon', $themed ? 'save' : null);
+    $app['config']->set('form-builder.recaptcha', [
+        'site_key' => $themed ? 'themed-site-key' : 'site-key',
+        'secret_key' => 'test-secret',
+        'default_action' => $themed ? 'login' : 'submit',
+        'default_score' => $themed ? 0.3 : 0.5,
+        'enabled' => true,
+    ]);
     $app->setLocale($themed ? 'nl' : 'en');
 }
 
@@ -989,13 +1106,16 @@ foreach ($scenarios as $scenario => $query) {
 
 $validation = [];
 
+Http::preventStrayRequests();
+Http::fake(fn (SentRequest $request) => recaptchaAnswer($request->data()['response'] ?? null));
+
 foreach ($validationScenarios as $scenario => $inputs) {
     configureScenario($app, $scenario);
 
     $validation[$scenario] = [
         'rules' => (object) validationForm($scenario)->getRules(),
         'attributes' => (object) validationForm($scenario)->getAttributes(),
-        'results' => array_map(fn (array $input): array => validationResult(validationForm($scenario), $input), $inputs),
+        'results' => array_map(fn (array $input): array => recordedValidationResult($scenario, $input), $inputs),
     ];
 }
 

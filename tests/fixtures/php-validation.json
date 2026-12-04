@@ -3609,5 +3609,357 @@
                 }
             }
         ]
+    },
+    "buttons": {
+        "rules": {
+            "kind": [],
+            "archive": [],
+            "make_rows": [
+                "exclude_unless:kind,rows"
+            ],
+            "confirm": [
+                "required"
+            ],
+            "zero": [],
+            "publish": [],
+            "add": [],
+            "plain_save": [],
+            "remove": []
+        },
+        "attributes": {},
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "confirm": [
+                        "The confirm field is required."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "kind": "rows",
+                    "archive": "a",
+                    "make_rows": "1",
+                    "confirm": "yes",
+                    "publish": "p",
+                    "remove": "r"
+                }
+            },
+            {
+                "values": {
+                    "kind": "other",
+                    "confirm": "yes",
+                    "zero": 0
+                }
+            }
+        ]
+    },
+    "themed_buttons": {
+        "rules": {
+            "kind": [],
+            "archive": [],
+            "make_rows": [
+                "exclude_unless:kind,rows"
+            ],
+            "confirm": [
+                "required"
+            ],
+            "zero": [],
+            "publish": [],
+            "add": [],
+            "plain_save": [],
+            "remove": []
+        },
+        "attributes": {
+            "archive": "Archive",
+            "make_rows": "Rows",
+            "confirm": "Confirm plain",
+            "publish": "Publish",
+            "remove": "Remove"
+        },
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "confirm": [
+                        "The Confirm plain field is required."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "kind": "rows",
+                    "archive": "a",
+                    "make_rows": "1",
+                    "confirm": "yes",
+                    "publish": "p",
+                    "remove": "r"
+                }
+            },
+            {
+                "values": {
+                    "kind": "other",
+                    "confirm": "yes",
+                    "zero": 0
+                }
+            }
+        ]
+    },
+    "recaptcha": {
+        "rules": {
+            "name": [
+                "required"
+            ],
+            "g-recaptcha-response": [
+                "recaptcha:submit,0.5"
+            ],
+            "captcha": [
+                "exclude_unless:name,Ada",
+                "recaptcha:contact,0.7"
+            ],
+            "check": [
+                "nullable",
+                "recaptcha:,0.95x"
+            ]
+        },
+        "attributes": {},
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "name": [
+                        "The name field is required."
+                    ]
+                },
+                "sent": []
+            },
+            {
+                "values": {
+                    "name": "Ada",
+                    "g-recaptcha-response": "good-submit",
+                    "captcha": "good-contact",
+                    "check": "high"
+                },
+                "sent": [
+                    {
+                        "secret": "test-secret",
+                        "response": "good-submit",
+                        "remoteip": "127.0.0.1"
+                    },
+                    {
+                        "secret": "test-secret",
+                        "response": "good-contact",
+                        "remoteip": "127.0.0.1"
+                    },
+                    {
+                        "secret": "test-secret",
+                        "response": "high",
+                        "remoteip": "127.0.0.1"
+                    }
+                ]
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "g-recaptcha-response": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ],
+                    "captcha": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ],
+                    "check": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ]
+                },
+                "sent": [
+                    {
+                        "secret": "test-secret",
+                        "response": "refused",
+                        "remoteip": "127.0.0.1"
+                    },
+                    {
+                        "secret": "test-secret",
+                        "response": "low-contact",
+                        "remoteip": "127.0.0.1"
+                    },
+                    {
+                        "secret": "test-secret",
+                        "response": "good-submit",
+                        "remoteip": "127.0.0.1"
+                    }
+                ]
+            },
+            {
+                "values": {
+                    "name": "Bob",
+                    "g-recaptcha-response": "edge"
+                },
+                "sent": [
+                    {
+                        "secret": "test-secret",
+                        "response": "edge",
+                        "remoteip": "127.0.0.1"
+                    }
+                ]
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "g-recaptcha-response": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ],
+                    "captcha": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ]
+                },
+                "sent": [
+                    {
+                        "secret": "test-secret",
+                        "response": "no-score",
+                        "remoteip": "127.0.0.1"
+                    },
+                    {
+                        "secret": "test-secret",
+                        "response": "good-submit",
+                        "remoteip": "127.0.0.1"
+                    }
+                ]
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "g-recaptcha-response": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ]
+                },
+                "sent": [
+                    {
+                        "secret": "test-secret",
+                        "response": "server-error",
+                        "remoteip": "127.0.0.1"
+                    }
+                ]
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "g-recaptcha-response": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ]
+                },
+                "sent": [
+                    {
+                        "secret": "test-secret",
+                        "response": "not-json",
+                        "remoteip": "127.0.0.1"
+                    }
+                ]
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "g-recaptcha-response": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ]
+                },
+                "sent": [
+                    {
+                        "secret": "test-secret",
+                        "response": "offline",
+                        "remoteip": "127.0.0.1"
+                    }
+                ]
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "g-recaptcha-response": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ]
+                },
+                "sent": []
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "g-recaptcha-response": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ]
+                },
+                "sent": []
+            },
+            {
+                "values": {
+                    "name": "Bob",
+                    "g-recaptcha-response": "string-score"
+                },
+                "sent": [
+                    {
+                        "secret": "test-secret",
+                        "response": "string-score",
+                        "remoteip": "127.0.0.1"
+                    }
+                ]
+            },
+            {
+                "values": {
+                    "name": "Bob",
+                    "g-recaptcha-response": "truthy"
+                },
+                "sent": [
+                    {
+                        "secret": "test-secret",
+                        "response": "truthy",
+                        "remoteip": "127.0.0.1"
+                    }
+                ]
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "g-recaptcha-response": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ]
+                },
+                "sent": [
+                    {
+                        "secret": "test-secret",
+                        "response": "no-success",
+                        "remoteip": "127.0.0.1"
+                    }
+                ]
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "g-recaptcha-response": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ]
+                },
+                "sent": [
+                    {
+                        "secret": "test-secret",
+                        "response": "123",
+                        "remoteip": "127.0.0.1"
+                    }
+                ]
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "g-recaptcha-response": [
+                        "The reCAPTCHA verification failed. Please try again."
+                    ]
+                },
+                "sent": [
+                    {
+                        "secret": "test-secret",
+                        "response": "1",
+                        "remoteip": "127.0.0.1"
+                    }
+                ]
+            }
+        ]
     }
 }

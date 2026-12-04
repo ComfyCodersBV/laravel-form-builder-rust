@@ -32,5 +32,9 @@
     "rows": "",
     "themed_rows": "",
     "null_files": "",
-    "loose_rows": ""
+    "loose_rows": "",
+    "buttons": "",
+    "themed_buttons": "",
+    "recaptcha": "",
+    "themed_recaptcha": ""
 }

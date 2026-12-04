@@ -7393,5 +7393,458 @@
         "resetOnSuccess": false,
         "submitOnChange": false,
         "validateSteps": false
+    },
+    "buttons": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {},
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "kind",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Do it",
+                "name": null,
+                "rules": [],
+                "type": "button",
+                "variant": "secondary"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Archive",
+                "name": "archive",
+                "rules": [],
+                "type": "button",
+                "cancelLabel": "Cancel",
+                "confirmTitle": "Sure?",
+                "confirmMessage": "No undo",
+                "deleteUrl": "/items/1",
+                "ariaLabel": "Archive item",
+                "icon": "archive"
+            },
+            {
+                "condition": "!Array.isArray(form[\"kind\"]) && [\"rows\"].includes(String(form[\"kind\"] === '' ? null : (form[\"kind\"] ?? null)))",
+                "when": {
+                    "field": "kind",
+                    "values": [
+                        "rows"
+                    ]
+                },
+                "default": null,
+                "label": "Rows",
+                "name": "make_rows",
+                "rules": [],
+                "type": "button",
+                "variant": "ghost",
+                "data-test": "rows",
+                "labelExpression": "form.kind + ' rows'",
+                "disabledIf": "!form.kind",
+                "emit": "make-rows"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Confirm plain",
+                "name": "confirm",
+                "rules": [
+                    "required"
+                ],
+                "type": "button",
+                "markRequired": true,
+                "cancelLabel": "Back"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "zero",
+                "rules": [],
+                "type": "button"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Save",
+                "name": null,
+                "rules": [],
+                "type": "submit"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Publish",
+                "name": "publish",
+                "rules": [],
+                "type": "submit",
+                "className": "ml-auto",
+                "labelHtml": "<svg class=\"icon\"></svg> <b>Publish</b>"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Save",
+                "name": "add",
+                "rules": [],
+                "type": "submit",
+                "labelHtml": "<svg></svg>",
+                "ariaLabel": "Add",
+                "icon": "plus"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Save",
+                "name": "plain_save",
+                "rules": [],
+                "type": "submit"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Delete",
+                "name": null,
+                "rules": [],
+                "type": "delete",
+                "cancelLabel": "Cancel",
+                "confirmTitle": "Are you sure?",
+                "confirmMessage": "This action cannot be undone. This will permanently delete this record."
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Remove",
+                "name": "remove",
+                "rules": [],
+                "type": "delete",
+                "disabled": true,
+                "cancelLabel": "Cancel",
+                "confirmTitle": "Remove it?",
+                "confirmMessage": "This action cannot be undone. This will permanently delete this record.",
+                "deleteUrl": "/items/2",
+                "variant": "destructive",
+                "icon": "trash-2"
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": [],
+        "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
+    },
+    "themed_buttons": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {},
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "kind",
+                "rules": [],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Do it",
+                "name": null,
+                "rules": [],
+                "type": "button",
+                "variant": "secondary"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Archive",
+                "name": "archive",
+                "rules": [],
+                "type": "button",
+                "cancelLabel": "Annuleren",
+                "confirmTitle": "Sure?",
+                "confirmMessage": "No undo",
+                "deleteUrl": "/items/1",
+                "ariaLabel": "Archive item",
+                "icon": "archive"
+            },
+            {
+                "condition": "!Array.isArray(form[\"kind\"]) && [\"rows\"].includes(String(form[\"kind\"] === '' ? null : (form[\"kind\"] ?? null)))",
+                "when": {
+                    "field": "kind",
+                    "values": [
+                        "rows"
+                    ]
+                },
+                "default": null,
+                "label": "Rows",
+                "name": "make_rows",
+                "rules": [],
+                "type": "button",
+                "variant": "ghost",
+                "data-test": "rows",
+                "labelExpression": "form.kind + ' rows'",
+                "disabledIf": "!form.kind",
+                "emit": "make-rows"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Confirm plain",
+                "name": "confirm",
+                "rules": [
+                    "required"
+                ],
+                "type": "button",
+                "cancelLabel": "Back"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "zero",
+                "rules": [],
+                "type": "button"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Opslaan",
+                "name": null,
+                "rules": [],
+                "type": "submit",
+                "icon": "save"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Publish",
+                "name": "publish",
+                "rules": [],
+                "type": "submit",
+                "className": "ml-auto",
+                "labelHtml": "<svg class=\"icon\"></svg> <b>Publish</b>",
+                "icon": "save"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Opslaan",
+                "name": "add",
+                "rules": [],
+                "type": "submit",
+                "labelHtml": "<svg></svg>",
+                "ariaLabel": "Add",
+                "icon": "plus"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Opslaan",
+                "name": "plain_save",
+                "rules": [],
+                "type": "submit"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Verwijderen",
+                "name": null,
+                "rules": [],
+                "type": "delete",
+                "cancelLabel": "Annuleren",
+                "confirmTitle": "Weet je het zeker?",
+                "confirmMessage": "Deze actie kan niet ongedaan worden gemaakt. Dit record wordt permanent verwijderd."
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Remove",
+                "name": "remove",
+                "rules": [],
+                "type": "delete",
+                "disabled": true,
+                "cancelLabel": "Annuleren",
+                "confirmTitle": "Remove it?",
+                "confirmMessage": "Deze actie kan niet ongedaan worden gemaakt. Dit record wordt permanent verwijderd.",
+                "deleteUrl": "/items/2",
+                "variant": "destructive",
+                "icon": "trash-2"
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": {
+            "wrapper": "space-y-2",
+            "label": "font-bold"
+        },
+        "locale": "nl",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
+    },
+    "recaptcha": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {},
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "name",
+                "rules": [
+                    "required"
+                ],
+                "type": "text",
+                "markRequired": true
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "g-recaptcha-response",
+                "rules": [
+                    "recaptcha:submit,0.5"
+                ],
+                "type": "recaptcha",
+                "action": "submit",
+                "siteKey": "site-key"
+            },
+            {
+                "condition": "!Array.isArray(form[\"name\"]) && [\"Ada\"].includes(String(form[\"name\"] === '' ? null : (form[\"name\"] ?? null)))",
+                "when": {
+                    "field": "name",
+                    "values": [
+                        "Ada"
+                    ]
+                },
+                "default": null,
+                "label": "Captcha",
+                "name": "captcha",
+                "rules": [
+                    "recaptcha:contact,0.7"
+                ],
+                "type": "recaptcha",
+                "action": "contact",
+                "siteKey": "own-key"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "check",
+                "rules": [
+                    "nullable",
+                    "recaptcha:,0.95x"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Save",
+                "name": null,
+                "rules": [],
+                "type": "submit"
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": [],
+        "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
+    },
+    "themed_recaptcha": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {},
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "name",
+                "rules": [
+                    "required"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "g-recaptcha-response",
+                "rules": [
+                    "recaptcha:login,0.3"
+                ],
+                "type": "recaptcha",
+                "action": "login",
+                "siteKey": "themed-site-key"
+            },
+            {
+                "condition": "!Array.isArray(form[\"name\"]) && [\"Ada\"].includes(String(form[\"name\"] === '' ? null : (form[\"name\"] ?? null)))",
+                "when": {
+                    "field": "name",
+                    "values": [
+                        "Ada"
+                    ]
+                },
+                "default": null,
+                "label": "Captcha",
+                "name": "captcha",
+                "rules": [
+                    "recaptcha:contact,0.7"
+                ],
+                "type": "recaptcha",
+                "action": "contact",
+                "siteKey": "own-key"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "check",
+                "rules": [
+                    "nullable",
+                    "recaptcha:,0.95x"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": "Opslaan",
+                "name": null,
+                "rules": [],
+                "type": "submit",
+                "icon": "save"
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": {
+            "wrapper": "space-y-2",
+            "label": "font-bold"
+        },
+        "locale": "nl",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
     }
 }

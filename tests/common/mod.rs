@@ -1,4 +1,5 @@
 use laravel::Application;
+use laravel::http::client::{self, Request as SentRequest};
 use laravel::http::{Json, Request};
 use laravel::validation::ValidationError;
 use serde_json::{Map, Value, json};
@@ -24,8 +25,14 @@ pub fn is_themed(scenario: &str) -> bool {
     scenario.starts_with(THEMED_PREFIX)
 }
 
+const SITEVERIFY_URL: &str = "https://www.google.com/recaptcha/api/siteverify";
+
 pub fn app() -> Application {
-    app_with(FormBuilderServiceProvider::new())
+    app_with(
+        FormBuilderServiceProvider::new()
+            .recaptcha_site_key("site-key")
+            .recaptcha_secret_key("test-secret"),
+    )
 }
 
 pub fn themed_app() -> Application {
@@ -50,7 +57,12 @@ pub fn themed_app() -> Application {
             .translatable_locale_names([("fy", "Frysk")])
             .wysiwyg_editor("trix")
             .wysiwyg_editor_options("trix", json!({ "toolbar": false }))
-            .wysiwyg_profile("email", ["bold", "link", "bold"]),
+            .wysiwyg_profile("email", ["bold", "link", "bold"])
+            .submit_icon("save")
+            .recaptcha_site_key("themed-site-key")
+            .recaptcha_secret_key("test-secret")
+            .recaptcha_default_action("login")
+            .recaptcha_default_score(0.3),
     )
 }
 
@@ -106,6 +118,8 @@ fn validation_form(name: &str) -> laravel::Result<FormConfig> {
         "rows" => Ok(forms::rows()),
         "null_files" => Ok(forms::null_files()),
         "loose_rows" => Ok(forms::loose_rows()),
+        "buttons" => Ok(forms::buttons()),
+        "recaptcha" => Ok(forms::recaptcha()),
         _ => Err(laravel::abort(404)),
     }
 }
@@ -128,6 +142,24 @@ async fn rules(request: Request) -> laravel::Result<Json<Value>> {
 }
 
 async fn validate(request: Request) -> laravel::Result<Json<Value>> {
+    if scenario_name(&request) != "recaptcha" {
+        return validate_scenario(request).await;
+    }
+
+    let http = client::fake()
+        .with(SITEVERIFY_URL, |sent: &SentRequest| {
+            forms::recaptcha_answer(&sent.data()["response"])
+        })
+        .prevent_stray_requests();
+    let Json(mut result) = validate_scenario(request).await?;
+    let sent: Vec<Value> = http.sent().iter().map(SentRequest::data).collect();
+
+    result["sent"] = Value::Array(sent);
+
+    Ok(Json(result))
+}
+
+async fn validate_scenario(request: Request) -> laravel::Result<Json<Value>> {
     let name = scenario_name(&request);
     let unthemed = name.strip_prefix(THEMED_PREFIX).unwrap_or(&name);
     let result = match unthemed {

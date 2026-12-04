@@ -1,10 +1,11 @@
+use laravel::http::client::{self, FakeHandler};
 use laravel::time::civil::date;
 use serde_json::{Value, json};
 use tranquil_tools_form_builder::{
-    Checkbox, Checkboxes, Color, CurrentFile, Date, DateTime, DisabledDate, Display, Email, File,
-    Files, FormConfig, FormField, Hidden, KeyValue, MarkedDate, Money, Number, Password, Radio,
-    Radios, Repeater, Section, Select, Step, Tags, Text, Textarea, Time, Toggle, Translatable,
-    Wysiwyg,
+    Button, Checkbox, Checkboxes, Color, CurrentFile, Date, DateTime, DeleteButton, DisabledDate,
+    Display, Email, File, Files, FormConfig, FormField, Hidden, KeyValue, MarkedDate, Money,
+    Number, Password, Radio, Radios, Recaptcha, Repeater, Section, Select, Step, Submit, Tags,
+    Text, Textarea, Time, Toggle, Translatable, Wysiwyg,
 };
 
 pub fn scenario(name: &str) -> Option<FormConfig> {
@@ -25,6 +26,8 @@ pub fn scenario(name: &str) -> Option<FormConfig> {
         "rows" => rows(),
         "null_files" => null_files(),
         "loose_rows" => loose_rows(),
+        "buttons" => buttons(),
+        "recaptcha" => recaptcha(),
         "get_query" => query_form("get", None),
         "get_query_opted_out" => query_form("GET", Some(false)),
         "post_query_ignored" => query_form("POST", None),
@@ -1055,4 +1058,108 @@ pub fn loose_rows() -> FormConfig {
             Money::make("price").into(),
         ]),
     )
+}
+
+pub fn buttons() -> FormConfig {
+    FormConfig::new()
+        .field(Text::make("kind"))
+        .field(Button::make().label("Do it").variant("secondary"))
+        .field(
+            Button::named("archive")
+                .label("Archive")
+                .icon("archive")
+                .confirm_title("Sure?")
+                .confirm_message("No undo")
+                .delete_url("/items/1")
+                .aria_label("Archive item"),
+        )
+        .field(
+            Button::named("make_rows")
+                .label("Rows")
+                .emit("make-rows")
+                .label_expression("form.kind + ' rows'")
+                .disabled_if("!form.kind")
+                .when("kind", "rows")
+                .attributes([("variant", "ghost"), ("data-test", "rows")]),
+        )
+        .field(
+            Button::named("confirm")
+                .required(true)
+                .label_html("<b>Confirm</b>")
+                .label("Confirm plain")
+                .cancel_label("Back"),
+        )
+        .field(
+            Button::named("zero")
+                .variant("0")
+                .cancel_label("")
+                .confirm_title("")
+                .icon(""),
+        )
+        .field(Submit::make())
+        .field(
+            Submit::named("publish")
+                .label_html(r#"<svg class="icon"></svg> <b>Publish</b>"#)
+                .class("ml-auto"),
+        )
+        .field(
+            Submit::named("add")
+                .label_html("<svg></svg>")
+                .aria_label("Add")
+                .icon("plus"),
+        )
+        .field(Submit::named("plain_save").icon(""))
+        .field(DeleteButton::make())
+        .field(
+            DeleteButton::named("remove")
+                .label("Remove")
+                .delete_url("/items/2")
+                .confirm_title("Remove it?")
+                .icon("trash-2")
+                .variant("destructive")
+                .disabled(true),
+        )
+}
+
+pub fn recaptcha() -> FormConfig {
+    FormConfig::new()
+        .field(Text::make("name").required(true))
+        .field(Recaptcha::make())
+        .field(
+            Recaptcha::named("captcha")
+                .label("Captcha")
+                .action("contact")
+                .min_score(0.7)
+                .site_key("own-key")
+                .required(true)
+                .rules(["string"])
+                .when("name", "Ada"),
+        )
+        .field(Text::make("check").rules(["nullable", "recaptcha:,0.95x"]))
+        .field(Submit::make())
+}
+
+pub fn recaptcha_answer(token: &Value) -> FakeHandler {
+    let answer = match token.as_str().unwrap_or_default() {
+        "good-submit" => json!({ "success": true, "action": "submit", "score": 0.9 }),
+        "good-contact" => json!({ "success": true, "action": "contact", "score": 0.9 }),
+        "low-contact" => json!({ "success": true, "action": "contact", "score": 0.6 }),
+        "edge" => json!({ "success": true, "action": "submit", "score": 0.5 }),
+        "high" => json!({ "success": true, "action": "other", "score": 0.99 }),
+        "string-score" => json!({ "success": true, "action": "submit", "score": "0.9" }),
+        "no-score" => json!({ "success": true, "action": "submit" }),
+        "truthy" => json!({ "success": 1, "action": "submit", "score": 1 }),
+        "no-success" => json!({ "action": "submit", "score": 0.9 }),
+        "server-error" => {
+            return client::response()
+                .status(500)
+                .json(json!({ "success": true, "action": "submit", "score": 0.9 }))
+                .into();
+        }
+        "not-json" => return client::response().body("<html>").into(),
+        "offline" => return client::failed_connection(),
+        _ => json!({ "success": false }),
+    };
+
+    client::response().json(answer).into()
 }
