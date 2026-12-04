@@ -1,6 +1,6 @@
 # tranquil-tools-form-builder
 
-A [Laravel Rust](https://laravel.com/rust/docs) port of [`tranquil-tools/laravel-form-builder`](https://gitlab.comfycoders.nl/tranquil-tools/laravel-form-builder). Define a form in Rust: its fields, their options and the form options. The crate turns it into the same Inertia props as the PHP package, so the unchanged Vue renderer [`laravel-vue-form-builder`](https://gitlab.comfycoders.nl/tranquil-tools/laravel-vue-form-builder) displays it.
+A [Laravel Rust](https://laravel.com/rust/docs) port of [`tranquil-tools/laravel-form-builder`](https://github.com/ComfyCodersBV/laravel-form-builder). Define a form in Rust: its fields, their options and the form options. The crate turns it into the same Inertia props as the PHP package, so the unchanged Vue renderer [`laravel-vue-form-builder`](https://github.com/ComfyCodersBV/laravel-vue-form-builder) displays it.
 
 ## Installation
 
@@ -278,7 +278,7 @@ cargo test
 
 Set `PHP_PROPS_FILE` and `PHP_VALIDATION_FILE` to compare with a second pair of PHP fixtures as well, such as the ones the pipeline just generated. The forms do not use the database yet. Set `TEST_DATABASE_URL` to run the tests with a MySQL, MariaDB or PostgreSQL connection, as the pipeline does.
 
-The GitLab pipeline generates the fixtures from `tranquil-tools/laravel-form-builder` 1.26.6 first. It then runs `cargo fmt`, `cargo clippy` and the tests on SQLite, MySQL 8.4 and PostgreSQL 17. Each test job compares with both the committed and the generated fixture.
+The CI pipeline generates the fixtures from `tranquil-tools/laravel-form-builder` 1.26.6 first. It then runs `cargo fmt`, `cargo clippy` and the tests on SQLite, MySQL 8.4 and PostgreSQL 17. Each test job compares with both the committed and the generated fixture.
 
 ### Regenerating the PHP fixture
 

@@ -1,11 +1,11 @@
 [package]
 name = "tranquil-tools-form-builder"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.99"
 description = "Forms for Laravel Rust, rendered by the tranquil-tools Vue form builder"
 license = "MIT"
-repository = "https://gitlab.comfycoders.nl/tranquil-tools/laravel-form-builder-rust"
+repository = "https://github.com/ComfyCodersBV/laravel-form-builder-rust"
 readme = "README.md"
 keywords = ["laravel", "form", "inertia", "vue", "schema"]
 categories = ["web-programming"]

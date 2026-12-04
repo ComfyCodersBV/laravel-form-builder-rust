@@ -2,6 +2,9 @@
 
 All notable changes to `tranquil-tools-form-builder` will be documented in this file.
 
+## 0.1.1 - 2026-12-04
+* The crate metadata and the README link to the public GitHub repositories instead of the private GitLab ones, ahead of the first release on crates.io.
+
 ## 0.1.0 - 2026-12-03
 * First release: a Laravel Rust port of the form options and simple fields of `tranquil-tools/laravel-form-builder`.
   It renders the same props as the PHP package 1.26.6, so the Vue renderer `laravel-vue-form-builder` displays them unchanged.
