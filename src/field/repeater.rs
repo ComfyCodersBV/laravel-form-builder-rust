@@ -1,6 +1,7 @@
 use serde_json::Value;
 
 use super::{Field, FieldState, FormField, Variant, kind};
+use crate::provider::FormSettings;
 
 #[derive(Debug, Clone, Default)]
 pub(crate) struct RepeaterOptions {
@@ -72,39 +73,86 @@ impl RepeaterOptions {
         self.children.iter().map(|child| &child.state).collect()
     }
 
-    pub(crate) fn prepare_rows(&self, value: &Value) -> Option<Value> {
-        match value {
-            Value::Array(rows) => Some(Value::Array(
-                rows.iter().map(|row| self.prepare_row(row)).collect(),
-            )),
-            Value::Object(rows) => Some(Value::Object(
-                rows.iter()
-                    .map(|(key, row)| (key.clone(), self.prepare_row(row)))
-                    .collect(),
-            )),
-            _ => None,
-        }
-    }
-
-    fn prepare_row(&self, row: &Value) -> Value {
-        let Value::Object(fields) = row else {
-            return row.clone();
-        };
-
-        let mut prepared = fields.clone();
+    pub(crate) fn value_states(&self) -> Vec<&FieldState> {
+        let mut states = Vec::new();
 
         for child in &self.children {
-            let name = child.state.name.as_str();
-
-            let Some(value) = fields.get(name).filter(|_| !name.is_empty()) else {
-                continue;
-            };
-
-            if let Some(value) = child.state.prepare_value(value) {
-                prepared.insert(name.to_owned(), value);
-            }
+            child.state.collect_states(&mut states);
         }
 
-        Value::Object(prepared)
+        states.retain(|state| state.submits_value());
+        states
     }
+
+    pub(crate) fn prepare_rows(&self, value: &Value) -> Option<Value> {
+        if !matches!(value, Value::Array(_) | Value::Object(_)) {
+            return None;
+        }
+
+        let fields = self.value_states();
+
+        map_rows(value.clone(), |row| Ok(prepare_row(&fields, row))).ok()
+    }
+
+    pub(crate) fn normalize_rows(
+        &self,
+        value: Value,
+        settings: &FormSettings,
+    ) -> Result<Value, String> {
+        let fields = self.value_states();
+
+        map_rows(value, |row| normalize_row(&fields, row, settings))
+    }
+}
+
+fn map_rows(value: Value, map: impl Fn(Value) -> Result<Value, String>) -> Result<Value, String> {
+    match value {
+        Value::Array(rows) => Ok(Value::Array(
+            rows.into_iter().map(map).collect::<Result<_, _>>()?,
+        )),
+        Value::Object(rows) => Ok(Value::Object(
+            rows.into_iter()
+                .map(|(key, row)| Ok((key, map(row)?)))
+                .collect::<Result<_, String>>()?,
+        )),
+        other => Ok(other),
+    }
+}
+
+fn prepare_row(fields: &[&FieldState], row: Value) -> Value {
+    let Value::Object(mut row) = row else {
+        return row;
+    };
+
+    for field in fields {
+        let Some(value) = row.get(&field.name).filter(|_| !field.name.is_empty()) else {
+            continue;
+        };
+
+        if let Some(prepared) = field.prepare_value(value) {
+            row.insert(field.name.clone(), prepared);
+        }
+    }
+
+    Value::Object(row)
+}
+
+fn normalize_row(
+    fields: &[&FieldState],
+    row: Value,
+    settings: &FormSettings,
+) -> Result<Value, String> {
+    let Value::Object(mut row) = row else {
+        return Ok(row);
+    };
+
+    for field in fields {
+        let Some(value) = row.get_mut(&field.name).filter(|_| !field.name.is_empty()) else {
+            continue;
+        };
+
+        *value = field.normalize_value(std::mem::take(value), settings)?;
+    }
+
+    Ok(Value::Object(row))
 }

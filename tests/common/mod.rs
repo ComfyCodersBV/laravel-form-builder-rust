@@ -103,6 +103,9 @@ fn validation_form(name: &str) -> laravel::Result<FormConfig> {
         "steps" => Ok(forms::steps()),
         "files" => Ok(forms::files()),
         "repeater" => Ok(forms::repeater()),
+        "rows" => Ok(forms::rows()),
+        "null_files" => Ok(forms::null_files()),
+        "loose_rows" => Ok(forms::loose_rows()),
         _ => Err(laravel::abort(404)),
     }
 }

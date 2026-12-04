@@ -27,6 +27,7 @@ pub(crate) async fn validated_values(
     validates: impl Fn(&str) -> bool,
     uploads: &Uploads,
 ) -> std::result::Result<Map<String, Value>, ValidationError> {
+    let declared: HashSet<String> = rules.iter().map(|(name, _)| name.clone()).collect();
     let rules = expand::explode(rules, &input)
         .map_err(too_many_attributes)?
         .into_iter()
@@ -34,8 +35,15 @@ pub(crate) async fn validated_values(
         .collect();
     let exclusion =
         exclusion::exclude(rules, &input).map_err(|problem| failure(Error::Definition(problem)))?;
-    let validator = translate::validator(&exclusion.kept, attributes, &input, settings, uploads)
-        .map_err(failure)?;
+    let validator = translate::validator(
+        &exclusion.kept,
+        &declared,
+        attributes,
+        &input,
+        settings,
+        uploads,
+    )
+    .map_err(failure)?;
 
     if let Err(error) = validator.validate(&input).await {
         return Err(match error {

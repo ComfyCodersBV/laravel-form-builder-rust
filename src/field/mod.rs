@@ -565,10 +565,8 @@ impl FieldState {
             Variant::Repeater(repeater) => {
                 path.push("*".to_owned());
 
-                for child in repeater.states() {
-                    if child.submits_value() {
-                        child.collect_file_patterns(&path, patterns);
-                    }
+                for child in repeater.value_states() {
+                    child.collect_file_patterns(&path, patterns);
                 }
             }
             _ => {}
@@ -607,6 +605,15 @@ impl FieldState {
             Variant::Tags(tags) => return tags.rules(&self.rules),
             Variant::Money(money) => return money.rules(&self.rules, settings),
             Variant::Translatable(translatable) => return translatable.rules(&self.rules),
+            Variant::File(file) => return file.rules(&self.rules, self.is_multiple()),
+            Variant::Repeater(_) => {
+                return self
+                    .rules
+                    .iter()
+                    .cloned()
+                    .chain(self.count_rules())
+                    .collect();
+            }
             _ => {}
         }
 
@@ -621,12 +628,28 @@ impl FieldState {
             .collect()
     }
 
+    fn is_multiple(&self) -> bool {
+        self.attributes.get("multiple") == Some(&Value::Bool(true))
+    }
+
+    fn count_rules(&self) -> Vec<FieldRule> {
+        ["min", "max"]
+            .into_iter()
+            .filter_map(|bound| {
+                let value = self.attributes.get(bound)?;
+
+                Some(FieldRule::from(format!("{bound}:{value}")))
+            })
+            .collect()
+    }
+
     pub(crate) fn normalize_value(
         &self,
         value: Value,
         settings: &FormSettings,
     ) -> Result<Value, String> {
         match &self.variant {
+            Variant::Repeater(repeater) => return repeater.normalize_rows(value, settings),
             Variant::Tags(_) => return Ok(normalize_tags(value)),
             Variant::Money(_) => return normalize_money(value),
             Variant::Translatable(translatable) => return translatable.normalize(value, settings),
@@ -680,7 +703,10 @@ impl FieldState {
         }
 
         if let Variant::Repeater(repeater) = &self.variant {
-            return repeater.states().into_iter().any(FieldState::uses_dates);
+            return repeater
+                .value_states()
+                .into_iter()
+                .any(FieldState::uses_dates);
         }
 
         self.date.is_some() || self.time_picker
@@ -720,13 +746,9 @@ impl FieldState {
         let mut rules = Vec::new();
 
         if let Some(children) = self.children() {
-            for child in children {
-                for (name, child_rules) in child.state.validation_rules(chain, settings, scope) {
-                    upsert(&mut rules, name, child_rules);
-                }
-            }
+            let states: Vec<&FieldState> = children.iter().map(|child| &child.state).collect();
 
-            return self.with_exclusions(rules, chain, scope);
+            return self.with_exclusions(tree_rules(&states, chain, settings, scope), chain, scope);
         }
 
         if !self.submits_value() {
@@ -742,10 +764,13 @@ impl FieldState {
         }
 
         if let Variant::File(file) = &self.variant
-            && !file.file_rules.is_empty()
             && !self.name.is_empty()
         {
-            rules.push((format!("{}.*", self.name), file.file_rules.clone()));
+            let entry_rules = file.entry_rules(self.is_multiple());
+
+            if !entry_rules.is_empty() {
+                rules.push((format!("{}.*", self.name), entry_rules));
+            }
         }
 
         if let Variant::Repeater(repeater) = &self.variant
@@ -796,23 +821,11 @@ impl FieldState {
         let states = repeater.states();
         let row_chain = ConditionChain::apply(&states);
         let row_scope = format!("{scope}{}.*.", self.name);
-        let mut rules = Vec::new();
 
-        for child in states {
-            if child.name.is_empty() || !child.submits_value() {
-                continue;
-            }
-
-            for (name, child_rules) in child.validation_rules(&row_chain, settings, &row_scope) {
-                if child_rules.is_empty() {
-                    continue;
-                }
-
-                upsert(&mut rules, format!("{}.*.{name}", self.name), child_rules);
-            }
-        }
-
-        rules
+        tree_rules(&states, &row_chain, settings, &row_scope)
+            .into_iter()
+            .map(|(name, child_rules)| (format!("{}.*.{name}", self.name), child_rules))
+            .collect()
     }
 
     fn with_exclusions(
@@ -903,6 +916,23 @@ impl FieldState {
 
         Value::String(expressions.join(" && "))
     }
+}
+
+pub(crate) fn tree_rules(
+    states: &[&FieldState],
+    chain: &ConditionChain,
+    settings: &FormSettings,
+    scope: &str,
+) -> Vec<(String, Vec<FieldRule>)> {
+    let mut rules = Vec::new();
+
+    for state in states {
+        for (name, field_rules) in state.validation_rules(chain, settings, scope) {
+            upsert(&mut rules, name, field_rules);
+        }
+    }
+
+    rules
 }
 
 pub(crate) fn normalize_columns(columns: u32) -> u32 {

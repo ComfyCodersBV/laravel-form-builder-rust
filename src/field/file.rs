@@ -13,6 +13,7 @@ impl Upload for kind::Files {}
 pub(crate) struct FileOptions {
     pub(crate) current_files: Option<Vec<Map<String, Value>>>,
     pub(crate) file_rules: Vec<FieldRule>,
+    pub(crate) mimetypes_rule: Option<FieldRule>,
 }
 
 #[must_use]
@@ -140,11 +141,15 @@ impl<K: Upload> Field<K> {
 
     pub fn accept(mut self, mimetypes: impl IntoIterator<Item = impl Into<String>>) -> Self {
         let mimetypes: Vec<String> = mimetypes.into_iter().map(Into::into).collect();
+        let rule = FieldRule::from(format!("mimetypes:{}", mimetypes.join(",")));
 
-        self.state.rules.push(FieldRule::from(format!(
-            "mimetypes:{}",
-            mimetypes.join(",")
-        )));
+        if let Variant::File(options) = &mut self.state.variant
+            && let Some(previous) = options.mimetypes_rule.replace(rule.clone())
+        {
+            self.state.rules.retain(|existing| *existing != previous);
+        }
+
+        self.state.rules.push(rule);
 
         self.attribute("accept", mimetypes)
     }
@@ -203,6 +208,32 @@ impl<K: Upload> Field<K> {
 }
 
 impl FileOptions {
+    pub(crate) fn rules(&self, rules: &[FieldRule], multiple: bool) -> Vec<FieldRule> {
+        let rules: Vec<FieldRule> = rules
+            .iter()
+            .filter(|rule| !multiple || self.mimetypes_rule.as_ref() != Some(*rule))
+            .cloned()
+            .collect();
+
+        let has_presence_rule = rules
+            .iter()
+            .any(|rule| matches!(rule.as_named(), Some("required" | "nullable")));
+
+        if rules.is_empty() || has_presence_rule {
+            return rules;
+        }
+
+        std::iter::once(FieldRule::from("nullable"))
+            .chain(rules)
+            .collect()
+    }
+
+    pub(crate) fn entry_rules(&self, multiple: bool) -> Vec<FieldRule> {
+        let mimetypes = self.mimetypes_rule.iter().filter(|_| multiple).cloned();
+
+        self.file_rules.iter().cloned().chain(mimetypes).collect()
+    }
+
     pub(crate) fn removable_keys(&self) -> Option<Vec<String>> {
         self.current_files.as_ref().map(|files| {
             files
