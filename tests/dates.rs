@@ -154,6 +154,88 @@ async fn a_bound_with_a_time_compares_the_moment_in_the_field_timezone() {
 }
 
 #[laravel::test]
+async fn a_value_that_is_no_readable_date_fails_the_bounds() {
+    let form = FormConfig::make([Date::make("on")
+        .min_date("2026-10-01")
+        .max_date("2026-10-31")
+        .validate_bounds(true)]);
+
+    for (value, expected) in [
+        (json!("foo"), false),
+        (json!("tomorrow"), false),
+        (json!("2026-10-12 next week"), false),
+        (json!("2026-02-30"), false),
+        (json!("2026-10-12 25:00"), false),
+        (json!(20261012), false),
+        (json!([["2026-10-12"]]), false),
+        (json!({ "start": "2026-10-02", "end": "later" }), false),
+        (json!("2026-10-12\n"), false),
+        (json!(""), true),
+        (json!({ "start": "2026-10-02", "end": null }), true),
+        (json!("2026-10-12T23:30:00-05:00"), true),
+    ] {
+        assert_eq!(
+            passes(&form, "on", value.clone()).await,
+            expected,
+            "{value}"
+        );
+    }
+}
+
+#[laravel::test]
+async fn a_bound_with_a_readable_date_prefix_is_still_enforced() {
+    for (bound, value, expected) in [
+        ("2026-10-12 9:00", "2026-10-11 23:00", false),
+        ("2026-10-12 9:00", "2026-10-12 08:00", true),
+        ("2026-10-12 09:00:00.1234567", "2026-10-12 08:59", false),
+        ("2026-10-12 09:00:00.1234567", "2026-10-12 09:01", true),
+        ("2026-10-12 next week", "2026-10-11 12:00", false),
+    ] {
+        let form = FormConfig::make([DateTime::make("starts_at")
+            .min_date(bound)
+            .validate_bounds(true)]);
+
+        assert_eq!(
+            passes(&form, "starts_at", json!(value)).await,
+            expected,
+            "{bound} {value}"
+        );
+    }
+}
+
+#[laravel::test]
+async fn a_value_that_is_no_readable_moment_fails_a_bound_with_a_time() {
+    let form = FormConfig::make([DateTime::make("starts_at")
+        .min_date("2026-10-12 09:00")
+        .validate_bounds(true)]);
+
+    for (value, expected) in [
+        ("tomorrow", false),
+        ("2026-10-12 +1 day", false),
+        ("2026-10-12T09:30", true),
+        ("2026-10-12T09:30:00Z", true),
+    ] {
+        assert_eq!(
+            passes(&form, "starts_at", json!(value)).await,
+            expected,
+            "{value}"
+        );
+    }
+}
+
+#[laravel::test]
+async fn a_value_that_is_no_readable_date_says_it_is_no_valid_date() {
+    let form = FormConfig::make([Date::make("arrival_on")
+        .min_date("2026-10-01")
+        .validate_bounds(true)]);
+
+    assert_eq!(
+        validate(&form, json!({ "arrival_on": "tomorrow" })).await,
+        Err(json!({ "arrival_on": ["The arrival on field must be a valid date."] }))
+    );
+}
+
+#[laravel::test]
 async fn a_bound_without_a_time_compares_calendar_dates() {
     let form = FormConfig::make([DateTime::make("starts_at")
         .min_date("2026-10-12")

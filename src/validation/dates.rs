@@ -5,8 +5,10 @@ use laravel::time::tz::TimeZone;
 use laravel::validation::{Field, InputValue, Message, RuleError, ValidationRule};
 
 use crate::date::{AvailableDate, Crossed, DateBounds};
-use crate::moment::{Parsed, local_timestamp, parse};
+use crate::moment::{Parsed, local_timestamp, parse, readable_moment};
 use crate::php::loosely_equal_strings;
+
+const UNREADABLE_DATE_MESSAGE: &str = "The :attribute field must be a valid date.";
 
 pub(crate) struct Availability {
     pub(crate) rule: AvailableDate,
@@ -58,11 +60,16 @@ impl ValidationRule for Availability {
 
 impl ValidationRule for Bounds {
     async fn validate(&self, field: &Field<'_>) -> Result<(), RuleError> {
-        for item in items(field.value)
-            .into_iter()
-            .filter_map(InputValue::as_str)
-        {
-            match self.rule.crossed(item, &self.timezone) {
+        for item in items(field.value) {
+            if is_blank(item) {
+                continue;
+            }
+
+            let Some(text) = item.as_str().filter(|text| readable_moment(text).is_some()) else {
+                return Err(field.reject(UNREADABLE_DATE_MESSAGE));
+            };
+
+            match self.rule.crossed(text, &self.timezone) {
                 Some(Crossed::Min(date)) => {
                     return Err(
                         field.reject(Message::new(self.min_message.as_str()).with("date", date))
@@ -79,6 +86,10 @@ impl ValidationRule for Bounds {
 
         Ok(())
     }
+}
+
+fn is_blank(value: &InputValue) -> bool {
+    matches!(value, InputValue::Null) || value.as_str() == Some("")
 }
 
 impl ValidationRule for DateFormat {

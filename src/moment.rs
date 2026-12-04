@@ -42,16 +42,85 @@ pub(crate) fn digit_date_prefix(value: &str) -> Option<&str> {
 }
 
 pub(crate) fn has_time(value: &str) -> bool {
-    let bytes = value.as_bytes();
+    readable_moment(value).is_some_and(|moment| moment.with_time)
+}
 
-    digit_date_prefix(value).is_some()
-        && bytes.len() >= 16
-        && matches!(bytes[10], b' ' | b'T')
-        && bytes[11].is_ascii_digit()
-        && bytes[12].is_ascii_digit()
-        && bytes[13] == b':'
-        && bytes[14].is_ascii_digit()
-        && bytes[15].is_ascii_digit()
+pub(crate) struct ReadableMoment<'a> {
+    pub(crate) date: &'a str,
+    pub(crate) with_time: bool,
+}
+
+pub(crate) fn readable_moment(value: &str) -> Option<ReadableMoment<'_>> {
+    let date = calendar_date_of(value)?;
+    let rest = &value[date.len()..];
+
+    if rest.is_empty() {
+        return Some(ReadableMoment {
+            date,
+            with_time: false,
+        });
+    }
+
+    let rest = rest.strip_prefix([' ', 'T'])?;
+    let rest = skip_offset(skip_clock(rest)?)?;
+
+    rest.is_empty().then_some(ReadableMoment {
+        date,
+        with_time: true,
+    })
+}
+
+fn skip_clock(text: &str) -> Option<&str> {
+    let (hour, rest) = two_digits(text)?;
+    let (minute, rest) = two_digits(rest.strip_prefix(':')?)?;
+
+    if hour > 23 || minute > 59 {
+        return None;
+    }
+
+    let Some(rest) = rest.strip_prefix(':') else {
+        return Some(rest);
+    };
+
+    let (second, rest) = two_digits(rest)?;
+
+    if second > 59 {
+        return None;
+    }
+
+    let Some(fraction) = rest.strip_prefix('.') else {
+        return Some(rest);
+    };
+
+    let digits = fraction.bytes().take_while(u8::is_ascii_digit).count();
+
+    (1..=9).contains(&digits).then(|| &fraction[digits..])
+}
+
+fn skip_offset(text: &str) -> Option<&str> {
+    if let Some(rest) = text.strip_prefix('Z') {
+        return Some(rest);
+    }
+
+    let Some(rest) = text.strip_prefix(['+', '-']) else {
+        return Some(text);
+    };
+
+    let (hours, rest) = two_digits(rest)?;
+    let rest = rest.strip_prefix(':').unwrap_or(rest);
+    let (minutes, rest) = two_digits(rest)?;
+
+    (hours <= 14 && minutes <= 59).then_some(rest)
+}
+
+fn two_digits(text: &str) -> Option<(u8, &str)> {
+    let bytes = text.as_bytes();
+
+    if bytes.len() < 2 || !bytes[0].is_ascii_digit() || !bytes[1].is_ascii_digit() {
+        return None;
+    }
+
+    Some(((bytes[0] - b'0') * 10 + (bytes[1] - b'0'), &text[2..]))
 }
 
 pub(crate) fn weekday_of(date: &str) -> Option<i8> {
@@ -435,7 +504,7 @@ impl<'a> Scanner<'a> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Parsed, calendar_date_of, has_time, parse, timezone};
+    use super::{Parsed, calendar_date_of, has_time, parse, readable_moment, timezone};
 
     #[test]
     fn it_reads_calendar_dates_like_checkdate() {
@@ -448,7 +517,38 @@ mod tests {
         assert_eq!(calendar_date_of("2026-1-01"), None);
         assert!(has_time("2026-10-12 09:00"));
         assert!(has_time("2026-10-12T09:00"));
+        assert!(!has_time("2026-10-12 9:00"));
         assert!(!has_time("2026-10-12"));
+    }
+
+    #[test]
+    fn it_reads_only_dates_and_moments_in_the_strict_shape() {
+        for readable in [
+            "2026-10-12",
+            "2026-10-12 23:59",
+            "2026-10-12T09:00:59.123456789",
+            "2026-10-12T09:00Z",
+            "2026-10-12T09:00:00+14:00",
+            "2026-10-12 09:00-0530",
+        ] {
+            assert!(readable_moment(readable).is_some(), "{readable}");
+        }
+
+        for unreadable in [
+            "2026-10-12 9:00",
+            "2026-10-12 24:00",
+            "2026-10-12 09:60",
+            "2026-10-12 09:00:60",
+            "2026-10-12 09:00:00.1234567890",
+            "2026-10-12 09:00:00.",
+            "2026-10-12 09:00+15:00",
+            "2026-10-12 09:00+02:60",
+            "2026-10-12Z",
+            "2026-10-12 09:00 Europe/London",
+            "2026-10-12\n",
+        ] {
+            assert!(readable_moment(unreadable).is_none(), "{unreadable}");
+        }
     }
 
     #[test]
