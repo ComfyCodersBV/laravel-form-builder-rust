@@ -4673,7 +4673,16 @@
                 "name": "notes",
                 "rules": [],
                 "type": "wysiwyg",
-                "editor": "trix",
+                "editor": "trix"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "draft",
+                "rules": [],
+                "type": "wysiwyg",
+                "editor": "quill",
                 "options": {
                     "theme": "snow",
                     "showSourceButton": true,
@@ -5234,6 +5243,92 @@
                 "editor": "trix",
                 "options": {
                     "toolbar": false
+                }
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "draft",
+                "rules": [],
+                "type": "wysiwyg",
+                "editor": "quill",
+                "options": {
+                    "theme": "snow",
+                    "showSourceButton": true,
+                    "modules": {
+                        "toolbar": [
+                            [
+                                {
+                                    "font": []
+                                },
+                                {
+                                    "size": []
+                                }
+                            ],
+                            [
+                                "bold",
+                                "italic",
+                                "underline",
+                                "strike"
+                            ],
+                            [
+                                {
+                                    "color": []
+                                },
+                                {
+                                    "background": []
+                                }
+                            ],
+                            [
+                                {
+                                    "script": "super"
+                                },
+                                {
+                                    "script": "sub"
+                                }
+                            ],
+                            [
+                                {
+                                    "header": "1"
+                                },
+                                {
+                                    "header": "2"
+                                },
+                                "blockquote",
+                                "code-block"
+                            ],
+                            [
+                                {
+                                    "list": "ordered"
+                                },
+                                {
+                                    "list": "bullet"
+                                },
+                                {
+                                    "indent": "-1"
+                                },
+                                {
+                                    "indent": "+1"
+                                }
+                            ],
+                            [
+                                "direction",
+                                {
+                                    "align": []
+                                }
+                            ],
+                            [
+                                "link",
+                                "image",
+                                "video",
+                                "formula"
+                            ],
+                            [
+                                "clean"
+                            ]
+                        ]
+                    }
                 }
             },
             {

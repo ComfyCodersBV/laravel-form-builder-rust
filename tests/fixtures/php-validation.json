@@ -1914,6 +1914,7 @@
                 "required"
             ],
             "notes": [],
+            "draft": [],
             "styled": [],
             "mail": [],
             "mail_styled": []
@@ -2394,6 +2395,7 @@
                 "required"
             ],
             "notes": [],
+            "draft": [],
             "styled": [],
             "mail": [],
             "mail_styled": []

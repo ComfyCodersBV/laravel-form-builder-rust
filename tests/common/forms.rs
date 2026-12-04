@@ -758,6 +758,7 @@ pub fn content() -> FormConfig {
         FormField::from(Translatable::make("body").label("Body").mark_required(true)),
         FormField::from(Wysiwyg::make("message").label("Message").required(true)),
         FormField::from(Wysiwyg::make("notes").editor("trix")),
+        FormField::from(Wysiwyg::make("draft").editor("quill")),
         FormField::from(
             Wysiwyg::make("styled")
                 .options(json!({ "theme": "bubble", "modules": {} }))

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Client\Request as SentRequest;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\HtmlString;
@@ -714,6 +715,7 @@ function contentForm(): FormConfig
         Translatable::make('body')->label('Body')->markRequired(),
         Wysiwyg::make('message')->label('Message')->required(),
         Wysiwyg::make('notes')->editor('trix'),
+        Wysiwyg::make('draft')->editor('quill'),
         Wysiwyg::make('styled')->options(['theme' => 'bubble', 'modules' => []])->editor('quill'),
         Wysiwyg::make('mail')->profile('email'),
         Wysiwyg::make('mail_styled')->profile('email')->options(['theme' => 'bubble']),
@@ -1140,7 +1142,8 @@ function configureScenario(\Illuminate\Foundation\Application $app, string $scen
         'locale_names' => $themed ? ['fy' => 'Frysk'] : null,
     ]);
     $app['config']->set('form-builder.wysiwyg.default-editor', $themed ? 'trix' : 'quill');
-    $app['config']->set('form-builder.wysiwyg.editors.trix', $themed ? ['options' => ['toolbar' => false]] : null);
+    $editors = Arr::except($app['config']->get('form-builder.wysiwyg.editors') ?? [], 'trix');
+    $app['config']->set('form-builder.wysiwyg.editors', $themed ? [...$editors, 'trix' => ['options' => ['toolbar' => false]]] : $editors);
     $app['config']->set('form-builder.wysiwyg.profiles.email', $themed ? ['bold', 'link', 'bold'] : Wysiwyg::DEFAULT_PROFILES['email']);
     $app['config']->set('form-builder.buttons.submit_icon', $themed ? 'save' : null);
     $app['config']->set('form-builder.recaptcha', [
