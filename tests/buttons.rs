@@ -146,3 +146,32 @@ fn a_button_refuses_an_event_without_a_name_or_next_to_a_delete_url() {
     assert!(definition_error(&unnamed).contains("emits an event without a name"));
     assert!(definition_error(&both).contains("has a delete URL and emits \"removed\""));
 }
+
+#[test]
+fn an_unsafe_delete_url_is_left_out_but_still_counts_against_an_event() {
+    assert_eq!(
+        schema(DeleteButton::make().delete_url("/items/1"))["deleteUrl"],
+        "/items/1"
+    );
+
+    for url in [
+        "javascript:alert(1)",
+        "java\tscript:alert(1)",
+        "data:text/html,x",
+    ] {
+        assert_eq!(
+            schema(DeleteButton::make().delete_url(url)).get("deleteUrl"),
+            None
+        );
+        assert_eq!(
+            schema(Submit::make().delete_url(url)).get("deleteUrl"),
+            None
+        );
+    }
+
+    let both = FormConfig::make([Button::named("remove")
+        .delete_url("javascript:alert(1)")
+        .emit("removed")]);
+
+    assert!(definition_error(&both).contains("has a delete URL and emits \"removed\""));
+}
