@@ -4,10 +4,12 @@ mod expand;
 mod files;
 mod money;
 mod options;
+mod recaptcha;
 mod translate;
 mod types;
 
 use std::collections::{HashMap, HashSet};
+use std::net::IpAddr;
 
 use laravel::validation::{InvalidInput, ValidationError};
 use serde_json::{Map, Value};
@@ -26,6 +28,7 @@ pub(crate) async fn validated_values(
     settings: &FormSettings,
     validates: impl Fn(&str) -> bool,
     uploads: &Uploads,
+    client_ip: Option<IpAddr>,
 ) -> std::result::Result<Map<String, Value>, ValidationError> {
     let declared: HashSet<String> = rules.iter().map(|(name, _)| name.clone()).collect();
     let rules = expand::explode(rules, &input)
@@ -42,6 +45,7 @@ pub(crate) async fn validated_values(
         &input,
         settings,
         uploads,
+        client_ip,
     )
     .map_err(failure)?;
 

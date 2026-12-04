@@ -1,4 +1,5 @@
 use std::future::Future;
+use std::net::IpAddr;
 
 use laravel::http::{Request, UploadedFile};
 use laravel::validation::ValidationError;
@@ -368,6 +369,7 @@ impl FormConfig {
         let settings = FormSettings::current().await;
         let precognition = Precognition::of(request);
         let uploads = Uploads::collect(request, self.file_patterns()).await?;
+        let client_ip = Some(request.ip()).filter(|ip| !ip.is_unspecified());
         let result = self
             .validate_only(
                 &input,
@@ -378,6 +380,7 @@ impl FormConfig {
                         .is_none_or(|precognition| precognition.validates(name))
                 },
                 &uploads,
+                client_ip,
             )
             .await;
 
@@ -433,7 +436,7 @@ impl FormConfig {
         input: &Map<String, Value>,
         settings: &FormSettings,
     ) -> std::result::Result<Map<String, Value>, ValidationError> {
-        self.validate_only(input, settings, |_| true, &Uploads::default())
+        self.validate_only(input, settings, |_| true, &Uploads::default(), None)
             .await
             .map(ValidatedForm::into_values)
     }
@@ -444,6 +447,7 @@ impl FormConfig {
         settings: &FormSettings,
         validates: impl Fn(&str) -> bool,
         uploads: &Uploads,
+        client_ip: Option<IpAddr>,
     ) -> std::result::Result<ValidatedForm, ValidationError> {
         if self.has_date_fields() {
             definition(settings.check())?;
@@ -461,6 +465,7 @@ impl FormConfig {
             settings,
             validates,
             uploads,
+            client_ip,
         )
         .await?;
         let files = uploads.take(&mut values);
