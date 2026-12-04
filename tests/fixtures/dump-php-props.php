@@ -441,6 +441,8 @@ function datesForm(): FormConfig
         Date::make('plain_on')->maxDate('2026-10-31'),
         DateTime::make('dst_at')->timezone('Europe/Amsterdam')->minDate('2026-10-25 02:30')->validateBounds(),
         DateTime::make('dst_gap_at')->timezone('Europe/Amsterdam'),
+        DateTime::make('loose_bound_at')->minDate('2026-10-12 9:00')->validateBounds(),
+        DateTime::make('browser_at')->minDate('2026-10-12 09:00')->validateBounds(),
     ]);
 }
 
@@ -453,6 +455,7 @@ function timesForm(): FormConfig
         Time::make('lunch_at')->rules(['nullable'])->step(1000)->clearable(false),
         Time::make('after_open')->rules(['after:opens_at']),
         Time::make('late_at')->max('24:00'),
+        Time::make('shift_at')->min('09:00')->max('17:00')->min('08:00')->max('18:00'),
     ]);
 }
 

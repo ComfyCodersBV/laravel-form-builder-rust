@@ -1976,6 +1976,26 @@
                 "enableTime": true,
                 "timezone": "Europe/Amsterdam",
                 "serverTimezone": "UTC"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "loose_bound_at",
+                "rules": [],
+                "type": "date",
+                "enableTime": true,
+                "minDate": "2026-10-12 9:00"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "browser_at",
+                "rules": [],
+                "type": "date",
+                "enableTime": true,
+                "minDate": "2026-10-12 09:00"
             }
         ],
         "formClass": [],
@@ -2080,6 +2100,24 @@
                 ],
                 "type": "time",
                 "max": "24:00",
+                "step": 15,
+                "clearable": true,
+                "clearLabel": "Clear field"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "shift_at",
+                "rules": [
+                    "nullable",
+                    "date_format:H:i",
+                    "after_or_equal:08:00",
+                    "before_or_equal:18:00"
+                ],
+                "type": "time",
+                "min": "08:00",
+                "max": "18:00",
                 "step": 15,
                 "clearable": true,
                 "clearLabel": "Clear field"
@@ -2268,6 +2306,38 @@
                 "weekStartsOn": 0,
                 "timezone": "Europe/Amsterdam",
                 "serverTimezone": "Europe/Amsterdam"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "loose_bound_at",
+                "rules": [],
+                "type": "date",
+                "enableTime": true,
+                "minDate": "2026-10-12 9:00",
+                "format": "DD-MM-YYYY",
+                "weekNumbers": true,
+                "markedDatesUrl": "/calendar/marked",
+                "weekStartsOn": 0,
+                "timezone": "browser",
+                "serverTimezone": "Europe/Amsterdam"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "browser_at",
+                "rules": [],
+                "type": "date",
+                "enableTime": true,
+                "minDate": "2026-10-12 09:00",
+                "format": "DD-MM-YYYY",
+                "weekNumbers": true,
+                "markedDatesUrl": "/calendar/marked",
+                "weekStartsOn": 0,
+                "timezone": "browser",
+                "serverTimezone": "Europe/Amsterdam"
             }
         ],
         "formClass": [],
@@ -2374,6 +2444,24 @@
                 ],
                 "type": "time",
                 "max": "24:00",
+                "step": 15,
+                "clearable": true,
+                "clearLabel": "Veld leegmaken"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "shift_at",
+                "rules": [
+                    "nullable",
+                    "date_format:H:i",
+                    "after_or_equal:08:00",
+                    "before_or_equal:18:00"
+                ],
+                "type": "time",
+                "min": "08:00",
+                "max": "18:00",
                 "step": 15,
                 "clearable": true,
                 "clearLabel": "Veld leegmaken"

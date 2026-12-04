@@ -2,7 +2,9 @@ use laravel::time::civil;
 use serde::ser::{Serialize, SerializeMap, Serializer};
 use serde_json::{Map, Value};
 
-use crate::moment::{calendar_date_of, digit_date_prefix, has_time, parse, weekday_of};
+use crate::moment::{
+    calendar_date_of, digit_date_prefix, has_time, parse, readable_moment, weekday_of,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DisabledDate {
@@ -313,13 +315,13 @@ impl DateBounds {
         timezone: &laravel::time::tz::TimeZone,
     ) -> Option<Crossed<'_>> {
         if let Some(min) = self.min.as_deref()
-            && self.compare(value, min, timezone) == Some(std::cmp::Ordering::Less)
+            && self.compare(value, min, timezone).is_lt()
         {
             return Some(Crossed::Min(min));
         }
 
         if let Some(max) = self.max.as_deref()
-            && self.compare(value, max, timezone) == Some(std::cmp::Ordering::Greater)
+            && self.compare(value, max, timezone).is_gt()
         {
             return Some(Crossed::Max(max));
         }
@@ -332,17 +334,26 @@ impl DateBounds {
         value: &str,
         bound: &str,
         timezone: &laravel::time::tz::TimeZone,
-    ) -> Option<std::cmp::Ordering> {
-        if value.is_empty() {
-            return None;
+    ) -> std::cmp::Ordering {
+        if self.with_time
+            && has_time(bound)
+            && let Some(order) = compare_moments(value, bound, timezone)
+        {
+            return order;
         }
 
-        if self.with_time && has_time(bound) {
-            return Some(parse(value, timezone)?.cmp(&parse(bound, timezone)?));
-        }
-
-        Some(calendar_date_of(value)?.cmp(calendar_date_of(bound)?))
+        readable_moment(value)
+            .map(|moment| moment.date)
+            .cmp(&calendar_date_of(bound))
     }
+}
+
+fn compare_moments(
+    value: &str,
+    bound: &str,
+    timezone: &laravel::time::tz::TimeZone,
+) -> Option<std::cmp::Ordering> {
+    Some(parse(value, timezone)?.cmp(&parse(bound, timezone)?))
 }
 
 pub(crate) enum Crossed<'a> {

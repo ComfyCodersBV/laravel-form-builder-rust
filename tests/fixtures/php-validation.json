@@ -645,7 +645,13 @@
             "dst_at": [
                 "date_bounds"
             ],
-            "dst_gap_at": []
+            "dst_gap_at": [],
+            "loose_bound_at": [
+                "date_bounds"
+            ],
+            "browser_at": [
+                "date_bounds"
+            ]
         },
         "attributes": {},
         "results": [
@@ -690,9 +696,6 @@
                 "errors": {
                     "published_on": [
                         "The published on must be on or before 2026-10-31."
-                    ],
-                    "starts_at": [
-                        "The starts at must be on or after 2026-10-12 09:00."
                     ]
                 }
             },
@@ -719,11 +722,13 @@
                 }
             },
             {
-                "bag": "default",
-                "errors": {
-                    "dst_at": [
-                        "The dst at must be on or after 2026-10-25 02:30."
-                    ]
+                "values": {
+                    "published_on": "2026-10-13",
+                    "starts_at": "2026-10-12 09:00:00",
+                    "meeting_at": "not a date",
+                    "plain_on": "2026-10-31T23:30:00-05:00",
+                    "dst_at": "2026-10-25 01:30:00",
+                    "dst_gap_at": "2026-03-29 02:30:00"
                 }
             },
             {
@@ -736,6 +741,48 @@
                     },
                     "dst_at": "2026-10-25 02:30:00",
                     "dst_gap_at": "2026-10-25 00:30:00"
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "The published on field must be a valid date."
+                    ],
+                    "starts_at": [
+                        "The starts at field must be a valid date."
+                    ],
+                    "loose_bound_at": [
+                        "The loose bound at must be on or after 2026-10-12 9:00."
+                    ],
+                    "browser_at": [
+                        "The browser at must be on or after 2026-10-12 09:00."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "The published on field must be a valid date."
+                    ],
+                    "browser_at": [
+                        "The browser at must be on or after 2026-10-12 09:00."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "The published on field must be a valid date."
+                    ],
+                    "starts_at": [
+                        "The starts at must be on or after 2026-10-12 09:00."
+                    ],
+                    "dst_at": [
+                        "The dst at field must be a valid date."
+                    ]
                 }
             }
         ]
@@ -769,6 +816,12 @@
                 "nullable",
                 "date_format:H:i",
                 "before_or_equal:24:00"
+            ],
+            "shift_at": [
+                "nullable",
+                "date_format:H:i",
+                "after_or_equal:08:00",
+                "before_or_equal:18:00"
             ]
         },
         "attributes": {},
@@ -858,6 +911,25 @@
                         "The after open field must be a date after opens at."
                     ]
                 }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "closes_at": [
+                        "The closes at field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "closes_at": [
+                        "The closes at field is required."
+                    ],
+                    "shift_at": [
+                        "The shift at field must be a date before or equal to 18:00."
+                    ]
+                }
             }
         ]
     },
@@ -883,7 +955,13 @@
             "dst_at": [
                 "date_bounds"
             ],
-            "dst_gap_at": []
+            "dst_gap_at": [],
+            "loose_bound_at": [
+                "date_bounds"
+            ],
+            "browser_at": [
+                "date_bounds"
+            ]
         },
         "attributes": {
             "published_on": "Published on",
@@ -980,6 +1058,45 @@
                     "dst_at": "2026-10-25 02:30:00",
                     "dst_gap_at": "2026-10-25 02:30:00"
                 }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "The Published on field must be a valid date."
+                    ],
+                    "starts_at": [
+                        "The starts at field must be a valid date."
+                    ],
+                    "loose_bound_at": [
+                        "Loose bound at moet op of na 2026-10-12 9:00 liggen."
+                    ],
+                    "browser_at": [
+                        "Browser at moet op of na 2026-10-12 09:00 liggen."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "The Published on field must be a valid date."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "The Published on field must be a valid date."
+                    ],
+                    "starts_at": [
+                        "Starts at moet op of na 2026-10-12 09:00 liggen."
+                    ],
+                    "dst_at": [
+                        "The dst at field must be a valid date."
+                    ]
+                }
             }
         ]
     },
@@ -1012,6 +1129,12 @@
                 "nullable",
                 "date_format:H:i",
                 "before_or_equal:24:00"
+            ],
+            "shift_at": [
+                "nullable",
+                "date_format:H:i",
+                "after_or_equal:08:00",
+                "before_or_equal:18:00"
             ]
         },
         "attributes": {
@@ -1056,6 +1179,25 @@
                     ],
                     "late_at": [
                         "The late at field must match the format H:i."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "closes_at": [
+                        "The closes at field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "closes_at": [
+                        "The closes at field is required."
+                    ],
+                    "shift_at": [
+                        "The shift at field must be a date before or equal to 18:00."
                     ]
                 }
             }

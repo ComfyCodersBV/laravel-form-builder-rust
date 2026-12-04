@@ -223,11 +223,15 @@ impl DateOptions {
             return None;
         }
 
-        let rule = DateBounds::new(
+        let mut rule = DateBounds::new(
             attributes.get("minDate").and_then(Value::as_str),
             attributes.get("maxDate").and_then(Value::as_str),
             attributes.get("enableTime").is_some_and(truthy),
         );
+
+        if let Some(timezone) = self.timezone(attributes, settings) {
+            rule = rule.timezone(timezone);
+        }
 
         (!rule.is_empty()).then_some(rule)
     }
