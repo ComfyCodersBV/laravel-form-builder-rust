@@ -52,19 +52,7 @@ impl ValidationRule for Numeric {
 
 impl ValidationRule for Integer {
     async fn validate(&self, field: &Field<'_>) -> Result<(), RuleError> {
-        let integer = match field.value {
-            Some(InputValue::Number(number)) => {
-                number.as_i64().is_some()
-                    || number.as_f64().is_some_and(|float| {
-                        float.fract() == 0.0 && float >= i64::MIN as f64 && float < i64::MAX as f64
-                    })
-            }
-            Some(InputValue::String(text)) => is_integer_text(text),
-            Some(InputValue::Bool(boolean)) => *boolean,
-            _ => false,
-        };
-
-        if integer {
+        if field.value.and_then(integer_value).is_some() {
             return Ok(());
         }
 
@@ -220,33 +208,49 @@ fn number_text(integer: Option<i64>, float: Option<f64>) -> String {
     }
 }
 
-fn is_integer_text(text: &str) -> bool {
+pub(crate) fn integer_value(value: &InputValue) -> Option<i64> {
+    match value {
+        InputValue::Number(number) => number.as_i64().or_else(|| {
+            number
+                .as_f64()
+                .filter(|float| {
+                    float.fract() == 0.0 && *float >= i64::MIN as f64 && *float < i64::MAX as f64
+                })
+                .map(|float| float as i64)
+        }),
+        InputValue::String(text) => integer_text(text),
+        InputValue::Bool(true) => Some(1),
+        _ => None,
+    }
+}
+
+fn integer_text(text: &str) -> Option<i64> {
     let trimmed = text.trim_matches(|character: char| " \t\n\r\x0B".contains(character));
     let digits = trimmed.strip_prefix(['+', '-']).unwrap_or(trimmed);
 
     if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
-        return false;
+        return None;
     }
 
     if digits.len() > 1 && digits.starts_with('0') {
-        return false;
+        return None;
     }
 
-    trimmed.parse::<i64>().is_ok()
+    trimmed.parse::<i64>().ok()
 }
 
 #[cfg(test)]
 mod tests {
-    use super::is_integer_text;
+    use super::integer_text;
 
     #[test]
     fn it_reads_integers_like_filter_validate_int() {
         for integer in ["0", "-0", "42", " 42 ", "+7", "-9223372036854775808"] {
-            assert!(is_integer_text(integer), "{integer} is an integer");
+            assert!(integer_text(integer).is_some(), "{integer} is an integer");
         }
 
         for text in ["", "01", "1.0", "1e3", "abc", "9223372036854775808", "- 1"] {
-            assert!(!is_integer_text(text), "{text} is not an integer");
+            assert!(integer_text(text).is_none(), "{text} is not an integer");
         }
     }
 }

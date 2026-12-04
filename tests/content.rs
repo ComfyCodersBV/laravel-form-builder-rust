@@ -214,6 +214,33 @@ async fn a_money_bound_never_loosens_when_it_converts_to_minor_units() {
 }
 
 #[laravel::test]
+async fn a_money_field_checks_the_bounds_of_every_amount_the_integer_rule_accepts() {
+    let form = FormConfig::make([Money::make("a").max_value(1000)]);
+
+    for value in [
+        json!("100001\n"),
+        json!(" 100001"),
+        json!("100001 "),
+        json!("+100001"),
+        json!(100001.0),
+    ] {
+        assert!(
+            validate(&form, json!({ "a": value })).await.is_err(),
+            "{value} should be out of bounds"
+        );
+    }
+
+    assert!(
+        validate(
+            &FormConfig::make([Money::make("a").min_value(0.05)]),
+            json!({ "a": true })
+        )
+        .await
+        .is_err()
+    );
+}
+
+#[laravel::test]
 async fn a_money_field_falls_back_to_plain_formatting_for_an_unknown_locale() {
     for locale in ["xx".to_owned(), "garbage!!".to_owned(), "a".repeat(200)] {
         assert_eq!(
