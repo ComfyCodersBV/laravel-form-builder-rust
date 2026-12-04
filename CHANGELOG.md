@@ -60,3 +60,8 @@ All notable changes to `tranquil-tools-form-builder` will be documented in this 
 * `min` and `max` on a repeater add `min:N` and `max:N` after its own rules, so the server checks the number of rows.
 * `get_attributes` names the fields of a repeater row with the row prefix, such as `barrels.*.kind`, and a message of an expanded field uses that label, or else the path of the field, as Laravel does.
 * A null files field without rules of its own passes the rules of its files, as in Laravel.
+* The button, submit and delete button fields, with every option the PHP fields send, their English and Dutch default labels and confirmation, and the provider's `submit_icon`.
+* The recaptcha field and its `recaptcha:action,score` rule, which verifies the token with Google's `siteverify` as PHP's `RecaptchaRule` does, with its English and Dutch message.
+* `FormBuilderServiceProvider` sets the `form-builder.recaptcha` config: `recaptcha_site_key`, `recaptcha_secret_key`, `recaptcha_enabled`, `recaptcha_default_action` and `recaptcha_default_score`, and reads `RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY` and `RECAPTCHA_ENABLED` from the environment. `recaptcha_script()` is PHP's `FormBuilder::recaptchaJs()`.
+* The `make:form` command writes a form definition from a stub, which an application `stubs/form.stub` replaces.
+* The demo has a contact form with a recaptcha field, a submit button, a button that emits an event and a delete button.
