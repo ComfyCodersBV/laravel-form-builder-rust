@@ -309,3 +309,28 @@ async fn a_posted_upload_marker_is_ignored() {
 
     assert_eq!(Value::Object(values), json!({ "note": { "kept": "yes" } }));
 }
+
+#[laravel::test(app = app)]
+async fn a_files_field_with_sparse_or_unordered_keys_leaves_no_empty_value(app: Application) {
+    app.post("/albums")
+        .header("Accept", "application/json")
+        .attach("covers[0]", Attachment::from_data(PNG, "a.png"))
+        .attach("covers[2]", Attachment::from_data(PNG, "c.png"))
+        .await
+        .assert_ok()
+        .assert_exact_json(json!({
+            "values": {},
+            "files": { "covers.0": "a.png", "covers.2": "c.png" },
+        }));
+
+    app.post("/albums")
+        .header("Accept", "application/json")
+        .attach("covers[1]", Attachment::from_data(PNG, "b.png"))
+        .attach("covers[0]", Attachment::from_data(PNG, "a.png"))
+        .await
+        .assert_ok()
+        .assert_exact_json(json!({
+            "values": {},
+            "files": { "covers.1": "b.png", "covers.0": "a.png" },
+        }));
+}

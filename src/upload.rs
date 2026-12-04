@@ -11,8 +11,6 @@ use laravel::validation::{InputValue, Rules, Validate, ValidatesRequest, Validat
 use serde::de::{DeserializeSeed, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde_json::{Map, Value};
 
-use crate::php::keys_form_a_list;
-
 const MARKER: &str = "\u{0}upload";
 const MULTIPART: &str = "multipart/form-data";
 
@@ -98,7 +96,7 @@ impl Uploads {
         match value {
             Value::Object(entries) => {
                 let before = entries.len();
-                let is_list = keys_form_a_list(entries.keys().map(String::as_str));
+                let is_list = entries.keys().all(|key| is_index(key));
 
                 entries
                     .retain(|key, child| !self.take_from(child, &format!("{path}.{key}"), taken));
@@ -128,6 +126,12 @@ impl Uploads {
 
         (stored_path == path).then_some(file)
     }
+}
+
+fn is_index(key: &str) -> bool {
+    let is_digits = !key.is_empty() && key.bytes().all(|byte| byte.is_ascii_digit());
+
+    is_digits && (key == "0" || !key.starts_with('0'))
 }
 
 fn strip_markers(input: &mut Map<String, Value>) {
