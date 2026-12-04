@@ -59,7 +59,12 @@ impl WysiwygOptions {
             return;
         }
 
-        match settings.wysiwyg_editor_options(settings.wysiwyg_default_editor()) {
+        let editor = attributes
+            .get(EDITOR)
+            .and_then(Value::as_str)
+            .unwrap_or_else(|| settings.wysiwyg_default_editor());
+
+        match settings.wysiwyg_editor_options(editor) {
             Some(options) => {
                 attributes.insert(OPTIONS.to_owned(), options.clone());
             }

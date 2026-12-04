@@ -337,10 +337,6 @@ fn a_wysiwyg_field_takes_its_editor_and_its_options_from_the_provider() {
     assert_eq!(body["editor"], "quill");
     assert_eq!(body["options"]["theme"], "snow");
 
-    let trix = schema(Wysiwyg::make("body").editor("trix"));
-
-    assert_eq!(trix["editor"], "trix");
-    assert_eq!(trix["options"]["theme"], "snow");
     assert_eq!(
         schema(Wysiwyg::make("body").options(json!({ "theme": "bubble" })))["options"],
         json!({ "theme": "bubble" })
@@ -365,6 +361,57 @@ fn a_wysiwyg_field_takes_its_editor_and_its_options_from_the_provider() {
         .collect();
 
     assert!(!keys.contains(&"options".to_owned()));
+}
+
+#[test]
+fn a_wysiwyg_field_loads_the_options_of_the_chosen_editor() {
+    let provider = FormBuilderServiceProvider::new()
+        .wysiwyg_editor_options("trix", json!({ "toolbar": "minimal" }));
+    let trix = schema_with(Wysiwyg::make("body").editor("trix"), &provider);
+
+    assert_eq!(trix["editor"], "trix");
+    assert_eq!(trix["options"], json!({ "toolbar": "minimal" }));
+}
+
+#[test]
+fn a_wysiwyg_editor_without_options_drops_the_options_of_the_default_editor() {
+    let trix = schema(Wysiwyg::make("body").editor("trix"));
+
+    assert_eq!(trix["editor"], "trix");
+    assert!(trix.get("options").is_none());
+}
+
+#[test]
+fn explicit_wysiwyg_options_win_over_the_chosen_editor_in_either_order() {
+    let provider = FormBuilderServiceProvider::new()
+        .wysiwyg_editor_options("trix", json!({ "toolbar": "minimal" }));
+
+    for field in [
+        Wysiwyg::make("body")
+            .options(json!({ "theme": "bubble" }))
+            .editor("trix"),
+        Wysiwyg::make("body")
+            .editor("trix")
+            .options(json!({ "theme": "bubble" })),
+    ] {
+        assert_eq!(
+            schema_with(field, &provider)["options"],
+            json!({ "theme": "bubble" })
+        );
+    }
+}
+
+#[test]
+fn a_wysiwyg_profile_sends_no_editor_options_after_the_editor_changes() {
+    let provider = FormBuilderServiceProvider::new()
+        .wysiwyg_editor_options("trix", json!({ "toolbar": "minimal" }))
+        .wysiwyg_profile("email", ["bold"]);
+    let profiled = schema_with(
+        Wysiwyg::make("body").editor("trix").profile("email"),
+        &provider,
+    );
+
+    assert_eq!(profiled["options"], json!([]));
 }
 
 #[test]
