@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use laravel::http::Request;
 use laravel::validation::InvalidInput;
@@ -18,7 +18,7 @@ pub(crate) struct Precognition {
 #[derive(Debug)]
 struct Only {
     names: HashSet<String>,
-    patterns: Vec<String>,
+    patterns: HashMap<(usize, Option<String>), Vec<String>>,
 }
 
 impl Precognition {
@@ -36,9 +36,18 @@ impl Precognition {
                 let (patterns, names): (Vec<String>, Vec<String>) =
                     only.into_iter().partition(|name| name.contains('*'));
 
+                let mut buckets: HashMap<(usize, Option<String>), Vec<String>> = HashMap::new();
+
+                for pattern in patterns {
+                    buckets
+                        .entry(bucket_of(&pattern))
+                        .or_default()
+                        .push(pattern);
+                }
+
                 Only {
                     names: names.into_iter().collect(),
-                    patterns,
+                    patterns: buckets,
                 }
             });
 
@@ -50,11 +59,21 @@ impl Precognition {
             return true;
         };
 
-        only.names.contains(attribute)
-            || only
-                .patterns
-                .iter()
-                .any(|pattern| matches_pattern(pattern, attribute))
+        if only.names.contains(attribute) {
+            return true;
+        }
+
+        let segment_count = attribute.split('.').count();
+        let first = attribute.split('.').next().unwrap_or_default();
+
+        [
+            (segment_count, Some(first.to_owned())),
+            (segment_count, None),
+        ]
+        .iter()
+        .filter_map(|bucket| only.patterns.get(bucket))
+        .flatten()
+        .any(|pattern| matches_pattern(pattern, attribute))
     }
 
     pub(crate) fn success() -> laravel::Error {
@@ -69,6 +88,13 @@ impl Precognition {
             .with_header(PRECOGNITION, "true")
             .with_header(VARY, PRECOGNITION)
     }
+}
+
+fn bucket_of(pattern: &str) -> (usize, Option<String>) {
+    let first = pattern.split('.').next().unwrap_or_default();
+    let literal = (!first.contains('*')).then(|| first.to_owned());
+
+    (pattern.split('.').count(), literal)
 }
 
 fn matches_pattern(pattern: &str, attribute: &str) -> bool {
@@ -137,6 +163,7 @@ mod tests {
             ("lines.*", "lines.0"),
             ("lines.*.name", "lines.12.name"),
             ("a*c", "abbc"),
+            ("*b", "ab"),
             ("a*b*c", "aXbYc"),
             ("*", "name"),
             ("**", "ab"),
@@ -155,6 +182,8 @@ mod tests {
             ("lines.*", "lines.0.name"),
             ("*", "a.b"),
             ("a*c", "ac"),
+            ("a*b*c", "ab"),
+            ("*a", "ab"),
             ("**", "a"),
             ("", "name"),
         ] {
