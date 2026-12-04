@@ -236,14 +236,35 @@ fn integer_key(key: &str) -> Option<i64> {
     key.parse::<i64>().ok()
 }
 
+pub(crate) fn raw_url_encode(text: &str) -> String {
+    text.bytes()
+        .map(|byte| {
+            if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) {
+                return char::from(byte).to_string();
+            }
+
+            format!("%{byte:02X}")
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::json;
 
     use super::{
         array_key, empty_objects_as_lists, loosely_equal, loosely_equal_strings, numeric_string,
-        php_arrays, php_float_cast, php_float_string,
+        php_arrays, php_float_cast, php_float_string, raw_url_encode,
     };
+
+    #[test]
+    fn it_encodes_like_rawurlencode() {
+        assert_eq!(raw_url_encode("6Lc-AbC_9.x~"), "6Lc-AbC_9.x~");
+        assert_eq!(
+            raw_url_encode("a\"></script> é+&*"),
+            "a%22%3E%3C%2Fscript%3E%20%C3%A9%2B%26%2A"
+        );
+    }
 
     #[test]
     fn it_casts_the_leading_number_of_a_text_to_a_float_like_php() {

@@ -7,6 +7,7 @@ use serde_json::{Map, Value, json};
 
 use crate::field::picker_timezone;
 use crate::moment::timezone;
+use crate::php::raw_url_encode;
 
 const DEFAULT_LOCALE: &str = "en";
 const DEFAULT_TIMEZONE: &str = "UTC";
@@ -238,10 +239,11 @@ impl FormSettings {
     pub fn recaptcha_script(&self) -> String {
         let Some(site_key) = self
             .recaptcha_site_key()
-            .filter(|site_key| self.recaptcha_enabled && !site_key.is_empty())
+            .filter(|site_key| self.recaptcha_enabled && !site_key.is_empty() && *site_key != "0")
         else {
             return String::new();
         };
+        let site_key = raw_url_encode(site_key);
 
         format!(r#"<script src="{RECAPTCHA_SCRIPT_URL}?render={site_key}"></script>"#)
     }

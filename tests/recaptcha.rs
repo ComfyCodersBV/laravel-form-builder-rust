@@ -134,6 +134,20 @@ fn the_script_tag_needs_a_site_key_and_an_enabled_recaptcha() {
         r#"<script src="https://www.google.com/recaptcha/api.js?render=site"></script>"#
     );
     assert_eq!(disabled.settings().recaptcha_script(), "");
+    assert_eq!(
+        FormBuilderServiceProvider::new()
+            .recaptcha_site_key(r#"key"><script>"#)
+            .settings()
+            .recaptcha_script(),
+        r#"<script src="https://www.google.com/recaptcha/api.js?render=key%22%3E%3Cscript%3E"></script>"#
+    );
+    assert_eq!(
+        FormBuilderServiceProvider::new()
+            .recaptcha_site_key("0")
+            .settings()
+            .recaptcha_script(),
+        ""
+    );
     assert_eq!(FormSettings::default().recaptcha_script(), "");
 }
 
