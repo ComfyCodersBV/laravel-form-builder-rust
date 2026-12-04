@@ -2,6 +2,10 @@
 
 All notable changes to `tranquil-tools-form-builder` will be documented in this file.
 
+## 0.1.4 - 2026-12-04
+* `Wysiwyg::editor` loads the provider's options of the chosen editor, as PHP 1.26.11 does. Before this `editor("trix")` kept the options of the default editor, so a Trix field got the Quill toolbar. An editor without options in the provider sends no `options`. Options set with `options()` win in either order.
+* The parity fixture comes from PHP 1.26.11. A non-themed fixture run no longer creates an empty `trix` entry in the PHP config, so it matches a provider without `trix` options.
+
 ## 0.1.3 - 2026-12-04
 * `options_for` reads the value of an option row the same way as a disabled option: the `option_value` column, then `value`, then the key of a row in a map, as PHP 1.26.9 does. Before this the `DependentOption` rule only read the `option_value` column, so rows that carry their value under `value` were refused for every choice.
 * A row in a map without a value in `option_groups` or `options_for` sends its key under the `option_value` column, so the frontend can select it, as PHP 1.26.9 does. Separator rows, rows in a list and plain options in a map are unchanged.

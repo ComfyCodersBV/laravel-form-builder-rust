@@ -1,6 +1,6 @@
 [package]
 name = "tranquil-tools-form-builder"
-version = "0.1.3"
+version = "0.1.4"
 edition = "2024"
 rust-version = "1.99"
 description = "Forms for Laravel Rust, rendered by the tranquil-tools Vue form builder"
