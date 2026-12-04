@@ -2,11 +2,13 @@ mod check;
 mod choice;
 mod date;
 mod display;
+mod file;
 mod key_value;
 mod money;
 mod number;
 mod plain;
 mod radio;
+mod repeater;
 mod section;
 mod select;
 mod tags;
@@ -27,9 +29,11 @@ use crate::provider::FormSettings;
 use crate::rule::{FieldRule, presence_first};
 use crate::translations::field_translation;
 use date::DateOptions;
+use file::FileOptions;
 use key_value::add_masked_key_pattern;
 use money::{MoneyOptions, normalize_money};
 use radio::radio_schema;
+use repeater::RepeaterOptions;
 use section::SectionOptions;
 use select::SelectOptions;
 use tags::{TagsOptions, normalize_tags};
@@ -41,6 +45,7 @@ pub use check::Checkable;
 pub use choice::{Choice, Inline};
 pub use date::DatePicker;
 pub(crate) use date::picker_timezone;
+pub use file::{CurrentFile, Upload};
 pub use number::NumberValue;
 pub(crate) use radio::group_radios;
 pub use section::Container;
@@ -61,12 +66,15 @@ pub mod kind {
     pub struct DateTime;
     pub struct Display;
     pub struct Email;
+    pub struct File;
+    pub struct Files;
     pub struct Hidden;
     pub struct KeyValue;
     pub struct Money;
     pub struct Number;
     pub struct Password;
     pub struct Radio;
+    pub struct Repeater;
     pub struct Section;
     pub struct Select;
     pub struct Step;
@@ -120,6 +128,8 @@ pub(crate) enum Variant {
     Wysiwyg(WysiwygOptions),
     Translatable(Box<TranslatableOptions>),
     Section(SectionOptions),
+    File(FileOptions),
+    Repeater(RepeaterOptions),
 }
 
 #[derive(Debug, Clone)]
@@ -481,6 +491,16 @@ impl FieldState {
 
                 schema.insert("fields".to_owned(), Value::Array(group_radios(fields)));
             }
+            Variant::Repeater(repeater) => {
+                let states = repeater.states();
+                let row_chain = ConditionChain::apply(&states);
+                let fields = states
+                    .iter()
+                    .map(|child| Value::Object(child.schema(settings, &row_chain)))
+                    .collect();
+
+                schema.insert("fields".to_owned(), Value::Array(fields));
+            }
             _ => {}
         }
 
@@ -509,9 +529,59 @@ impl FieldState {
             child.state.collect_states(states);
         }
     }
+
+    pub(crate) fn collect_every_state<'a>(&'a self, states: &mut Vec<&'a FieldState>) {
+        states.push(self);
+
+        let nested = match &self.variant {
+            Variant::Section(section) => section.children.as_slice(),
+            Variant::Repeater(repeater) => repeater.children.as_slice(),
+            _ => &[],
+        };
+
+        for child in nested {
+            child.state.collect_every_state(states);
+        }
+    }
 }
 
 impl FieldState {
+    pub(crate) fn collect_file_patterns(&self, scope: &[String], patterns: &mut Vec<Vec<String>>) {
+        if self.name.is_empty() {
+            return;
+        }
+
+        let mut path = scope.to_vec();
+        path.extend(self.name.split('.').map(str::to_owned));
+
+        match &self.variant {
+            Variant::File(_) => {
+                if self.attributes.get("multiple").is_some_and(truthy) {
+                    path.push("*".to_owned());
+                }
+
+                patterns.push(path);
+            }
+            Variant::Repeater(repeater) => {
+                path.push("*".to_owned());
+
+                for child in repeater.states() {
+                    if child.submits_value() {
+                        child.collect_file_patterns(&path, patterns);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+
+    pub(crate) fn removable_keys(&self) -> Option<Vec<String>> {
+        match &self.variant {
+            Variant::File(file) => file.removable_keys(),
+            _ => None,
+        }
+    }
+
     pub(crate) fn submits_value(&self) -> bool {
         !matches!(self.variant, Variant::Display | Variant::Section(_))
     }
@@ -572,6 +642,7 @@ impl FieldState {
     pub(crate) fn prepare_value(&self, value: &Value) -> Option<Value> {
         match (&self.variant, value) {
             (Variant::Tags(_), Value::String(_)) => Some(split_tags(value.clone())),
+            (Variant::Repeater(repeater), _) => repeater.prepare_rows(value),
             (_, Value::String(text)) if self.uppercases() => {
                 Some(Value::String(text.to_uppercase()))
             }
@@ -608,6 +679,10 @@ impl FieldState {
             return translatable.inner().is_some_and(FieldState::uses_dates);
         }
 
+        if let Variant::Repeater(repeater) = &self.variant {
+            return repeater.states().into_iter().any(FieldState::uses_dates);
+        }
+
         self.date.is_some() || self.time_picker
     }
 
@@ -640,17 +715,18 @@ impl FieldState {
         &self,
         chain: &ConditionChain,
         settings: &FormSettings,
+        scope: &str,
     ) -> Vec<(String, Vec<FieldRule>)> {
         let mut rules = Vec::new();
 
         if let Some(children) = self.children() {
             for child in children {
-                for (name, child_rules) in child.state.validation_rules(chain, settings) {
+                for (name, child_rules) in child.state.validation_rules(chain, settings, scope) {
                     upsert(&mut rules, name, child_rules);
                 }
             }
 
-            return self.with_exclusions(rules, chain);
+            return self.with_exclusions(rules, chain, scope);
         }
 
         if !self.submits_value() {
@@ -662,10 +738,20 @@ impl FieldState {
         }
 
         if let Some(flag) = &self.remove_flag {
-            rules.push((
-                flag.clone(),
-                vec![FieldRule::from("nullable"), FieldRule::from("boolean")],
-            ));
+            rules.extend(self.remove_flag_rules(flag));
+        }
+
+        if let Variant::File(file) = &self.variant
+            && !file.file_rules.is_empty()
+            && !self.name.is_empty()
+        {
+            rules.push((format!("{}.*", self.name), file.file_rules.clone()));
+        }
+
+        if let Variant::Repeater(repeater) = &self.variant
+            && !self.name.is_empty()
+        {
+            rules.extend(self.row_rules(repeater, settings, scope));
         }
 
         if let Variant::Tags(tags) = &self.variant
@@ -678,19 +764,73 @@ impl FieldState {
             rules.extend(translatable.nested_rules(&self.name, settings));
         }
 
-        self.with_exclusions(rules, chain)
+        self.with_exclusions(rules, chain, scope)
+    }
+
+    fn remove_flag_rules(&self, flag: &str) -> Vec<(String, Vec<FieldRule>)> {
+        let Some(keys) = self.removable_keys() else {
+            return vec![(
+                flag.to_owned(),
+                vec![FieldRule::from("nullable"), FieldRule::from("boolean")],
+            )];
+        };
+
+        vec![
+            (
+                flag.to_owned(),
+                vec![FieldRule::from("nullable"), FieldRule::from("array")],
+            ),
+            (
+                format!("{flag}.*"),
+                vec![FieldRule::from("string"), FieldRule::In(keys)],
+            ),
+        ]
+    }
+
+    fn row_rules(
+        &self,
+        repeater: &RepeaterOptions,
+        settings: &FormSettings,
+        scope: &str,
+    ) -> Vec<(String, Vec<FieldRule>)> {
+        let states = repeater.states();
+        let row_chain = ConditionChain::apply(&states);
+        let row_scope = format!("{scope}{}.*.", self.name);
+        let mut rules = Vec::new();
+
+        for child in states {
+            if child.name.is_empty() || !child.submits_value() {
+                continue;
+            }
+
+            for (name, child_rules) in child.validation_rules(&row_chain, settings, &row_scope) {
+                if child_rules.is_empty() {
+                    continue;
+                }
+
+                upsert(&mut rules, format!("{}.*.{name}", self.name), child_rules);
+            }
+        }
+
+        rules
     }
 
     fn with_exclusions(
         &self,
         rules: Vec<(String, Vec<FieldRule>)>,
         chain: &ConditionChain,
+        scope: &str,
     ) -> Vec<(String, Vec<FieldRule>)> {
         let exclusions: Vec<FieldRule> = self
             .visible_when
             .iter()
             .chain(chain.inherited(self))
-            .map(|visibility| FieldRule::exclude_unless(&visibility.field, &visibility.values))
+            .map(|visibility| {
+                FieldRule::exclude_unless(
+                    &format!("{scope}{}", visibility.field),
+                    &visibility.values,
+                )
+            })
             .collect();
 
         rules

@@ -1,6 +1,7 @@
 use laravel::validation::{Field, InputValue, Message, RuleError, ValidationRule};
 
 use crate::php::{numeric_string, php_float_string};
+use crate::upload::{Uploads, is_placeholder};
 
 pub(crate) struct Numeric;
 
@@ -26,6 +27,11 @@ pub(crate) enum Size {
     Min(SizeType, Limit),
     Max(SizeType, Limit),
     Between(SizeType, Limit, Limit),
+}
+
+pub(crate) struct SizeRule {
+    pub(crate) size: Size,
+    pub(crate) uploads: Uploads,
 }
 
 impl ValidationRule for Numeric {
@@ -88,7 +94,8 @@ impl ValidationRule for List {
         if matches!(
             field.value,
             Some(InputValue::Array(_) | InputValue::Object(_))
-        ) {
+        ) && !is_placeholder(field.value)
+        {
             return Ok(());
         }
 
@@ -96,30 +103,60 @@ impl ValidationRule for List {
     }
 }
 
-impl ValidationRule for Size {
+impl ValidationRule for SizeRule {
     async fn validate(&self, field: &Field<'_>) -> Result<(), RuleError> {
-        let Some(size) = field
-            .value
-            .and_then(|value| size_of(value, self.size_type()))
-        else {
+        let file = self.uploads.file(field.value, field.name);
+        let size = match file {
+            Some(file) => Some(file.size() as f64 / 1024.0),
+            None => field
+                .value
+                .and_then(|value| size_of(value, self.size.size_type())),
+        };
+
+        let Some(size) = size else {
             return Ok(());
         };
 
-        let passes = match self {
-            Self::Min(_, min) => size >= min.value,
-            Self::Max(_, max) => size <= max.value,
-            Self::Between(_, min, max) => size >= min.value && size <= max.value,
-        };
-
-        if passes {
+        if self.size.passes(size) {
             return Ok(());
         }
 
-        Err(field.reject(self.message()))
+        let message = match (file, self.size.size_type()) {
+            (Some(_), SizeType::Text) => self.size.file_message(),
+            _ => self.size.message(),
+        };
+
+        Err(field.reject(message))
     }
 }
 
 impl Size {
+    fn passes(&self, size: f64) -> bool {
+        match self {
+            Self::Min(_, min) => size >= min.value,
+            Self::Max(_, max) => size <= max.value,
+            Self::Between(_, min, max) => size >= min.value && size <= max.value,
+        }
+    }
+
+    fn file_message(&self) -> Message {
+        match self {
+            Self::Min(_, min) => {
+                Message::new("The :attribute field must be at least :min kilobytes.")
+                    .with("min", min.text.clone())
+            }
+            Self::Max(_, max) => {
+                Message::new("The :attribute field must not be greater than :max kilobytes.")
+                    .with("max", max.text.clone())
+            }
+            Self::Between(_, min, max) => {
+                Message::new("The :attribute field must be between :min and :max kilobytes.")
+                    .with("min", min.text.clone())
+                    .with("max", max.text.clone())
+            }
+        }
+    }
+
     fn size_type(&self) -> SizeType {
         match self {
             Self::Min(size_type, _) | Self::Max(size_type, _) | Self::Between(size_type, _, _) => {

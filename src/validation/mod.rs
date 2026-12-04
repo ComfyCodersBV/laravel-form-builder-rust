@@ -1,5 +1,7 @@
 mod dates;
 mod exclusion;
+mod expand;
+mod files;
 mod money;
 mod options;
 mod translate;
@@ -12,6 +14,7 @@ use crate::data;
 use crate::php::keys_form_a_list;
 use crate::provider::FormSettings;
 use crate::rule::FieldRule;
+use crate::upload::Uploads;
 use crate::{Error, Result};
 
 pub(crate) async fn validated_values(
@@ -19,16 +22,22 @@ pub(crate) async fn validated_values(
     attributes: &[(String, String)],
     mut input: Map<String, Value>,
     settings: &FormSettings,
+    validates: impl Fn(&str) -> bool,
+    uploads: &Uploads,
 ) -> std::result::Result<Map<String, Value>, ValidationError> {
+    let rules = expand::explode(rules, &input)
+        .into_iter()
+        .filter(|(name, _)| validates(name))
+        .collect();
     let exclusion =
         exclusion::exclude(rules, &input).map_err(|problem| failure(Error::Definition(problem)))?;
-    let validator =
-        translate::validator(&exclusion.kept, attributes, &input, settings).map_err(failure)?;
+    let validator = translate::validator(&exclusion.kept, attributes, &input, settings, uploads)
+        .map_err(failure)?;
 
     if let Err(error) = validator.validate(&input).await {
         return Err(match error {
             ValidationError::Invalid(errors) => {
-                ValidationError::Invalid(entries_last(errors, &exclusion.kept))
+                ValidationError::Invalid(in_rule_order(errors, &exclusion.kept))
             }
             other => other,
         });
@@ -52,14 +61,6 @@ pub(crate) async fn validated_values(
                 _ => false,
             })
     };
-    let (with_entries, plain): (Vec<_>, Vec<_>) = exclusion
-        .kept
-        .iter()
-        .partition(|(name, rules)| has_entries(name, rules));
-    let mut with_entries: Vec<&String> = with_entries.into_iter().map(|(name, _)| name).collect();
-
-    with_entries.sort_by_key(|name| lists.iter().position(|list| list == name));
-
     let children_of = |name: &str| -> Vec<&str> {
         exclusion
             .kept
@@ -77,29 +78,97 @@ pub(crate) async fn validated_values(
             && children.iter().all(|child| !child.contains('*'))
             && data::get(&input, name).is_some_and(|value| !value.is_null())
     };
-    let (parents, plain): (Vec<_>, Vec<_>) = plain
-        .into_iter()
-        .partition(|(name, rules)| has_nested_rules(name, rules));
-    let plain: Vec<&String> = plain.into_iter().map(|(name, _)| name).collect();
+    let mut deferred: Vec<&str> = Vec::new();
+    let mut created: Vec<&str> = Vec::new();
     let mut validated = Map::new();
 
-    for name in plain.into_iter().chain(with_entries) {
+    for (name, rules) in &exclusion.kept {
+        if let Some(list) = translate::entries_of(name) {
+            if deferred.contains(&list)
+                && let Some(value) = data::get(&input, list)
+            {
+                set_path(&mut validated, list, value.clone());
+            }
+
+            continue;
+        }
+
+        if has_entries(name, rules) {
+            deferred.push(name);
+            continue;
+        }
+
+        if has_nested_rules(name, rules) {
+            continue;
+        }
+
         if let Some(value) = data::get(&input, name) {
-            data::set(&mut validated, name, value.clone());
+            set_path(&mut validated, name, value.clone());
+            created.extend(name.match_indices('.').map(|(end, _)| &name[..end]));
         }
     }
 
-    for (parent, _) in parents {
-        if let Some(Value::Object(children)) = data::get(&validated, parent)
+    created.sort_by(|first, second| {
+        second
+            .split('.')
+            .count()
+            .cmp(&first.split('.').count())
+            .then(first.cmp(second))
+    });
+    created.dedup();
+
+    for container in created {
+        if let Some(Value::Object(children)) = data::get(&validated, container)
             && keys_form_a_list(children.keys().map(String::as_str))
         {
             let list = Value::Array(children.values().cloned().collect());
 
-            data::set(&mut validated, parent, list);
+            set_path(&mut validated, container, list);
         }
     }
 
     Ok(validated)
+}
+
+fn set_path(data: &mut Map<String, Value>, path: &str, value: Value) {
+    let Some((first, rest)) = path.split_once('.') else {
+        data.insert(path.to_owned(), value);
+        return;
+    };
+
+    let child = data
+        .entry(first.to_owned())
+        .or_insert_with(|| Value::Object(Map::new()));
+
+    set_in(child, rest, value);
+}
+
+fn set_in(target: &mut Value, path: &str, value: Value) {
+    let (first, rest) = path
+        .split_once('.')
+        .map_or((path, None), |(first, rest)| (first, Some(rest)));
+
+    if let Value::Array(items) = target
+        && let Some(item) = first
+            .parse::<usize>()
+            .ok()
+            .and_then(|index| items.get_mut(index))
+    {
+        match rest {
+            Some(rest) => set_in(item, rest, value),
+            None => *item = value,
+        }
+
+        return;
+    }
+
+    if !target.is_object() {
+        *target = Value::Object(Map::new());
+    }
+
+    if let Value::Object(entries) = target {
+        set_path(entries, path, value);
+    }
 }
 
 fn is_array_rule(rules: &[FieldRule]) -> bool {
@@ -108,25 +177,25 @@ fn is_array_rule(rules: &[FieldRule]) -> bool {
         .any(|rule| matches!(rule.as_named(), Some("array" | "list")))
 }
 
-fn entries_last(errors: InvalidInput, rules: &[(String, Vec<FieldRule>)]) -> InvalidInput {
-    let lists: Vec<String> = rules
-        .iter()
-        .filter_map(|(name, _)| translate::entries_of(name))
-        .map(|list| format!("{list}."))
-        .collect();
-
-    if lists.is_empty() {
-        return errors;
-    }
-
-    let list_of = |field: &str| {
-        lists
+fn in_rule_order(errors: InvalidInput, rules: &[(String, Vec<FieldRule>)]) -> InvalidInput {
+    let rank = |field: &str| {
+        rules
             .iter()
-            .position(|list| field.starts_with(list.as_str()))
+            .position(|(name, _)| name == field)
+            .or_else(|| {
+                rules.iter().position(|(name, _)| {
+                    translate::entries_of(name).is_some_and(|list| {
+                        field
+                            .strip_prefix(list)
+                            .is_some_and(|rest| rest.starts_with('.'))
+                    })
+                })
+            })
+            .unwrap_or(rules.len())
     };
     let mut ordered: Vec<(&String, &Vec<String>)> = errors.errors().iter().collect();
 
-    ordered.sort_by_key(|(field, _)| list_of(field).map_or(0, |position| position + 1));
+    ordered.sort_by_key(|(field, _)| rank(field));
 
     let mut reordered = InvalidInput::new();
 

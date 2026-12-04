@@ -637,7 +637,7 @@ async fn a_list_with_rules_for_its_items_returns_only_the_validated_items() {
 }
 
 #[laravel::test]
-async fn an_array_with_deeper_wildcard_rules_is_still_returned_whole() {
+async fn an_array_with_deeper_wildcard_rules_returns_only_the_validated_keys_of_its_rows() {
     let form = FormConfig::make([
         Text::make("rows").rules(["array"]),
         Text::make("rows.*.x").rules(["string"]),
@@ -651,6 +651,6 @@ async fn an_array_with_deeper_wildcard_rules_is_still_returned_whole() {
             &settings
         )
         .await,
-        Ok(json!({ "rows": [{ "x": "a", "y": "b" }] }))
+        Ok(json!({ "rows": [{ "x": "a" }] }))
     );
 }
