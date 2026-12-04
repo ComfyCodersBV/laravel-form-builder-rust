@@ -4,8 +4,8 @@ use laravel::{Application, inertia};
 use tranquil_tools_form_builder::FormBuilderServiceProvider;
 
 use crate::http::{
-    HandleInertiaRequests, booking, profile, shipment, store_booking, store_shipment,
-    update_profile,
+    HandleInertiaRequests, booking, contact, delete_contact, profile, send_contact, shipment,
+    store_booking, store_shipment, update_profile,
 };
 
 pub fn configure() -> ApplicationBuilder {
@@ -22,6 +22,9 @@ pub fn configure() -> ApplicationBuilder {
                 route.post("/booking", store_booking);
                 route.get("/shipment", shipment);
                 route.post("/shipment", store_shipment);
+                route.get("/contact", contact);
+                route.post("/contact", send_contact);
+                route.delete("/contact", delete_contact);
             });
         })
         .with_middleware(|middleware, _| {

@@ -2,6 +2,11 @@ use serde_json::Value;
 
 const FALLBACK_LOCALE: &str = "en";
 
+const BUTTONS: [(&str, &str); 2] = [
+    ("en", include_str!("../resources/lang/en/buttons.json")),
+    ("nl", include_str!("../resources/lang/nl/buttons.json")),
+];
+
 const FIELDS: [(&str, &str); 2] = [
     ("en", include_str!("../resources/lang/en/fields.json")),
     ("nl", include_str!("../resources/lang/nl/fields.json")),
@@ -17,10 +22,19 @@ const MONEY: [(&str, &str); 2] = [
     ("nl", include_str!("../resources/lang/nl/money.json")),
 ];
 
+const RECAPTCHA: [(&str, &str); 2] = [
+    ("en", include_str!("../resources/lang/en/recaptcha.json")),
+    ("nl", include_str!("../resources/lang/nl/recaptcha.json")),
+];
+
 const VALIDATION: [(&str, &str); 2] = [
     ("en", include_str!("../resources/lang/en/validation.json")),
     ("nl", include_str!("../resources/lang/nl/validation.json")),
 ];
+
+pub(crate) fn button_translation(locale: &str, key: &str) -> String {
+    translation(&BUTTONS, "buttons", locale, key)
+}
 
 pub(crate) fn field_translation(locale: &str, key: &str) -> String {
     translation(&FIELDS, "fields", locale, key)
@@ -32,6 +46,10 @@ pub(crate) fn locale_name_translation(locale: &str, key: &str) -> Option<String>
 
 pub(crate) fn money_translation(locale: &str, key: &str) -> String {
     translation(&MONEY, "money", locale, key)
+}
+
+pub(crate) fn recaptcha_translation(locale: &str, key: &str) -> String {
+    translation(&RECAPTCHA, "recaptcha", locale, key)
 }
 
 pub(crate) fn validation_translation(locale: &str, key: &str) -> String {

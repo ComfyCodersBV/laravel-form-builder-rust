@@ -1,4 +1,5 @@
 use std::collections::{HashMap, HashSet};
+use std::net::IpAddr;
 
 use laravel::validation::{Number, Rule, Rules};
 use serde_json::{Map, Value};
@@ -9,13 +10,14 @@ use super::dates::{Availability, Bounds, Comparison, DateComparison, DateFormat}
 use super::files::{FileCheck, UploadRule};
 use super::money::MoneyRange;
 use super::options::{Dependent, Disabled};
+use super::recaptcha::Recaptcha;
 use super::types::{Boolean, Integer, Limit, List, Numeric, Size, SizeRule, SizeType};
 use crate::data;
 use crate::moment::{check_format, timezone};
-use crate::php::numeric_string;
+use crate::php::{numeric_string, php_float_cast};
 use crate::provider::FormSettings;
 use crate::rule::FieldRule;
-use crate::translations::validation_translation;
+use crate::translations::{recaptcha_translation, validation_translation};
 use crate::upload::Uploads;
 use crate::{Error, Result};
 
@@ -26,6 +28,7 @@ struct Context<'a> {
     timezone: &'a std::result::Result<TimeZone, String>,
     settings: &'a FormSettings,
     uploads: &'a Uploads,
+    client_ip: Option<IpAddr>,
 }
 
 const NUMERIC_RULES: [&str; 3] = ["decimal", "integer", "numeric"];
@@ -38,6 +41,7 @@ pub(crate) fn validator(
     input: &Map<String, Value>,
     settings: &FormSettings,
     uploads: &Uploads,
+    client_ip: Option<IpAddr>,
 ) -> Result<Rules> {
     let mut validator = Rules::new();
     let application_timezone = timezone(settings.timezone());
@@ -55,6 +59,7 @@ pub(crate) fn validator(
             timezone: &application_timezone,
             settings,
             uploads,
+            client_ip,
         };
         let mut translated = Vec::new();
 
@@ -299,6 +304,7 @@ fn translate(rule: &FieldRule, context: &Context<'_>) -> std::result::Result<Rul
         "not_in" => Rule::not_one_of(parameters),
         "numeric" => Rule::custom(Numeric),
         "present" => Rule::present(),
+        "recaptcha" => recaptcha(&parameters, context),
         "prohibited" => Rule::prohibited(),
         "required" => Rule::required(),
         "required_with" => Rule::required_with(fields(parameters)?),
@@ -316,6 +322,25 @@ fn translate(rule: &FieldRule, context: &Context<'_>) -> std::result::Result<Rul
     };
 
     Ok(translated)
+}
+
+fn recaptcha(parameters: &[String], context: &Context<'_>) -> Rule {
+    let settings = context.settings;
+
+    Rule::custom(Recaptcha {
+        action: parameters
+            .first()
+            .cloned()
+            .unwrap_or_else(|| settings.recaptcha_default_action().to_owned()),
+        min_score: parameters.get(1).map_or_else(
+            || settings.recaptcha_default_score(),
+            |score| php_float_cast(score),
+        ),
+        enabled: settings.recaptcha_enabled(),
+        secret_key: settings.recaptcha_secret_key().to_owned(),
+        client_ip: context.client_ip,
+        message: recaptcha_translation(settings.locale(), "validation-failed"),
+    })
 }
 
 fn sized(size: Size, context: &Context<'_>) -> Rule {

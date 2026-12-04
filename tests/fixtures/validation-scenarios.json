@@ -1545,5 +1545,107 @@
                 }
             ]
         }
+    ],
+    "buttons": [
+        {},
+        {
+            "kind": "rows",
+            "make_rows": "1",
+            "confirm": "yes",
+            "archive": "a",
+            "publish": "p",
+            "remove": "r",
+            "unknown": "x"
+        },
+        {
+            "kind": "other",
+            "make_rows": "1",
+            "confirm": "yes",
+            "zero": 0
+        }
+    ],
+    "themed_buttons": [
+        {},
+        {
+            "kind": "rows",
+            "make_rows": "1",
+            "confirm": "yes",
+            "archive": "a",
+            "publish": "p",
+            "remove": "r",
+            "unknown": "x"
+        },
+        {
+            "kind": "other",
+            "make_rows": "1",
+            "confirm": "yes",
+            "zero": 0
+        }
+    ],
+    "recaptcha": [
+        {},
+        {
+            "name": "Ada",
+            "g-recaptcha-response": "good-submit",
+            "captcha": "good-contact",
+            "check": "high"
+        },
+        {
+            "name": "Ada",
+            "g-recaptcha-response": "refused",
+            "captcha": "low-contact",
+            "check": "good-submit"
+        },
+        {
+            "name": "Bob",
+            "g-recaptcha-response": "edge",
+            "captcha": "anything"
+        },
+        {
+            "name": "Ada",
+            "g-recaptcha-response": "no-score",
+            "captcha": "good-submit"
+        },
+        {
+            "name": "Bob",
+            "g-recaptcha-response": "server-error",
+            "check": null
+        },
+        {
+            "name": "Bob",
+            "g-recaptcha-response": "not-json"
+        },
+        {
+            "name": "Bob",
+            "g-recaptcha-response": "offline"
+        },
+        {
+            "name": "Bob",
+            "g-recaptcha-response": null
+        },
+        {
+            "name": "Bob",
+            "g-recaptcha-response": "0"
+        },
+        {
+            "name": "Bob",
+            "g-recaptcha-response": "string-score"
+        },
+        {
+            "name": "Bob",
+            "g-recaptcha-response": "truthy"
+        },
+        {
+            "name": "Bob",
+            "g-recaptcha-response": "no-success"
+        },
+        {
+            "name": "Bob",
+            "g-recaptcha-response": 123
+        },
+        {
+            "name": "Bob",
+            "g-recaptcha-response": true
+        }
     ]
 }

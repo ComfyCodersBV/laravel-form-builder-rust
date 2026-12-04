@@ -12,6 +12,7 @@ categories = ["web-programming"]
 include = [
     "/src/**/*.rs",
     "/resources/lang/**/*.json",
+    "/resources/stubs/*.stub",
     "/Cargo.toml",
     "/README.md",
     "/CHANGELOG.md",

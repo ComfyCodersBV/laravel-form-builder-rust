@@ -62,6 +62,16 @@ pub(crate) fn numeric_string(text: &str) -> Option<f64> {
     trimmed.parse::<f64>().ok()
 }
 
+pub(crate) fn php_float_cast(text: &str) -> f64 {
+    let trimmed = text.trim_start_matches(|character: char| " \t\n\r\x0B\x0C".contains(character));
+
+    (1..=trimmed.len())
+        .rev()
+        .filter(|end| trimmed.is_char_boundary(*end))
+        .find_map(|end| numeric_string(&trimmed[..end]))
+        .unwrap_or(0.0)
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum PhpNumber {
     Integer(i64),
@@ -232,8 +242,17 @@ mod tests {
 
     use super::{
         array_key, empty_objects_as_lists, loosely_equal, loosely_equal_strings, numeric_string,
-        php_arrays, php_float_string,
+        php_arrays, php_float_cast, php_float_string,
     };
+
+    #[test]
+    fn it_casts_the_leading_number_of_a_text_to_a_float_like_php() {
+        assert_eq!(php_float_cast("  0.7abc"), 0.7);
+        assert_eq!(php_float_cast("abc"), 0.0);
+        assert_eq!(php_float_cast(".5"), 0.5);
+        assert_eq!(php_float_cast("1e3x"), 1000.0);
+        assert_eq!(php_float_cast("-2.5e-1z"), -0.25);
+    }
 
     #[test]
     fn it_reads_numeric_strings_like_is_numeric() {
