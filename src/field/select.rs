@@ -166,7 +166,7 @@ impl<'a> OptionKeys<'a> {
 
     fn row(&self, key: &str, option: &Value, from_list: bool) -> Value {
         if matches!(option, Value::Array(_) | Value::Object(_)) {
-            return option.clone();
+            return self.keyed_row(key, option, from_list);
         }
 
         let value = if from_list {
@@ -189,6 +189,46 @@ impl<'a> OptionKeys<'a> {
         Value::Object(row)
     }
 
+    fn keyed_row(&self, key: &str, row: &Value, from_list: bool) -> Value {
+        if from_list
+            || row.get("separator").is_some_and(truthy)
+            || self.row_value(key, row, true).is_some()
+        {
+            return row.clone();
+        }
+
+        let mut keyed = Map::new();
+
+        keyed.insert(self.value.to_owned(), Value::String(key.to_owned()));
+
+        match row {
+            Value::Object(entries) => {
+                for (entry, value) in entries {
+                    keyed.insert(entry.clone(), value.clone());
+                }
+            }
+            Value::Array(items) => {
+                for (index, item) in items.iter().enumerate() {
+                    keyed.insert(index.to_string(), item.clone());
+                }
+            }
+            _ => {}
+        }
+
+        Value::Object(keyed)
+    }
+
+    fn row_value(&self, key: &str, row: &Value, from_list: bool) -> Option<String> {
+        let value = [row.get(self.value), row.get("value")]
+            .into_iter()
+            .flatten()
+            .find(|value| !value.is_null())
+            .cloned()
+            .or_else(|| (!from_list).then(|| Value::String(key.to_owned())))?;
+
+        is_scalar(&value).then(|| php_string(&value))
+    }
+
     fn disabled_value(&self, key: &str, option: &Value, from_list: bool) -> Option<String> {
         let Value::Object(row) = option else {
             return None;
@@ -198,14 +238,26 @@ impl<'a> OptionKeys<'a> {
             return None;
         }
 
-        let value = [row.get(self.value), row.get("value")]
-            .into_iter()
-            .flatten()
-            .find(|value| !value.is_null())
-            .cloned()
-            .or_else(|| (!from_list).then(|| Value::String(key.to_owned())))?;
+        self.row_value(key, option, from_list)
+    }
 
-        is_scalar(&value).then(|| php_string(&value))
+    fn allowed_values(&self, options: &Value) -> Vec<String> {
+        let from_list = options.is_array();
+
+        array_entries(options)
+            .into_iter()
+            .filter_map(|(key, option)| {
+                let row = self.row(&key, option, from_list);
+
+                if row.get("disabled").is_some_and(truthy)
+                    || row.get("separator").is_some_and(truthy)
+                {
+                    return None;
+                }
+
+                self.row_value(&key, &row, from_list)
+            })
+            .collect()
     }
 }
 
@@ -271,22 +323,7 @@ impl SelectOptions {
     fn allowed_values(&self, keys: &OptionKeys<'_>) -> Vec<(String, Vec<String>)> {
         array_entries(&self.options_per_value)
             .into_iter()
-            .map(|(controlling_value, options)| {
-                let allowed = keys
-                    .rows(options)
-                    .iter()
-                    .filter(|row| {
-                        !row.get("disabled").is_some_and(truthy)
-                            && !row.get("separator").is_some_and(truthy)
-                    })
-                    .map(|row| match row.get(keys.value) {
-                        Some(value) if is_scalar(value) => php_string(value),
-                        _ => String::new(),
-                    })
-                    .collect();
-
-                (controlling_value, allowed)
-            })
+            .map(|(controlling_value, options)| (controlling_value, keys.allowed_values(options)))
             .collect()
     }
 
