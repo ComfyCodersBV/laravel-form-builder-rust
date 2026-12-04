@@ -4,7 +4,7 @@ All notable changes to `tranquil-tools-form-builder` will be documented in this 
 
 ## 0.1.0 - 2026-12-03
 * First release: a Laravel Rust port of the form options and simple fields of `tranquil-tools/laravel-form-builder`.
-  It renders the same props as the PHP package 1.26.5, so the Vue renderer `laravel-vue-form-builder` displays them unchanged.
+  It renders the same props as the PHP package 1.26.6, so the Vue renderer `laravel-vue-form-builder` displays them unchanged.
 * `FormConfig` with `id`, `action`, `method`, `class`, `fill`, `locale`, `reset_on_success`, `submit_on_change`, `validate_steps`, `fill_from_query`, `labels_as_attributes`, `columns`, `step_param` and `error_bag`, and schema version `1.20`.
 * `FormDefinition` derives the form id from its type name, as PHP does from the class name.
 * The text, textarea, email, password, hidden, number, checkbox, toggle and color fields, with every option the PHP fields send.
@@ -65,3 +65,8 @@ All notable changes to `tranquil-tools-form-builder` will be documented in this 
 * `FormBuilderServiceProvider` sets the `form-builder.recaptcha` config: `recaptcha_site_key`, `recaptcha_secret_key`, `recaptcha_enabled`, `recaptcha_default_action` and `recaptcha_default_score`, and reads `RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY` and `RECAPTCHA_ENABLED` from the environment. `recaptcha_script()` is PHP's `FormBuilder::recaptchaJs()`.
 * The `make:form` command writes a form definition from a stub, which an application `stubs/form.stub` replaces. It refuses a name that would not compile: a Rust keyword as module or folder, or a name the stub uses.
 * The demo has a contact form with a recaptcha field, a submit button, a button that emits an event and a delete button.
+* The `recaptcha` rule is implicit, as in PHP 1.26.6: a missing, `null`, whitespace or non-text token fails with the `validation-failed` message without asking Google. With reCAPTCHA turned off a missing token still passes.
+* A missing secret key fails with the `not-configured` message, in English or Dutch, as PHP 1.26.6 reports the real reason.
+* An answer from Google fails unless it is a JSON object with `success` set to the boolean `true` and a `score` that is a number or missing, as PHP 1.26.6 checks it.
+* An unsafe `delete_url` is left out of a button, a submit button and a delete button, as PHP 1.26.6 does. A button with an unsafe delete url still cannot emit an event.
+* `recaptcha_script()` encodes the site key as PHP's `rawurlencode()` and leaves the tag out for the site key `0`, as PHP 1.26.6 does.
