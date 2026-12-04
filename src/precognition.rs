@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use laravel::http::Request;
 use laravel::validation::InvalidInput;
 
@@ -10,7 +12,13 @@ const MAX_VALIDATE_ONLY_FIELDS: usize = 1000;
 
 #[derive(Debug)]
 pub(crate) struct Precognition {
-    only: Option<Vec<String>>,
+    only: Option<Only>,
+}
+
+#[derive(Debug)]
+struct Only {
+    names: HashSet<String>,
+    patterns: Vec<String>,
 }
 
 impl Precognition {
@@ -23,7 +31,16 @@ impl Precognition {
             .header(VALIDATE_ONLY)
             .filter(|only| only.len() <= MAX_VALIDATE_ONLY_LENGTH)
             .map(|only| only.split(',').map(str::to_owned).collect::<Vec<_>>())
-            .filter(|only| only.len() <= MAX_VALIDATE_ONLY_FIELDS);
+            .filter(|only| only.len() <= MAX_VALIDATE_ONLY_FIELDS)
+            .map(|only| {
+                let (patterns, names): (Vec<String>, Vec<String>) =
+                    only.into_iter().partition(|name| name.contains('*'));
+
+                Only {
+                    names: names.into_iter().collect(),
+                    patterns,
+                }
+            });
 
         Some(Self { only })
     }
@@ -33,8 +50,11 @@ impl Precognition {
             return true;
         };
 
-        only.iter()
-            .any(|pattern| matches_pattern(pattern, attribute))
+        only.names.contains(attribute)
+            || only
+                .patterns
+                .iter()
+                .any(|pattern| matches_pattern(pattern, attribute))
     }
 
     pub(crate) fn success() -> laravel::Error {
@@ -52,36 +72,56 @@ impl Precognition {
 }
 
 fn matches_pattern(pattern: &str, attribute: &str) -> bool {
-    let pattern_segments: Vec<&str> = pattern.split('.').collect();
-    let attribute_segments: Vec<&str> = attribute.split('.').collect();
+    let mut attribute_segments = attribute.split('.');
 
-    pattern_segments.len() == attribute_segments.len()
-        && pattern_segments
-            .iter()
-            .zip(&attribute_segments)
-            .all(|(pattern, segment)| matches_segment(pattern, segment))
+    for pattern_segment in pattern.split('.') {
+        let Some(segment) = attribute_segments.next() else {
+            return false;
+        };
+
+        if !matches_segment(pattern_segment, segment) {
+            return false;
+        }
+    }
+
+    attribute_segments.next().is_none()
 }
 
 fn matches_segment(pattern: &str, segment: &str) -> bool {
-    let segment = segment.as_bytes();
-    let mut matched = vec![false; segment.len() + 1];
-
-    matched[0] = true;
-
-    for &character in pattern.as_bytes() {
-        let mut next = vec![false; segment.len() + 1];
-
-        for end in 1..=segment.len() {
-            next[end] = match character {
-                b'*' => matched[end - 1] || next[end - 1],
-                literal => matched[end - 1] && segment[end - 1] == literal,
-            };
-        }
-
-        matched = next;
+    if !pattern.contains('*') {
+        return pattern == segment;
     }
 
-    matched[segment.len()]
+    let pattern = pattern.as_bytes();
+    let segment = segment.as_bytes();
+    let mut pattern_index = 0;
+    let mut segment_index = 0;
+    let mut last_wildcard: Option<(usize, usize)> = None;
+
+    while segment_index < segment.len() {
+        if pattern.get(pattern_index) == Some(&b'*') {
+            segment_index += 1;
+            pattern_index += 1;
+            last_wildcard = Some((pattern_index, segment_index));
+            continue;
+        }
+
+        if pattern.get(pattern_index) == Some(&segment[segment_index]) {
+            pattern_index += 1;
+            segment_index += 1;
+            continue;
+        }
+
+        let Some((resume_pattern, resume_segment)) = last_wildcard else {
+            return false;
+        };
+
+        pattern_index = resume_pattern;
+        segment_index = resume_segment + 1;
+        last_wildcard = Some((resume_pattern, segment_index));
+    }
+
+    pattern_index == pattern.len()
 }
 
 #[cfg(test)]

@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use laravel::validation::{Number, Rule, Rules};
 use serde_json::{Map, Value};
 
@@ -20,7 +22,7 @@ use crate::{Error, Result};
 struct Context<'a> {
     size: SizeType,
     format: Option<String>,
-    rules: &'a [(String, Vec<FieldRule>)],
+    rules: &'a HashMap<&'a str, &'a [FieldRule]>,
     timezone: &'a std::result::Result<TimeZone, String>,
     settings: &'a FormSettings,
     uploads: &'a Uploads,
@@ -38,12 +40,17 @@ pub(crate) fn validator(
 ) -> Result<Rules> {
     let mut validator = Rules::new();
     let application_timezone = timezone(settings.timezone());
+    let by_name: HashMap<&str, &[FieldRule]> = rules
+        .iter()
+        .rev()
+        .map(|(name, rules)| (name.as_str(), rules.as_slice()))
+        .collect();
 
     for (name, field_rules) in rules {
         let context = Context {
             size: size_context(field_rules),
             format: date_format(field_rules),
-            rules,
+            rules: &by_name,
             timezone: &application_timezone,
             settings,
             uploads,
@@ -78,7 +85,7 @@ pub(crate) fn validator(
 
     for (name, label) in attributes {
         validator = match entries_of(name) {
-            Some(_) if !rules.iter().any(|(kept, _)| kept == name) => validator,
+            Some(_) if !by_name.contains_key(name.as_str()) => validator,
             Some(list) => validator.item_label(list, label.as_str()),
             None => validator.label(name.as_str(), label.as_str()),
         };
@@ -153,9 +160,8 @@ fn translate(rule: &FieldRule, context: &Context<'_>) -> std::result::Result<Rul
             comparison,
             other_format: context
                 .rules
-                .iter()
-                .find(|(name, _)| *name == other)
-                .and_then(|(_, rules)| date_format(rules)),
+                .get(other.as_str())
+                .and_then(|rules| date_format(rules)),
             other,
             format: context.format.clone(),
             timezone: context.timezone.clone()?,

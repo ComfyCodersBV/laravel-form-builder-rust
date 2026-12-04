@@ -1,123 +1,176 @@
+use std::collections::HashMap;
+
 use serde_json::{Map, Value};
 
 use super::translate::entries_of;
 use crate::rule::FieldRule;
 
+pub(crate) const MAX_EXPANDED_ATTRIBUTES: usize = 20_000;
+
+pub(crate) struct TooManyAttributes {
+    pub(crate) field: String,
+}
+
 pub(crate) fn explode(
     rules: Vec<(String, Vec<FieldRule>)>,
     input: &Map<String, Value>,
-) -> Vec<(String, Vec<FieldRule>)> {
+) -> Result<Vec<(String, Vec<FieldRule>)>, TooManyAttributes> {
     let (patterns, plain): (Vec<_>, Vec<_>) =
         rules.into_iter().partition(|(name, _)| name.contains('*'));
-    let mut exploded = Vec::new();
+    let mut exploded = Exploded::default();
 
     for (name, rules) in plain {
-        merge(&mut exploded, name, rules);
+        exploded.merge(name, rules);
     }
 
     for (pattern, rules) in patterns {
         if entries_of(&pattern).is_some() {
-            merge(&mut exploded, pattern, rules);
+            exploded.merge(pattern, rules);
             continue;
         }
 
-        for (attribute, keys) in attributes(&pattern, input) {
+        let mut found = Vec::new();
+        let mut walker = Walker {
+            fills_leaves: !pattern.ends_with('*'),
+            limit: MAX_EXPANDED_ATTRIBUTES.saturating_sub(exploded.rules.len()),
+            path: Vec::new(),
+            keys: Vec::new(),
+            found: &mut found,
+        };
+        let segments: Vec<&str> = pattern.split('.').collect();
+
+        if !walker.walk(Some(Node::Root(input)), &segments) {
+            return Err(TooManyAttributes {
+                field: wildcard_parent(&pattern).to_owned(),
+            });
+        }
+
+        for (attribute, keys) in found {
             let rules = rules.iter().map(|rule| with_keys(rule, &keys)).collect();
 
-            merge(&mut exploded, attribute, rules);
+            exploded.merge(attribute, rules);
+        }
+
+        if exploded.rules.len() > MAX_EXPANDED_ATTRIBUTES {
+            return Err(TooManyAttributes {
+                field: wildcard_parent(&pattern).to_owned(),
+            });
         }
     }
 
-    exploded
+    Ok(exploded.rules)
 }
 
-fn merge(rules: &mut Vec<(String, Vec<FieldRule>)>, name: String, additional: Vec<FieldRule>) {
-    match rules.iter_mut().find(|(existing, _)| *existing == name) {
-        Some((_, existing)) => existing.extend(additional),
-        None => rules.push((name, additional)),
-    }
+#[derive(Default)]
+struct Exploded {
+    rules: Vec<(String, Vec<FieldRule>)>,
+    positions: HashMap<String, usize>,
 }
 
-fn attributes(pattern: &str, input: &Map<String, Value>) -> Vec<(String, Vec<String>)> {
-    let segments: Vec<&str> = pattern.split('.').collect();
-    let fills_leaves = !pattern.ends_with('*');
-    let root = Value::Object(input.clone());
-    let mut found = Vec::new();
-
-    walk(
-        Some(&root),
-        &segments,
-        fills_leaves,
-        &mut Vec::new(),
-        &mut Vec::new(),
-        &mut found,
-    );
-
-    found
-}
-
-fn walk(
-    node: Option<&Value>,
-    segments: &[&str],
-    fills_leaves: bool,
-    path: &mut Vec<String>,
-    keys: &mut Vec<String>,
-    found: &mut Vec<(String, Vec<String>)>,
-) {
-    let Some((segment, rest)) = segments.split_first() else {
-        if fills_leaves || node.is_some() {
-            found.push((path.join("."), keys.clone()));
-        }
-
-        return;
-    };
-
-    if *segment != "*" {
-        let child = node.and_then(|node| child_of(node, segment));
-
-        if child.is_none() && !fills_leaves {
+impl Exploded {
+    fn merge(&mut self, name: String, additional: Vec<FieldRule>) {
+        if let Some(&position) = self.positions.get(&name) {
+            self.rules[position].1.extend(additional);
             return;
         }
 
-        path.push((*segment).to_owned());
-        walk(child, rest, fills_leaves, path, keys, found);
-        path.pop();
-
-        return;
-    }
-
-    for (key, child) in entries(node) {
-        path.push(key.clone());
-        keys.push(key);
-        walk(Some(child), rest, fills_leaves, path, keys, found);
-        keys.pop();
-        path.pop();
+        self.positions.insert(name.clone(), self.rules.len());
+        self.rules.push((name, additional));
     }
 }
 
-fn child_of<'a>(node: &'a Value, segment: &str) -> Option<&'a Value> {
-    match node {
-        Value::Object(entries) => entries.get(segment),
-        Value::Array(items) => segment
-            .parse::<usize>()
-            .ok()
-            .and_then(|index| items.get(index)),
-        _ => None,
+fn wildcard_parent(pattern: &str) -> &str {
+    pattern
+        .split_once(".*")
+        .map_or(pattern, |(parent, _)| parent)
+}
+
+#[derive(Clone, Copy)]
+enum Node<'a> {
+    Root(&'a Map<String, Value>),
+    Value(&'a Value),
+}
+
+impl<'a> Node<'a> {
+    fn child(self, segment: &str) -> Option<Node<'a>> {
+        match self {
+            Node::Root(entries) | Node::Value(Value::Object(entries)) => {
+                entries.get(segment).map(Node::Value)
+            }
+            Node::Value(Value::Array(items)) => segment
+                .parse::<usize>()
+                .ok()
+                .and_then(|index| items.get(index))
+                .map(Node::Value),
+            Node::Value(_) => None,
+        }
+    }
+
+    fn entries(self) -> Vec<(String, Node<'a>)> {
+        match self {
+            Node::Root(entries) | Node::Value(Value::Object(entries)) => entries
+                .iter()
+                .map(|(key, value)| (key.clone(), Node::Value(value)))
+                .collect(),
+            Node::Value(Value::Array(items)) => items
+                .iter()
+                .enumerate()
+                .map(|(index, value)| (index.to_string(), Node::Value(value)))
+                .collect(),
+            Node::Value(_) => Vec::new(),
+        }
     }
 }
 
-fn entries(node: Option<&Value>) -> Vec<(String, &Value)> {
-    match node {
-        Some(Value::Object(entries)) => entries
-            .iter()
-            .map(|(key, value)| (key.clone(), value))
-            .collect(),
-        Some(Value::Array(items)) => items
-            .iter()
-            .enumerate()
-            .map(|(index, value)| (index.to_string(), value))
-            .collect(),
-        _ => Vec::new(),
+struct Walker<'f> {
+    fills_leaves: bool,
+    limit: usize,
+    path: Vec<String>,
+    keys: Vec<String>,
+    found: &'f mut Vec<(String, Vec<String>)>,
+}
+
+impl Walker<'_> {
+    fn walk(&mut self, node: Option<Node<'_>>, segments: &[&str]) -> bool {
+        let Some((segment, rest)) = segments.split_first() else {
+            if self.fills_leaves || node.is_some() {
+                if self.found.len() >= self.limit {
+                    return false;
+                }
+
+                self.found.push((self.path.join("."), self.keys.clone()));
+            }
+
+            return true;
+        };
+
+        if *segment != "*" {
+            let child = node.and_then(|node| node.child(segment));
+
+            if child.is_none() && !self.fills_leaves {
+                return true;
+            }
+
+            self.path.push((*segment).to_owned());
+            let within = self.walk(child, rest);
+            self.path.pop();
+
+            return within;
+        }
+
+        for (key, child) in node.map(Node::entries).unwrap_or_default() {
+            self.path.push(key.clone());
+            self.keys.push(key);
+            let within = self.walk(Some(child), rest);
+            self.keys.pop();
+            self.path.pop();
+
+            if !within {
+                return false;
+            }
+        }
+
+        true
     }
 }
 
@@ -180,6 +233,7 @@ mod tests {
             .collect();
 
         explode(rules, &input)
+            .unwrap_or_else(|_| unreachable!())
             .into_iter()
             .map(|(name, rules)| {
                 (
