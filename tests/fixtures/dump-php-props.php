@@ -540,6 +540,24 @@ function selectsForm(): FormConfig
             ->clearable()
             ->optionCode('number')
             ->optionCode(''),
+        Select::make('grade')->optionsFor('metal', [
+            'rows' => [
+                ['value' => 'gold', 'label' => 'Gold'],
+                ['value' => 'silver', 'label' => 'Silver', 'disabled' => true],
+            ],
+            'keyed' => [
+                7 => ['name' => 'Gold'],
+                8 => ['value' => 'silver', 'name' => 'Silver'],
+                'break' => ['separator' => true],
+            ],
+        ]),
+        Select::make('alloy')->optionGroups([
+            'Metals' => [
+                7 => ['name' => 'Gold'],
+                8 => ['value' => 'silver', 'name' => 'Silver'],
+                'break' => ['separator' => true],
+            ],
+        ]),
     ]);
 }
 
@@ -599,6 +617,9 @@ function choicesForm(): FormConfig
         Radio::make('mail')->link('mailto:info@example.com', 'Mail')->openLinksInNewTab(),
         Radio::make('flag')->value(false)->label('Off'),
         Radio::make('flag')->value(true)->inline(false),
+        Radio::make('seat')->value('window')->label('Window')->attributes(['disabled' => false]),
+        Radio::make('seat')->value('aisle')->label('Aisle')->attributes(['disabled' => 0]),
+        Radio::make('seat')->value('wing')->label('Wing')->attributes(['disabled' => 'yes']),
         Checkboxes::make('perms')
             ->label('Permissions')
             ->options(['read' => 'Read', 'write' => 'Write'])
@@ -663,6 +684,10 @@ function contentForm(): FormConfig
         Money::make('precise')->maxValue(1.23456)->decimals(4)->currency('EUR')->unsigned(),
         Money::make('pounds')->label('Pounds')->currency('GBP')->locale('en_GB')->maxValue(5),
         Money::make('blank_locale')->locale('nl')->locale(''),
+        Money::make('late_yen')->maxValue(5)->currency('JPY'),
+        Money::make('inward_cents')->minValue(0.29)->maxValue(1.005),
+        Money::make('inward_yen')->currency('JPY')->minValue(5.5)->maxValue(19.99),
+        Money::make('odd_locale')->locale('xx')->maxValue(1000),
         Checkbox::make('translated')->label('Translated'),
         Translatable::make('title')
             ->label('Title')

@@ -500,6 +500,44 @@
             ],
             "member": 0,
             "unit": true
+        },
+        {
+            "country": "nl",
+            "direction": "income",
+            "category": "9",
+            "metal": "rows",
+            "grade": "gold",
+            "alloy": "7"
+        },
+        {
+            "country": "nl",
+            "direction": "income",
+            "category": "9",
+            "metal": "rows",
+            "grade": "silver",
+            "alloy": "silver"
+        },
+        {
+            "country": "nl",
+            "direction": "income",
+            "category": "9",
+            "metal": "keyed",
+            "grade": "7",
+            "alloy": "break"
+        },
+        {
+            "country": "nl",
+            "direction": "income",
+            "category": "9",
+            "metal": "keyed",
+            "grade": "silver"
+        },
+        {
+            "country": "nl",
+            "direction": "income",
+            "category": "9",
+            "metal": "keyed",
+            "grade": "break"
         }
     ],
     "choices": [
@@ -819,6 +857,36 @@
             "notes": "<p>Note</p>",
             "total": "sent anyway",
             "data": "sent anyway"
+        },
+        {
+            "late_yen": 6,
+            "inward_cents": 101,
+            "inward_yen": 5,
+            "odd_locale": 100001
+        },
+        {
+            "late_yen": 5,
+            "inward_cents": 28,
+            "inward_yen": 20,
+            "odd_locale": " 100001"
+        },
+        {
+            "late_yen": "+6",
+            "inward_cents": "100 ",
+            "inward_yen": 6.0,
+            "odd_locale": "+100001"
+        },
+        {
+            "late_yen": true,
+            "inward_cents": 29,
+            "inward_yen": 19,
+            "odd_locale": 100001.0
+        },
+        {
+            "late_yen": "5\n",
+            "inward_cents": "+101",
+            "inward_yen": "19 ",
+            "odd_locale": 1000
         }
     ],
     "themed_content": [
@@ -1003,6 +1071,36 @@
             "notes": "<p>Note</p>",
             "total": "sent anyway",
             "data": "sent anyway"
+        },
+        {
+            "late_yen": 6,
+            "inward_cents": 101,
+            "inward_yen": 5,
+            "odd_locale": 100001
+        },
+        {
+            "late_yen": 5,
+            "inward_cents": 28,
+            "inward_yen": 20,
+            "odd_locale": " 100001"
+        },
+        {
+            "late_yen": "+6",
+            "inward_cents": "100 ",
+            "inward_yen": 6.0,
+            "odd_locale": "+100001"
+        },
+        {
+            "late_yen": true,
+            "inward_cents": 29,
+            "inward_yen": 19,
+            "odd_locale": 100001.0
+        },
+        {
+            "late_yen": "5\n",
+            "inward_cents": "+101",
+            "inward_yen": "19 ",
+            "odd_locale": 1000
         }
     ],
     "sections": [
