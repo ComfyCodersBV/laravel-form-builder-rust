@@ -1,8 +1,8 @@
 use laravel::validation::ValidationError;
 use serde_json::{Map, Value, json};
 use tranquil_tools_form_builder::{
-    Display, FormBuilderServiceProvider, FormConfig, FormField, FormSettings, Money, Text,
-    Textarea, Translatable, Wysiwyg,
+    Display, FormBuilderServiceProvider, FormConfig, FormField, FormSettings, Money, MoneyBounds,
+    Text, Textarea, Translatable, Wysiwyg,
 };
 
 fn schema(field: impl Into<FormField>) -> Value {
@@ -130,23 +130,103 @@ fn a_money_field_takes_its_currency_from_the_provider_unless_it_sets_one() {
 
     assert_eq!(money["currency"], "JPY");
     assert_eq!(money["decimals"], 0);
-    assert_eq!(money["max"], 13);
+    assert_eq!(money["max"], 12);
     assert_eq!(
         Value::Object(FormField::from(Money::make("a").currency("eur")).to_schema(settings))["currency"],
         "EUR"
     );
 }
 
-#[test]
-fn a_money_bound_keeps_the_decimals_of_the_currency_it_was_given_with() {
+#[laravel::test]
+async fn a_money_bound_converts_with_the_decimals_that_apply_when_the_rule_is_built() {
+    let yen = || Money::make("a").max_value(5).currency("JPY");
+    let dinar = || Money::make("a").min_value(1.5).decimals(3);
+
+    assert_eq!(schema(yen())["max"], 5);
+    assert!(
+        validate(&FormConfig::make([yen()]), json!({ "a": 5 }))
+            .await
+            .is_ok()
+    );
+    assert!(
+        validate(&FormConfig::make([yen()]), json!({ "a": 6 }))
+            .await
+            .is_err()
+    );
+    assert_eq!(schema(dinar())["min"], 1500);
+    assert!(
+        validate(&FormConfig::make([dinar()]), json!({ "a": 1500 }))
+            .await
+            .is_ok()
+    );
+    assert!(
+        validate(&FormConfig::make([dinar()]), json!({ "a": 1499 }))
+            .await
+            .is_err()
+    );
     assert_eq!(
-        schema(Money::make("a").max_value(5).currency("JPY"))["max"],
-        500
+        schema(Money::make("a").unsigned().currency("JPY"))["min"],
+        0
     );
     assert_eq!(
         schema(Money::make("a").currency("JPY").max_value(5))["max"],
         5
     );
+}
+
+type InwardBound = (fn() -> Money, &'static str, i64, i64, i64);
+
+#[laravel::test]
+async fn a_money_bound_never_loosens_when_it_converts_to_minor_units() {
+    let cases: [InwardBound; 5] = [
+        (|| Money::make("a").max_value(1.005), "max", 100, 100, 101),
+        (
+            || Money::make("a").currency("JPY").max_value(5.5),
+            "max",
+            5,
+            5,
+            6,
+        ),
+        (
+            || Money::make("a").currency("JPY").min_value(5.5),
+            "min",
+            6,
+            6,
+            5,
+        ),
+        (
+            || Money::make("a").max_value(19.99),
+            "max",
+            1999,
+            1999,
+            2000,
+        ),
+        (|| Money::make("a").min_value(0.29), "min", 29, 29, 28),
+    ];
+
+    for (field, bound, expected, allowed, rejected) in cases {
+        let form = FormConfig::make([field()]);
+
+        assert_eq!(schema(field())[bound], expected);
+        assert!(validate(&form, json!({ "a": allowed })).await.is_ok());
+        assert!(validate(&form, json!({ "a": rejected })).await.is_err());
+    }
+}
+
+#[laravel::test]
+async fn a_money_field_falls_back_to_plain_formatting_for_an_unknown_locale() {
+    for locale in ["xx".to_owned(), "garbage!!".to_owned(), "a".repeat(200)] {
+        assert_eq!(
+            MoneyBounds::new(None, Some(100000))
+                .locale(locale)
+                .format(100000, "en"),
+            "€1,000.00"
+        );
+    }
+
+    let form = FormConfig::make([Money::make("a").locale("xx").max_value(1000)]);
+
+    assert!(validate(&form, json!({ "a": 100001 })).await.is_err());
 }
 
 #[test]
