@@ -1,7 +1,11 @@
+use std::pin::pin;
+use std::task::{Context, Poll, Waker};
+
 use laravel::Application;
 use laravel::http::client;
 use laravel::http::{Json, Request};
 use laravel::testing::prelude::*;
+use laravel::validation::ValidationError;
 use serde_json::{Value, json};
 use tranquil_tools_form_builder::{
     FormBuilderServiceProvider, FormConfig, FormDefinition, FormField, FormSettings, Recaptcha,
@@ -253,3 +257,22 @@ async fn a_token_longer_than_4096_bytes_fails_without_asking_google(app: Applica
         .assert_ok();
 }
 
+#[test]
+fn outside_an_application_a_token_fails_instead_of_panicking() {
+    let provider = FormBuilderServiceProvider::new().recaptcha_secret_key("secret");
+    let input = json!({ "g-recaptcha-response": "token", "message": "Hi" });
+    let Value::Object(input) = input else {
+        unreachable!();
+    };
+    let form = ContactForm.form();
+    let mut validation = pin!(form.validate_input(&input, provider.settings()));
+
+    let Poll::Ready(result) = validation
+        .as_mut()
+        .poll(&mut Context::from_waker(Waker::noop()))
+    else {
+        panic!("the validation waited for something outside an application");
+    };
+
+    assert!(matches!(result, Err(ValidationError::Invalid(_))));
+}

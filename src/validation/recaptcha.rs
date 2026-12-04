@@ -1,5 +1,6 @@
 use std::net::IpAddr;
 
+use laravel::context::Context;
 use laravel::http::client;
 use laravel::time::ToSpan;
 use laravel::validation::{Field, InputValue, Message, RuleError, ValidationRule};
@@ -44,7 +45,7 @@ impl Recaptcha {
             return false;
         };
 
-        if token.len() > MAX_TOKEN_BYTES {
+        if token.len() > MAX_TOKEN_BYTES || Context::current().is_none() {
             return false;
         }
 
