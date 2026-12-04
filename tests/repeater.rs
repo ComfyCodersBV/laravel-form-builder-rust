@@ -74,3 +74,43 @@ async fn more_rows_than_the_validator_expands_fail_with_a_validation_error() {
         json!({ "barrels": ["The barrels field has more than 20000 values to validate."] })
     );
 }
+
+#[laravel::test]
+async fn the_errors_of_a_repeater_follow_laravels_rule_order() {
+    let form = FormConfig::make([
+        tranquil_tools_form_builder::FormField::from(Text::make("title").required(true)),
+        tranquil_tools_form_builder::FormField::from(
+            Repeater::make("lines")
+                .field(Text::make("name").required(true))
+                .field(Number::make("quantity").rules(["integer"])),
+        ),
+        tranquil_tools_form_builder::FormField::from(Text::make("note").required(true)),
+    ]);
+    let Value::Object(input) = json!({
+        "lines": [
+            { "name": "", "quantity": "x" },
+            { "name": "", "quantity": "y" },
+        ],
+    }) else {
+        unreachable!();
+    };
+
+    let Err(ValidationError::Invalid(errors)) =
+        form.validate_input(&input, &FormSettings::default()).await
+    else {
+        panic!("the lines are invalid");
+    };
+    let fields: Vec<&str> = errors.errors().keys().map(String::as_str).collect();
+
+    assert_eq!(
+        fields,
+        [
+            "title",
+            "note",
+            "lines.0.name",
+            "lines.1.name",
+            "lines.0.quantity",
+            "lines.1.quantity",
+        ]
+    );
+}
