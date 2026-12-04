@@ -9,6 +9,7 @@ use crate::php::{numeric_string, php_float_string, truthy};
 
 pub(crate) const SITEVERIFY_URL: &str = "https://www.google.com/recaptcha/api/siteverify";
 const SITEVERIFY_TIMEOUT_SECONDS: i64 = 5;
+const MAX_TOKEN_BYTES: usize = 4096;
 
 pub(crate) struct Recaptcha {
     pub(crate) action: String,
@@ -42,6 +43,10 @@ impl Recaptcha {
         let Some(token) = value.and_then(token) else {
             return false;
         };
+
+        if token.len() > MAX_TOKEN_BYTES {
+            return false;
+        }
 
         self.siteverify(&token)
             .await

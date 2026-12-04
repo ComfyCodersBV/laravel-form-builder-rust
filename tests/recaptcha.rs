@@ -233,3 +233,23 @@ async fn without_a_secret_key_a_token_fails_without_asking_google(app: Applicati
 
     http.assert_nothing_sent();
 }
+
+#[laravel::test(app = app)]
+async fn a_token_longer_than_4096_bytes_fails_without_asking_google(app: Application) {
+    let http = client::fake()
+        .with(SITEVERIFY, answer(true, "submit", 0.9))
+        .prevent_stray_requests();
+
+    app.post("/contact")
+        .json(json!({ "g-recaptcha-response": "t".repeat(4097), "message": "Hi" }))
+        .await
+        .assert_status(422);
+
+    http.assert_nothing_sent();
+
+    app.post("/contact")
+        .json(json!({ "g-recaptcha-response": "t".repeat(4096), "message": "Hi" }))
+        .await
+        .assert_ok();
+}
+
