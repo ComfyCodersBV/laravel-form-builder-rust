@@ -3524,5 +3524,90 @@
                 }
             }
         ]
+    },
+    "null_files": {
+        "rules": {
+            "evidence": [
+                "required"
+            ],
+            "evidence.*": [
+                "file"
+            ],
+            "bundle": [
+                "nullable",
+                "array"
+            ],
+            "bundle.*": [
+                "file"
+            ]
+        },
+        "attributes": {},
+        "results": [
+            {
+                "bag": "default",
+                "errors": {
+                    "evidence": [
+                        "The evidence field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "evidence": [
+                        "The evidence field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "bundle": [
+                        "The bundle field must be an array."
+                    ],
+                    "evidence.0": [
+                        "The evidence.0 field must be a file."
+                    ]
+                }
+            }
+        ]
+    },
+    "loose_rows": {
+        "rules": {
+            "rows": [
+                "array"
+            ],
+            "rows.*.name": [],
+            "rows.*.kind": [],
+            "rows.*.photo": [
+                "exclude_unless:rows.*.kind,photo",
+                "nullable",
+                "mimetypes:image/png"
+            ],
+            "rows.*.price": [
+                "nullable",
+                "integer"
+            ]
+        },
+        "attributes": {},
+        "results": [
+            {
+                "values": {
+                    "rows": {
+                        "2": {
+                            "name": "a"
+                        }
+                    }
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "rows.0.photo": [
+                        "The rows.0.photo field must be a file of type: image/png."
+                    ]
+                }
+            }
+        ]
     }
 }

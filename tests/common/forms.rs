@@ -23,6 +23,8 @@ pub fn scenario(name: &str) -> Option<FormConfig> {
         "files" => files(),
         "repeater" => repeater(),
         "rows" => rows(),
+        "null_files" => null_files(),
+        "loose_rows" => loose_rows(),
         "get_query" => query_form("get", None),
         "get_query_opted_out" => query_form("GET", Some(false)),
         "post_query_ignored" => query_form("POST", None),
@@ -1029,4 +1031,28 @@ pub fn rows() -> FormConfig {
                 ]),
         )
         .field(Repeater::make("plain").required(true).max(2))
+}
+
+pub fn null_files() -> FormConfig {
+    FormConfig::make([
+        FormField::from(Files::make("evidence").required(true).file_rules(["file"])),
+        Files::make("bundle")
+            .rules(["array"])
+            .file_rules(["file"])
+            .into(),
+    ])
+}
+
+pub fn loose_rows() -> FormConfig {
+    FormConfig::new().field(
+        Repeater::make("rows").fields([
+            FormField::from(Text::make("name")),
+            Text::make("kind").into(),
+            File::make("photo")
+                .accept(["image/png"])
+                .when("kind", "photo")
+                .into(),
+            Money::make("price").into(),
+        ]),
+    )
 }

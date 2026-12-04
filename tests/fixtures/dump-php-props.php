@@ -856,6 +856,26 @@ function rowsForm(): FormConfig
     ]);
 }
 
+function nullFilesForm(): FormConfig
+{
+    return FormConfig::make([
+        Files::make('evidence')->required()->fileRules('file'),
+        Files::make('bundle')->rules(['array'])->fileRules('file'),
+    ]);
+}
+
+function looseRowsForm(): FormConfig
+{
+    return FormConfig::make([
+        Repeater::make('rows')->fields([
+            Text::make('name'),
+            Text::make('kind'),
+            File::make('photo')->accept('image/png')->if('kind', 'photo'),
+            Money::make('price'),
+        ]),
+    ]);
+}
+
 function validationForm(string $scenario): FormConfig
 {
     return match ($scenario) {
@@ -876,6 +896,8 @@ function validationForm(string $scenario): FormConfig
         'files' => filesForm(),
         'repeater', 'themed_repeater' => repeaterForm(),
         'rows', 'themed_rows' => rowsForm(),
+        'null_files' => nullFilesForm(),
+        'loose_rows' => looseRowsForm(),
     };
 }
 
@@ -917,6 +939,8 @@ function scenarioForm(string $scenario): array
         'files' => filesForm()->jsonSerialize(),
         'repeater', 'themed_repeater' => repeaterForm()->jsonSerialize(),
         'rows', 'themed_rows' => rowsForm()->jsonSerialize(),
+        'null_files' => nullFilesForm()->jsonSerialize(),
+        'loose_rows' => looseRowsForm()->jsonSerialize(),
     };
 }
 

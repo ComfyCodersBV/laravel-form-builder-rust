@@ -1501,5 +1501,49 @@
                 "x": 1
             }
         }
+    ],
+    "null_files": [
+        {},
+        {
+            "evidence": null,
+            "bundle": null
+        },
+        {
+            "evidence": [
+                "a"
+            ],
+            "bundle": "x"
+        }
+    ],
+    "loose_rows": [
+        {
+            "rows": [
+                "x",
+                null,
+                {
+                    "name": "a"
+                }
+            ]
+        },
+        {
+            "rows": [
+                {
+                    "name": "a",
+                    "kind": "photo",
+                    "photo": "x",
+                    "price": "12"
+                },
+                {
+                    "name": "b",
+                    "kind": "text",
+                    "photo": "stale",
+                    "price": null
+                },
+                {
+                    "kind": "photo",
+                    "photo": null
+                }
+            ]
+        }
     ]
 }
