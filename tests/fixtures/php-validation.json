@@ -651,6 +651,9 @@
             ],
             "browser_at": [
                 "date_bounds"
+            ],
+            "returns_on": [
+                "date_bounds"
             ]
         },
         "attributes": {},
@@ -782,6 +785,84 @@
                     ],
                     "dst_at": [
                         "The dst at field must be a valid date."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "The published on field is required."
+                    ],
+                    "starts_at": [
+                        "The starts at field is required."
+                    ],
+                    "returns_on": [
+                        "The returns on must be on or after 2026-10-20."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "The published on field is required."
+                    ],
+                    "starts_at": [
+                        "The starts at field is required."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "The published on field is required."
+                    ],
+                    "starts_at": [
+                        "The starts at field is required."
+                    ],
+                    "returns_on": [
+                        "The returns on must be on or after 2026-10-05."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "The published on field is required."
+                    ],
+                    "starts_at": [
+                        "The starts at field is required."
+                    ],
+                    "returns_on": [
+                        "The returns on must be on or before 2026-10-25."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "The published on field is required."
+                    ],
+                    "starts_at": [
+                        "The starts at field is required."
+                    ],
+                    "returns_on": [
+                        "The returns on must be on or before 2026-10-31."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "published_on": [
+                        "The published on field is required."
+                    ],
+                    "starts_at": [
+                        "The starts at field is required."
                     ]
                 }
             }
@@ -960,6 +1041,9 @@
                 "date_bounds"
             ],
             "browser_at": [
+                "date_bounds"
+            ],
+            "returns_on": [
                 "date_bounds"
             ]
         },
@@ -3708,6 +3792,9 @@
                 "string"
             ],
             "rows.*.starts_at": [],
+            "rows.*.ends_on": [
+                "date_bounds"
+            ],
             "rows.*.photo": [
                 "nullable",
                 "mimetypes:image/png"
@@ -3861,6 +3948,17 @@
                         }
                     }
                 }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "plain": [
+                        "The plain field is required."
+                    ],
+                    "rows.1.ends_on": [
+                        "The rows.1.ends_on must be on or after 2026-07-10."
+                    ]
+                }
             }
         ]
     },
@@ -3895,6 +3993,9 @@
                 "string"
             ],
             "rows.*.starts_at": [],
+            "rows.*.ends_on": [
+                "date_bounds"
+            ],
             "rows.*.photo": [
                 "nullable",
                 "mimetypes:image/png"
@@ -3935,6 +4036,7 @@
             "rows.*.labels": "Labels",
             "rows.*.labels.*": "Labels",
             "rows.*.starts_at": "Starts at",
+            "rows.*.ends_on": "Ends on",
             "rows.*.photo": "Photo",
             "rows.*.title": "Title",
             "rows.*.title.en": "Title (Engels)",

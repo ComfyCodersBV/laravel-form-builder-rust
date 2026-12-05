@@ -274,6 +274,9 @@ pub struct DateBounds {
     max: Option<String>,
     with_time: bool,
     timezone: Option<String>,
+    min_from: Option<String>,
+    max_from: Option<String>,
+    name: Option<String>,
 }
 
 impl DateBounds {
@@ -283,7 +286,18 @@ impl DateBounds {
             max: readable_bound(max),
             with_time,
             timezone: None,
+            min_from: None,
+            max_from: None,
+            name: None,
         }
+    }
+
+    #[must_use]
+    pub fn linked(mut self, min_from: Option<&str>, max_from: Option<&str>, name: &str) -> Self {
+        self.min_from = min_from.map(str::to_owned);
+        self.max_from = max_from.map(str::to_owned);
+        self.name = Some(name.to_owned()).filter(|name| !name.is_empty());
+        self
     }
 
     #[must_use]
@@ -301,26 +315,54 @@ impl DateBounds {
         self.max.as_deref()
     }
 
+    pub fn min_from(&self) -> Option<&str> {
+        self.min_from.as_deref()
+    }
+
+    pub fn max_from(&self) -> Option<&str> {
+        self.max_from.as_deref()
+    }
+
     pub fn is_empty(&self) -> bool {
-        self.min.is_none() && self.max.is_none()
+        self.min.is_none()
+            && self.max.is_none()
+            && self.min_from.is_none()
+            && self.max_from.is_none()
+    }
+
+    pub(crate) fn linked_path(&self, attribute: &str, field: &str) -> String {
+        let Some(name) = self.name.as_deref() else {
+            return field.to_owned();
+        };
+
+        if !attribute.ends_with(&format!(".{name}")) {
+            return field.to_owned();
+        }
+
+        let prefix = attribute
+            .rfind(name)
+            .map_or("", |position| &attribute[..position]);
+
+        format!("{prefix}{field}")
     }
 
     pub(crate) fn resolved_timezone<'a>(&'a self, application: &'a str) -> &'a str {
         self.timezone.as_deref().unwrap_or(application)
     }
 
-    pub(crate) fn crossed(
-        &self,
+    pub(crate) fn crossed<'a>(
+        &'a self,
         value: &str,
         timezone: &laravel::time::tz::TimeZone,
-    ) -> Option<Crossed<'_>> {
-        if let Some(min) = self.min.as_deref()
+        linked: Linked<'a>,
+    ) -> Option<Crossed<'a>> {
+        if let Some(min) = later_bound(self.min.as_deref(), linked.min)
             && self.compare(value, min, timezone).is_lt()
         {
             return Some(Crossed::Min(min));
         }
 
-        if let Some(max) = self.max.as_deref()
+        if let Some(max) = earlier_bound(self.max.as_deref(), linked.max)
             && self.compare(value, max, timezone).is_gt()
         {
             return Some(Crossed::Max(max));
@@ -354,6 +396,40 @@ fn compare_moments(
     timezone: &laravel::time::tz::TimeZone,
 ) -> Option<std::cmp::Ordering> {
     Some(parse(value, timezone)?.cmp(&parse(bound, timezone)?))
+}
+
+#[derive(Clone, Copy)]
+pub(crate) struct Linked<'a> {
+    pub(crate) min: Option<&'a str>,
+    pub(crate) max: Option<&'a str>,
+}
+
+pub(crate) fn linked_date(value: &str) -> Option<&str> {
+    readable_moment(value).map(|moment| moment.date)
+}
+
+fn later_bound<'a>(bound: Option<&'a str>, linked: Option<&'a str>) -> Option<&'a str> {
+    match (bound, linked) {
+        (Some(bound), Some(linked))
+            if calendar_date_of(bound).is_some_and(|date| date < linked) =>
+        {
+            Some(linked)
+        }
+        (None, linked) => linked,
+        (bound, _) => bound,
+    }
+}
+
+fn earlier_bound<'a>(bound: Option<&'a str>, linked: Option<&'a str>) -> Option<&'a str> {
+    match (bound, linked) {
+        (Some(bound), Some(linked))
+            if calendar_date_of(bound).is_some_and(|date| date > linked) =>
+        {
+            Some(linked)
+        }
+        (None, linked) => linked,
+        (bound, _) => bound,
+    }
 }
 
 pub(crate) enum Crossed<'a> {

@@ -364,6 +364,14 @@ pub fn dates() -> FormConfig {
             .min_date("2026-10-12 09:00")
             .validate_bounds(true),
     )
+    .field(
+        Date::make("returns_on")
+            .min_date("2026-10-05")
+            .min_date_from("plain_on")
+            .max_date("2026-10-31")
+            .max_date_from("meeting_at")
+            .validate_bounds(true),
+    )
 }
 
 pub fn times() -> FormConfig {
@@ -1077,6 +1085,11 @@ pub fn rows() -> FormConfig {
                     DateTime::make("starts_at")
                         .label("Starts at")
                         .timezone("Europe/Amsterdam")
+                        .into(),
+                    Date::make("ends_on")
+                        .label("Ends on")
+                        .min_date_from("starts_at")
+                        .validate_bounds(true)
                         .into(),
                     File::make("photo")
                         .label("Photo")

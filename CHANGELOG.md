@@ -2,6 +2,11 @@
 
 All notable changes to `tranquil-tools-form-builder` will be documented in this file.
 
+## 0.2.0 - 2026-12-05
+* `min_date_from` and `max_date_from` on a date or date time field send `minDateFrom` and `maxDateFrom`, so the renderer limits the calendar to the days on or after (or on or before) the current value of another field, as PHP 1.27.0 does. A name without text is a definition error.
+* `DateBounds` with `validate_bounds` checks a bound from another field on the calendar date of that field's posted value, read from the same repeater row inside a repeater. Next to a fixed `min_date` or `max_date` the stricter bound wins and is named in the message. An empty or unreadable other field leaves the fixed bound or no limit.
+* The parity fixture comes from PHP 1.27.0 and covers a bound from another field next to fixed bounds and inside a repeater row.
+
 ## 0.1.4 - 2026-12-04
 * `Wysiwyg::editor` loads the provider's options of the chosen editor, as PHP 1.26.11 does. Before this `editor("trix")` kept the options of the default editor, so a Trix field got the Quill toolbar. An editor without options in the provider sends no `options`. Options set with `options()` win in either order.
 * The parity fixture comes from PHP 1.26.11. A non-themed fixture run no longer creates an empty `trix` entry in the PHP config, so it matches a provider without `trix` options.

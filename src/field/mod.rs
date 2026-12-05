@@ -650,7 +650,7 @@ impl FieldState {
         self.rules
             .iter()
             .cloned()
-            .chain(options.extra_rules(&self.attributes, settings))
+            .chain(options.extra_rules(&self.attributes, settings, &self.name))
             .collect()
     }
 

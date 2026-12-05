@@ -3680,7 +3680,7 @@ dependencies = [
 
 [[package]]
 name = "tranquil-tools-form-builder"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "form_urlencoded",
  "laravel-rust",

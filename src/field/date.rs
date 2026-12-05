@@ -101,6 +101,28 @@ impl<K: DatePicker> Field<K> {
         self.attribute("maxDate", date.into())
     }
 
+    pub fn min_date_from(self, field: impl Into<String>) -> Self {
+        self.linked_bound("minDateFrom", "min_date_from", field.into())
+    }
+
+    pub fn max_date_from(self, field: impl Into<String>) -> Self {
+        self.linked_bound("maxDateFrom", "max_date_from", field.into())
+    }
+
+    fn linked_bound(mut self, key: &str, method: &str, field: String) -> Self {
+        if field.trim().is_empty() {
+            let problem = format!(
+                "the field \"{}\" takes its bound from a field without a name. Pass the name of that field, for example .{method}(\"starts_at\")",
+                self.state.name
+            );
+            self.state.problems.push(problem);
+
+            return self;
+        }
+
+        self.attribute(key, field)
+    }
+
     pub fn disabled_weekdays(mut self, weekdays: impl IntoIterator<Item = i64>) -> Self {
         self.date_options().disabled_weekdays = normalize_weekdays(weekdays);
         self
@@ -184,10 +206,9 @@ impl<K: DatePicker> Field<K> {
     }
 
     pub fn bounds_rule(&self, settings: &FormSettings) -> Option<DateBounds> {
-        self.state
-            .date
-            .as_deref()
-            .and_then(|options| options.bounds_rule(&self.state.attributes, settings))
+        self.state.date.as_deref().and_then(|options| {
+            options.bounds_rule(&self.state.attributes, settings, &self.state.name)
+        })
     }
 
     fn date_options(&mut self) -> &mut DateOptions {
@@ -215,6 +236,7 @@ impl DateOptions {
         &self,
         attributes: &Map<String, Value>,
         settings: &FormSettings,
+        name: &str,
     ) -> Option<DateBounds> {
         if !self
             .validate_bounds
@@ -227,6 +249,11 @@ impl DateOptions {
             attributes.get("minDate").and_then(Value::as_str),
             attributes.get("maxDate").and_then(Value::as_str),
             attributes.get("enableTime").is_some_and(truthy),
+        )
+        .linked(
+            attributes.get("minDateFrom").and_then(Value::as_str),
+            attributes.get("maxDateFrom").and_then(Value::as_str),
+            name,
         );
 
         if let Some(timezone) = self.timezone(attributes, settings) {
@@ -240,11 +267,15 @@ impl DateOptions {
         &self,
         attributes: &Map<String, Value>,
         settings: &FormSettings,
+        name: &str,
     ) -> Vec<FieldRule> {
         self.availability_rule()
             .map(FieldRule::from)
             .into_iter()
-            .chain(self.bounds_rule(attributes, settings).map(FieldRule::from))
+            .chain(
+                self.bounds_rule(attributes, settings, name)
+                    .map(FieldRule::from),
+            )
             .collect()
     }
 

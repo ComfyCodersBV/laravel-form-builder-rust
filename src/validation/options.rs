@@ -58,7 +58,7 @@ fn is_blank(value: Option<&InputValue>) -> bool {
         .is_some_and(|text| text.trim_matches(PHP_TRIMMED).is_empty())
 }
 
-fn input_at<'a>(input: &'a InputObject, path: &str) -> Option<&'a InputValue> {
+pub(crate) fn input_at<'a>(input: &'a InputObject, path: &str) -> Option<&'a InputValue> {
     let mut segments = path.split('.');
     let mut current = input.get(segments.next()?)?;
 

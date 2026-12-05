@@ -444,6 +444,12 @@ function datesForm(): FormConfig
         DateTime::make('dst_gap_at')->timezone('Europe/Amsterdam'),
         DateTime::make('loose_bound_at')->minDate('2026-10-12 9:00')->validateBounds(),
         DateTime::make('browser_at')->minDate('2026-10-12 09:00')->validateBounds(),
+        Date::make('returns_on')
+            ->minDate('2026-10-05')
+            ->minDateFrom('plain_on')
+            ->maxDate('2026-10-31')
+            ->maxDateFrom('meeting_at')
+            ->validateBounds(),
     ]);
 }
 
@@ -903,6 +909,7 @@ function rowsForm(): FormConfig
                     ]),
                 ]),
                 DateTime::make('starts_at')->label('Starts at')->timezone('Europe/Amsterdam'),
+                Date::make('ends_on')->label('Ends on')->minDateFrom('starts_at')->validateBounds(),
                 File::make('photo')->label('Photo')->accept('image/png'),
                 Translatable::make('title')->label('Title')->locales(['en', 'nl']),
                 Repeater::make('parts')->label('Parts')->max(2)->fields([

@@ -1996,6 +1996,18 @@
                 "type": "date",
                 "enableTime": true,
                 "minDate": "2026-10-12 09:00"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "returns_on",
+                "rules": [],
+                "type": "date",
+                "minDate": "2026-10-05",
+                "minDateFrom": "plain_on",
+                "maxDate": "2026-10-31",
+                "maxDateFrom": "meeting_at"
             }
         ],
         "formClass": [],
@@ -2338,6 +2350,22 @@
                 "weekStartsOn": 0,
                 "timezone": "browser",
                 "serverTimezone": "Europe/Amsterdam"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "returns_on",
+                "rules": [],
+                "type": "date",
+                "minDate": "2026-10-05",
+                "minDateFrom": "plain_on",
+                "maxDate": "2026-10-31",
+                "maxDateFrom": "meeting_at",
+                "format": "DD-MM-YYYY",
+                "weekNumbers": true,
+                "markedDatesUrl": "/calendar/marked",
+                "weekStartsOn": 0
             }
         ],
         "formClass": [],
@@ -7405,6 +7433,15 @@
                     {
                         "condition": null,
                         "default": null,
+                        "label": "Ends on",
+                        "name": "ends_on",
+                        "rules": [],
+                        "type": "date",
+                        "minDateFrom": "starts_at"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
                         "label": "Photo",
                         "name": "photo",
                         "rules": [
@@ -7641,6 +7678,19 @@
                         "weekStartsOn": 0,
                         "timezone": "Europe/Amsterdam",
                         "serverTimezone": "Europe/Amsterdam"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": "Ends on",
+                        "name": "ends_on",
+                        "rules": [],
+                        "type": "date",
+                        "minDateFrom": "starts_at",
+                        "format": "DD-MM-YYYY",
+                        "weekNumbers": true,
+                        "markedDatesUrl": "/calendar/marked",
+                        "weekStartsOn": 0
                     },
                     {
                         "condition": null,

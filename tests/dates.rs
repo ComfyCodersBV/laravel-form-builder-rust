@@ -2,7 +2,7 @@ use laravel::validation::ValidationError;
 use serde_json::{Map, Value, json};
 use tranquil_tools_form_builder::{
     Date, DateBounds, DateTime, DisabledDate, Error, FormBuilderServiceProvider, FormConfig,
-    FormSettings, MarkedDate, Time,
+    FormSettings, MarkedDate, Repeater, Time,
 };
 
 fn input(value: Value) -> Map<String, Value> {
@@ -290,6 +290,147 @@ async fn the_configured_timezone_applies_unless_the_field_turns_it_off() {
         )
         .await,
         Ok(json!({ "starts_at": "2026-10-11 14:30:00", "ends_at": "2026-10-11T12:30:00Z" }))
+    );
+}
+
+#[test]
+fn the_fields_a_min_and_max_date_follow_are_sent() {
+    let props = FormConfig::make([DateTime::make("ends_at")
+        .min_date("2026-01-01")
+        .min_date_from("starts_at")
+        .max_date_from("deadline_at")])
+    .props(&FormSettings::default(), "")
+    .unwrap();
+    let field = &props["fields"][0];
+
+    assert_eq!(field["minDate"], json!("2026-01-01"));
+    assert_eq!(field["minDateFrom"], json!("starts_at"));
+    assert_eq!(field["maxDateFrom"], json!("deadline_at"));
+}
+
+#[test]
+fn a_min_or_max_date_from_a_field_without_a_name_is_a_definition_error() {
+    for field in [
+        Date::make("ends_on").min_date_from(" "),
+        Date::make("ends_on").max_date_from(""),
+    ] {
+        let result = FormConfig::make([field]).props(&FormSettings::default(), "");
+
+        assert!(matches!(result, Err(Error::Definition(_))));
+    }
+}
+
+#[laravel::test]
+async fn a_min_date_from_another_field_is_left_to_the_browser_unless_asked() {
+    let form = FormConfig::make([
+        Date::make("starts_on"),
+        Date::make("ends_on").min_date_from("starts_on"),
+    ]);
+
+    assert!(
+        validate(
+            &form,
+            json!({ "starts_on": "2026-12-19", "ends_on": "2026-12-01" })
+        )
+        .await
+        .is_ok()
+    );
+}
+
+#[laravel::test]
+async fn a_min_date_from_another_field_is_validated_on_its_calendar_date() {
+    let form = FormConfig::make([
+        DateTime::make("starts_at"),
+        DateTime::make("ends_at")
+            .min_date_from("starts_at")
+            .validate_bounds(true),
+    ]);
+
+    for (starts_at, ends_at, expected) in [
+        (json!("2026-12-19 19:00"), "2026-12-20 01:00", true),
+        (json!("2026-12-19 19:00"), "2026-12-19 08:00", true),
+        (json!("2026-12-19 19:00"), "2026-12-18 23:00", false),
+        (
+            json!("2026-12-19T19:00:00+01:00"),
+            "2026-12-18T23:00:00+01:00",
+            false,
+        ),
+        (Value::Null, "2026-01-01 10:00", true),
+        (json!("tomorrow"), "2026-01-01 10:00", true),
+    ] {
+        let input = json!({ "starts_at": starts_at, "ends_at": ends_at });
+
+        assert_eq!(
+            validate(&form, input).await.is_ok(),
+            expected,
+            "{starts_at} {ends_at}"
+        );
+    }
+}
+
+#[laravel::test]
+async fn the_stricter_of_a_fixed_bound_and_a_bound_from_another_field_wins() {
+    let form = FormConfig::make([
+        Date::make("starts_on"),
+        Date::make("deadline_on"),
+        Date::make("ends_on")
+            .min_date("2026-12-10")
+            .min_date_from("starts_on")
+            .max_date("2026-12-31")
+            .max_date_from("deadline_on")
+            .validate_bounds(true),
+    ]);
+
+    for (starts_on, ends_on, expected) in [
+        ("2026-12-01", "2026-12-09", false),
+        ("2026-12-19", "2026-12-18", false),
+        ("2026-12-19", "2026-12-19", true),
+        ("2026-12-19", "2026-12-27", false),
+        ("2026-12-19", "2026-12-24", true),
+    ] {
+        let input =
+            json!({ "starts_on": starts_on, "deadline_on": "2026-12-24", "ends_on": ends_on });
+
+        assert_eq!(
+            validate(&form, input).await.is_ok(),
+            expected,
+            "{starts_on} {ends_on}"
+        );
+    }
+
+    assert_eq!(
+        validate(&form, json!({ "starts_on": "2026-12-19", "deadline_on": "2026-12-24", "ends_on": "2026-12-18" })).await,
+        Err(json!({ "ends_on": ["The ends on must be on or after 2026-12-19."] }))
+    );
+}
+
+#[laravel::test]
+async fn a_bound_from_another_field_reads_the_same_repeater_row() {
+    let form = FormConfig::make([Repeater::make("slots")
+        .field(Date::make("starts_on"))
+        .field(
+            Date::make("ends_on")
+                .min_date_from("starts_on")
+                .validate_bounds(true),
+        )]);
+
+    let result = validate(
+        &form,
+        json!({ "slots": [
+            { "starts_on": "2026-12-01", "ends_on": "2026-12-02" },
+            { "starts_on": "2026-12-19", "ends_on": "2026-12-18" },
+        ] }),
+    )
+    .await;
+
+    assert_eq!(
+        result
+            .unwrap_err()
+            .as_object()
+            .unwrap()
+            .keys()
+            .collect::<Vec<_>>(),
+        vec!["slots.1.ends_on"]
     );
 }
 

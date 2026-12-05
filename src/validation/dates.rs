@@ -4,7 +4,8 @@ use laravel::time::Timestamp;
 use laravel::time::tz::TimeZone;
 use laravel::validation::{Field, InputValue, Message, RuleError, ValidationRule};
 
-use crate::date::{AvailableDate, Crossed, DateBounds};
+use super::options::input_at;
+use crate::date::{AvailableDate, Crossed, DateBounds, Linked, linked_date};
 use crate::moment::{Parsed, local_timestamp, parse, readable_moment};
 use crate::php::loosely_equal_strings;
 
@@ -60,6 +61,16 @@ impl ValidationRule for Availability {
 
 impl ValidationRule for Bounds {
     async fn validate(&self, field: &Field<'_>) -> Result<(), RuleError> {
+        let linked_value = |from: Option<&str>| {
+            from.and_then(|from| input_at(field.input, &self.rule.linked_path(field.name, from)))
+                .and_then(InputValue::as_str)
+                .and_then(linked_date)
+        };
+        let linked = Linked {
+            min: linked_value(self.rule.min_from()),
+            max: linked_value(self.rule.max_from()),
+        };
+
         for item in items(field.value) {
             if is_blank(item) {
                 continue;
@@ -69,7 +80,7 @@ impl ValidationRule for Bounds {
                 return Err(field.reject(UNREADABLE_DATE_MESSAGE));
             };
 
-            match self.rule.crossed(text, &self.timezone) {
+            match self.rule.crossed(text, &self.timezone, linked) {
                 Some(Crossed::Min(date)) => {
                     return Err(
                         field.reject(Message::new(self.min_message.as_str()).with("date", date))
