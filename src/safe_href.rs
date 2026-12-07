@@ -1,6 +1,10 @@
 const SAFE_SCHEMES: [&str; 4] = ["http", "https", "mailto", "tel"];
 
+const DATA_PREFIX: &str = "data:";
+
 const IMAGE_DATA_PREFIX: &str = "data:image/";
+
+const SAFE_IMAGE_DATA_TYPES: [&str; 7] = ["png", "jpeg", "gif", "webp", "avif", "bmp", "x-icon"];
 
 pub struct SafeHref;
 
@@ -20,13 +24,25 @@ impl SafeHref {
     }
 
     pub fn is_safe_file_url(url: &str) -> bool {
-        let normalized = normalize(url);
-        let is_image_data = normalized
-            .get(..IMAGE_DATA_PREFIX.len())
-            .is_some_and(|prefix| prefix.eq_ignore_ascii_case(IMAGE_DATA_PREFIX));
+        let normalized = normalize(url).to_ascii_lowercase();
 
-        is_image_data || Self::is_safe(url)
+        if normalized.starts_with(DATA_PREFIX) {
+            return is_safe_image_data(&normalized);
+        }
+
+        Self::is_safe(url)
     }
+}
+
+fn is_safe_image_data(lowercase_url: &str) -> bool {
+    let Some(rest) = lowercase_url.strip_prefix(IMAGE_DATA_PREFIX) else {
+        return false;
+    };
+
+    SAFE_IMAGE_DATA_TYPES.iter().any(|image_type| {
+        rest.strip_prefix(image_type)
+            .is_some_and(|after| after.starts_with([';', ',']))
+    })
 }
 
 fn normalize(href: &str) -> String {
@@ -89,6 +105,38 @@ mod tests {
             ("data:text/html,x", false),
             ("javascript:alert(1)", false),
             ("/storage/avatar.png", true),
+        ];
+
+        for (url, safe) in cases {
+            assert_eq!(SafeHref::is_safe_file_url(url), safe, "{url:?}");
+        }
+    }
+
+    #[test]
+    fn a_file_url_only_allows_raster_image_data() {
+        let cases = [
+            ("data:image/png,AAAA", true),
+            ("data:image/jpeg;base64,AAAA", true),
+            ("data:image/gif;base64,AAAA", true),
+            ("data:image/webp;base64,AAAA", true),
+            ("data:image/avif;base64,AAAA", true),
+            ("data:image/bmp;base64,AAAA", true),
+            ("data:image/x-icon;base64,AAAA", true),
+            ("DATA:IMAGE/JPEG;base64,AAAA", true),
+            ("data:image/svg+xml;base64,PHN2Zz4=", false),
+            ("data:image/svg+xml,<svg onload=alert(1)>", false),
+            ("DATA:IMAGE/SVG+XML;base64,PHN2Zz4=", false),
+            ("data:image/svg+xml;charset=utf-8,<svg>", false),
+            ("\x01data:image/svg+xml,<svg>", false),
+            (" \x0cdata:image/svg+xml,<svg>", false),
+            ("data:image/sv\tg+xml,<svg>", false),
+            ("data:im\nage/svg+xml,<svg>", false),
+            ("da\rta:image/svg+xml,<svg>", false),
+            ("data:image/pngfoo,AAAA", false),
+            ("data:image/png+svg,AAAA", false),
+            ("data:image/,AAAA", false),
+            ("data:image/png", false),
+            ("data:,x", false),
         ];
 
         for (url, safe) in cases {
