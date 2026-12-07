@@ -4,8 +4,8 @@ All notable changes to `tranquil-tools-form-builder` will be documented in this 
 
 ## 0.3.1 - 2026-12-07
 * `marked_dates` passed a date whose `Y-m-d` part is not a real day, such as `2026-02-30`, `2026-02-30 10:00` or `2026-13-01`, unchanged to the renderer, while `disabled_dates` and the min and max date rules refuse such a date. A marked date or range end that is not a real calendar day is now a definition error, as PHP 1.28.1 does.
-* The parity fixture comes from PHP 1.28.1. Its props and validation are the same as those of PHP 1.28.0.
 * `SafeHref::is_safe_file_url()` allowed every `data:image/` url, so a `data:image/svg+xml` url, which can run a script, stayed as the current url of a file or files field. It now only allows the raster types `png`, `jpeg`, `gif`, `webp`, `avif`, `bmp` and `x-icon`, followed by `;` or `,`, after the same clean-up as `SafeHref::is_safe()` and in any case, as PHP 1.28.2 does. A file field leaves a refused current file out, a files field keeps its name without the url.
+* The parity fixture comes from PHP 1.28.2 and covers an svg `data:` url on a file and a files field. Its other props and validation are the same as those of PHP 1.28.0.
 
 ## 0.3.0 - 2026-12-07
 * `Select::unique_in_repeater(true)` sends `uniqueInRepeater: true`, so the renderer hides an option from a select in a repeater row once another row chose it in the same field, as PHP 1.28.0 does. It adds no rule: add `distinct` to refuse a value chosen twice. `unique_in_repeater(false)` removes the flag.

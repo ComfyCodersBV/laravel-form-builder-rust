@@ -269,7 +269,7 @@ The string rules map onto the rules of Laravel Rust: `accepted`, `alpha`, `alpha
 
 ## Tests and parity
 
-`tests/parity.rs` renders every scenario in `tests/fixtures/scenarios.json` through the Laravel Rust router. It compares the props with `tests/fixtures/php-props.json`, which `tranquil-tools/laravel-form-builder` 1.28.1 produced. The comparison includes object key order. There are no differences.
+`tests/parity.rs` renders every scenario in `tests/fixtures/scenarios.json` through the Laravel Rust router. It compares the props with `tests/fixtures/php-props.json`, which `tranquil-tools/laravel-form-builder` 1.28.2 produced. The comparison includes object key order. There are no differences.
 
 It also posts every input in `tests/fixtures/validation-scenarios.json` as JSON. It compares the rules, the attributes, the error bag, the errors and the validated values with `tests/fixtures/php-validation.json`, from the same PHP release. There are no differences there either.
 
@@ -281,7 +281,7 @@ cargo test
 
 Set `PHP_PROPS_FILE` and `PHP_VALIDATION_FILE` to compare with a second pair of PHP fixtures as well, such as the ones the pipeline just generated. The forms do not use the database yet. Set `TEST_DATABASE_URL` to run the tests with a MySQL, MariaDB or PostgreSQL connection, as the pipeline does.
 
-The CI pipeline generates the fixtures from `tranquil-tools/laravel-form-builder` 1.28.1 first. It then runs `cargo fmt`, `cargo clippy` and the tests on SQLite, MySQL 8.4 and PostgreSQL 17. Each test job compares with both the committed and the generated fixture.
+The CI pipeline generates the fixtures from `tranquil-tools/laravel-form-builder` 1.28.2 first. It then runs `cargo fmt`, `cargo clippy` and the tests on SQLite, MySQL 8.4 and PostgreSQL 17. Each test job compares with both the committed and the generated fixture.
 
 ### Regenerating the PHP fixture
 
@@ -289,7 +289,7 @@ The CI pipeline generates the fixtures from `tranquil-tools/laravel-form-builder
 
 ```shell
 mkdir /tmp/php-fixture && cd /tmp/php-fixture
-composer require orchestra/testbench tranquil-tools/laravel-form-builder:1.28.1
+composer require orchestra/testbench tranquil-tools/laravel-form-builder:1.28.2
 php /path/to/laravel-form-builder-rust/tests/fixtures/dump-php-props.php
 ```
 
