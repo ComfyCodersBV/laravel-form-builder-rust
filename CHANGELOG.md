@@ -2,6 +2,11 @@
 
 All notable changes to `tranquil-tools-form-builder` will be documented in this file.
 
+## 0.4.1 - 2026-12-07
+* The parity fixture comes from PHP 1.31.0. Its props and validation are the same as those of PHP 1.28.2.
+* PHP 1.29.0 can sanitise the html of a wysiwyg field on the server, opt in with `Wysiwyg::sanitize()`, `Wysiwyg::sanitizer()` or `form-builder.wysiwyg.sanitize`. It is off by default, so props and validation did not change. The crate does not sanitise, and the README now says so instead of claiming that PHP does not either: sanitise the html in your handler.
+* PHP 1.30.0 and 1.31.0 only change `UsesForm` form requests: normalized `validated()` and `safe()`, input preparation before the rules run, and a generated `make:form-request` that uses `UsesForm`. Laravel Rust has no form requests, so there is nothing to port, and `validate(&request)` already prepares the input and returns the normalized values.
+
 ## 0.4.0 - 2026-12-07
 * The `date` rule accepts a time after the date, as Laravel's `date` rule does: `2026-12-07 14:30`, `2026-12-07T14:30`, `2026-12-07 14:30:00`, an ISO date time with seconds, a fraction and a `Z` or `+01:00` offset, and a zone name such as `Europe/Amsterdam`. The day must be a real calendar day, so `2026-02-30` fails. A text without a date, such as `14:30`, `now` or `tomorrow`, fails, as in Laravel. Before this the rule only accepted `Y-m-d`, so a date time field needed `date_format` or `DateBounds` instead.
 * `in` on a field with an `array` rule checks every entry of a posted list or map, as Laravel does: each entry must be in the list, compared as text, and a nested list fails. Before this a list always failed `in`, so a multiple select or checkboxes field could not use `in`. Without an `array` rule a list still fails, as in Laravel.
