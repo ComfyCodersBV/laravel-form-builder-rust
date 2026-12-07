@@ -820,6 +820,7 @@ function filesForm(): FormConfig
         File::make('contract')->current('/files/a.pdf', 'Contract.pdf')->multiple()->rules(['nullable', 'file', 'max:2048']),
         File::make('unsafe')->current('javascript:alert(1)'),
         File::make('image_data')->current('DATA:IMAGE/png;base64,AAAA'),
+        File::make('svg_data')->current('data:image/svg+xml;base64,PHN2Zz4='),
         File::make('cleared')->current('/files/b.pdf')->current(null),
         Files::make('attachments')
             ->label('Attachments')
@@ -828,6 +829,7 @@ function filesForm(): FormConfig
                 ['key' => 'logo', 'url' => 'https://cdn.test/files/logo.png?v=3'],
                 ['name' => 'script.pdf', 'url' => 'javascript:alert(1)'],
                 ['url' => 'data:image/png;base64,AAAA'],
+                ['name' => 'logo.svg', 'url' => 'data:image/svg+xml;base64,PHN2Zz4='],
                 ['size' => 12],
             ])
             ->removable()

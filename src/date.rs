@@ -2,9 +2,7 @@ use laravel::time::civil;
 use serde::ser::{Serialize, SerializeMap, Serializer};
 use serde_json::{Map, Value};
 
-use crate::moment::{
-    calendar_date_of, digit_date_prefix, has_time, parse, readable_moment, weekday_of,
-};
+use crate::moment::{calendar_date_of, has_time, parse, readable_moment, weekday_of};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DisabledDate {
@@ -186,9 +184,9 @@ impl From<civil::Date> for MarkedDate {
 }
 
 fn marked_calendar_date(date: &str) -> Result<String, String> {
-    digit_date_prefix(date)
-        .map(str::to_owned)
-        .ok_or_else(|| format!("the marked date \"{date}\" is not a Y-m-d date or a date object"))
+    calendar_date_of(date).map(str::to_owned).ok_or_else(|| {
+        format!("the marked date \"{date}\" is not a real Y-m-d day or a date object")
+    })
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

@@ -6400,6 +6400,14 @@
                 "condition": null,
                 "default": null,
                 "label": null,
+                "name": "svg_data",
+                "rules": [],
+                "type": "file"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
                 "name": "cleared",
                 "rules": [],
                 "type": "file"
@@ -6439,6 +6447,10 @@
                     },
                     {
                         "key": "4",
+                        "name": "logo.svg"
+                    },
+                    {
+                        "key": "5",
                         "name": "",
                         "size": 12
                     }

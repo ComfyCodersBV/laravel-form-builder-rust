@@ -923,6 +923,9 @@ pub fn files() -> FormConfig {
         File::make("image_data")
             .current("DATA:IMAGE/png;base64,AAAA")
             .into(),
+        File::make("svg_data")
+            .current("data:image/svg+xml;base64,PHN2Zz4=")
+            .into(),
         File::make("cleared")
             .current("/files/b.pdf")
             .current("")
@@ -942,6 +945,9 @@ pub fn files() -> FormConfig {
                     .name("script.pdf")
                     .url("javascript:alert(1)"),
                 CurrentFile::new().url("data:image/png;base64,AAAA"),
+                CurrentFile::new()
+                    .name("logo.svg")
+                    .url("data:image/svg+xml;base64,PHN2Zz4="),
                 CurrentFile::new().size(12),
             ])
             .removable(true)
