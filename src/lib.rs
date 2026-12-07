@@ -20,6 +20,7 @@ mod safe_href;
 mod translations;
 mod upload;
 mod validation;
+mod zone_abbreviation;
 
 pub use charset::Charset;
 pub use command::MakeForm;

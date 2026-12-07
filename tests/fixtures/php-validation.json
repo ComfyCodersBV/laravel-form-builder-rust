@@ -5651,6 +5651,57 @@
                         "The digits only field format is invalid."
                     ]
                 }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "starts_at": [
+                        "The starts at field must be a date after 2026-12-07 12:00."
+                    ],
+                    "ends_at": [
+                        "The ends at field must be a date after or equal to starts at."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "ends_at": [
+                        "The ends at field must be a date after or equal to starts at."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "day": [
+                        "The day field must be a valid date."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "starts_at": [
+                        "The starts at field must be a date after 2026-12-07 12:00."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "starts_at": [
+                        "The starts at field must be a valid date.",
+                        "The starts at field must be a date after 2026-12-07 12:00."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "day": "2026-12-07 14:30 a",
+                    "starts_at": "2026-12-07T13:00 Z",
+                    "ends_at": "2026-12-07 PST 05:00"
+                }
             }
         ]
     }

@@ -2,6 +2,9 @@ use laravel::time::civil::{Date, DateTime, Time};
 use laravel::time::tz::{Offset, TimeZone};
 use laravel::time::{Timestamp, ToSpan};
 
+use crate::zone_abbreviation::abbreviation_offset;
+
+const ZONE_SEPARATORS: [char; 3] = ['/', '_', '-'];
 const FORMAT_CHARACTERS: [char; 10] = ['d', 'j', 'm', 'n', 'Y', 'y', 'H', 'G', 'i', 's'];
 
 pub(crate) fn timezone(name: &str) -> Result<TimeZone, String> {
@@ -147,15 +150,18 @@ pub(crate) fn parse(text: &str, timezone: &TimeZone) -> Option<Timestamp> {
 
     let mut scanner = Scanner::new(text);
     let date = scanner.date();
-
     let mut zone = None;
 
-    if date.is_some() && !scanner.is_done() {
-        zone = scanner.zone().filter(|_| scanner.is_done());
+    if date.is_some() && !scanner.starts_with_time_designator() {
+        zone = scanner.zone();
     }
 
     let clock = match date {
         Some(_) if scanner.is_done() => Clock::default(),
+        Some(_) if zone.is_some() => {
+            scanner.skip_spaces();
+            scanner.clock()?
+        }
         Some(_) => {
             if !scanner.take_any(&[' ', 'T', 't']) {
                 return None;
@@ -166,8 +172,8 @@ pub(crate) fn parse(text: &str, timezone: &TimeZone) -> Option<Timestamp> {
         None => scanner.clock()?,
     };
 
-    if zone.is_none() {
-        zone = scanner.zone();
+    while let Some(later) = scanner.zone() {
+        zone.get_or_insert(later);
     }
 
     if !scanner.is_done() {
@@ -452,10 +458,27 @@ impl<'a> Scanner<'a> {
         })
     }
 
+    fn skip_spaces(&mut self) {
+        self.rest = self.rest.trim_start_matches(' ');
+    }
+
+    fn starts_with_time_designator(&self) -> bool {
+        let mut characters = self.rest.chars();
+
+        matches!(characters.next(), Some('T' | 't'))
+            && characters
+                .next()
+                .is_some_and(|character| character.is_ascii_digit())
+    }
+
     fn zone(&mut self) -> Option<Zone> {
         let start = self.rest;
 
-        self.rest = self.rest.trim_start_matches(' ');
+        self.skip_spaces();
+
+        if self.rest.starts_with("GMT+") || self.rest.starts_with("GMT-") {
+            self.rest = &self.rest[3..];
+        }
 
         let zone = self
             .offset()
@@ -470,10 +493,6 @@ impl<'a> Scanner<'a> {
     }
 
     fn offset(&mut self) -> Option<i32> {
-        if self.take_any(&['Z', 'z']) {
-            return Some(0);
-        }
-
         let sign = if self.take('+') {
             1
         } else if self.take('-') {
@@ -482,38 +501,85 @@ impl<'a> Scanner<'a> {
             return None;
         };
 
-        let hours = self.number(2, 2)?;
-        self.take(':');
-        let minutes = self.number(2, 2).unwrap_or(0);
+        let digits = self.rest.bytes().take_while(u8::is_ascii_digit).count();
+        let (hours, minutes) = match digits {
+            1 | 2 => {
+                let hours = self.number(1, 2)?;
+                let minutes = if self.take(':') {
+                    self.number(2, 2)?
+                } else {
+                    0
+                };
+
+                (hours, minutes)
+            }
+            3 | 4 => (self.number(digits - 2, digits - 2)?, self.number(2, 2)?),
+            _ => return None,
+        };
 
         i32::try_from(sign * (hours * 3600 + minutes * 60)).ok()
     }
 
     fn named_zone(&mut self) -> Option<Zone> {
-        let length = self
-            .rest
-            .find(|character: char| {
-                !(character.is_ascii_alphanumeric() || matches!(character, '/' | '_' | '-' | '+'))
-            })
-            .unwrap_or(self.rest.len());
-        let name = &self.rest[..length];
+        let length = zone_word_length(self.rest);
 
-        let zone = if name.eq_ignore_ascii_case("utc") || name.eq_ignore_ascii_case("gmt") {
-            Zone::Offset(0)
-        } else {
-            let named = TimeZone::get(name).ok()?;
+        if length == 0 {
+            return None;
+        }
 
-            if named.iana_name() != Some(name) {
+        let word = &self.rest[..length];
+        let zone = if word.contains(ZONE_SEPARATORS) {
+            if !has_identifier_shape(word) {
                 return None;
             }
 
-            Zone::Named(named)
+            Zone::Named(TimeZone::get(word).ok()?)
+        } else {
+            Zone::Offset(abbreviation_offset(word)?)
         };
 
         self.rest = &self.rest[length..];
 
         Some(zone)
     }
+}
+
+fn zone_word_length(text: &str) -> usize {
+    let bytes = text.as_bytes();
+    let letters_from = |start: usize| {
+        bytes[start..]
+            .iter()
+            .take_while(|byte| byte.is_ascii_alphabetic())
+            .count()
+    };
+    let mut length = letters_from(0);
+
+    if length == 0 {
+        return 0;
+    }
+
+    while length + 1 < bytes.len() && ZONE_SEPARATORS.contains(&char::from(bytes[length])) {
+        let part = letters_from(length + 1);
+
+        if part == 0 {
+            break;
+        }
+
+        length += 1 + part;
+    }
+
+    length
+}
+
+fn has_identifier_shape(word: &str) -> bool {
+    let first = word.split(ZONE_SEPARATORS).next().unwrap_or_default();
+    let mut characters = first.chars();
+
+    characters
+        .next()
+        .is_some_and(|character| character.is_ascii_uppercase())
+        && first.len() > 1
+        && characters.all(|character| character.is_ascii_lowercase())
 }
 
 #[cfg(test)]
@@ -678,6 +744,57 @@ mod tests {
             Some("2026-01-05T09:00:00Z")
         );
         assert_eq!(at("2026-01-05 09:00 europe/london"), None);
+        assert_eq!(at("2026-01-05 09:00 EUROPE/LONDON"), None);
+        assert_eq!(
+            at("2026-01-05 09:00 Europe/LONDON").as_deref(),
+            Some("2026-01-05T09:00:00Z")
+        );
+        assert_eq!(
+            at("2026-01-05 UTC 09:00").as_deref(),
+            Some("2026-01-05T09:00:00Z")
+        );
+        assert_eq!(
+            at("2026-01-05 Europe/London 09:00").as_deref(),
+            Some("2026-01-05T09:00:00Z")
+        );
+        assert_eq!(
+            at("2026-01-05 +01:00 09:00").as_deref(),
+            Some("2026-01-05T08:00:00Z")
+        );
+        assert_eq!(
+            at("2026-01-05 utc09:00").as_deref(),
+            Some("2026-01-05T09:00:00Z")
+        );
+        assert_eq!(
+            at("2026-01-05 09:00 cet").as_deref(),
+            Some("2026-01-05T08:00:00Z")
+        );
+        assert_eq!(
+            at("2026-07-05 09:00 CET").as_deref(),
+            Some("2026-07-05T08:00:00Z")
+        );
+        assert_eq!(
+            at("2026-01-05 09:00 +2").as_deref(),
+            Some("2026-01-05T07:00:00Z")
+        );
+        assert_eq!(
+            at("2026-01-05 09:00 +130").as_deref(),
+            Some("2026-01-05T07:30:00Z")
+        );
+        assert_eq!(
+            at("2026-01-05 09:00 GMT+0100").as_deref(),
+            Some("2026-01-05T08:00:00Z")
+        );
+        assert_eq!(
+            at("2026-01-05 09:00 UTC+2").as_deref(),
+            Some("2026-01-05T09:00:00Z")
+        );
+        assert_eq!(
+            at("2026-01-05 +01:00 09:00 UTC").as_deref(),
+            Some("2026-01-05T08:00:00Z")
+        );
+        assert_eq!(at("2026-01-05 09:00 cetx"), None);
+        assert_eq!(at("2026-01-05 09:00 Japan"), None);
         assert_eq!(at("2026-01-05 09:00 Mars/Nowhere"), None);
         assert_eq!(
             at("2026-03-29 02:30").as_deref(),
