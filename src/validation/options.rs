@@ -12,6 +12,8 @@ pub(crate) struct Dependent(pub(crate) DependentOption);
 
 pub(crate) struct Disabled(pub(crate) DisabledOption);
 
+pub(crate) struct Choices(pub(crate) Vec<String>);
+
 impl ValidationRule for Dependent {
     async fn validate(&self, field: &Field<'_>) -> Result<(), RuleError> {
         if is_blank(field.value) {
@@ -49,6 +51,34 @@ impl ValidationRule for Disabled {
         }
 
         Ok(())
+    }
+}
+
+impl ValidationRule for Choices {
+    async fn validate(&self, field: &Field<'_>) -> Result<(), RuleError> {
+        let allowed = match field.value {
+            Some(InputValue::Array(items)) => items.iter().all(|item| self.allows(item)),
+            Some(InputValue::Object(items)) => items.values().all(|item| self.allows(item)),
+            Some(value) => self.allows(value),
+            None => false,
+        };
+
+        if allowed {
+            return Ok(());
+        }
+
+        Err(field.reject(INVALID_MESSAGE))
+    }
+}
+
+impl Choices {
+    fn allows(&self, value: &InputValue) -> bool {
+        let text = match value {
+            InputValue::Null => Some(String::new()),
+            other => scalar_string(other),
+        };
+
+        text.is_some_and(|text| self.0.contains(&text))
     }
 }
 

@@ -9,7 +9,7 @@ use laravel::time::tz::TimeZone;
 use super::dates::{Availability, Bounds, CalendarDate, Comparison, DateComparison, DateFormat};
 use super::files::{FileCheck, UploadRule};
 use super::money::MoneyRange;
-use super::options::{Dependent, Disabled};
+use super::options::{Choices, Dependent, Disabled};
 use super::recaptcha::{Recaptcha, RecaptchaMessages};
 use super::types::{Boolean, Integer, Limit, List, Numeric, Size, SizeRule, SizeType};
 use crate::data;
@@ -23,6 +23,7 @@ use crate::{Error, Result};
 
 struct Context<'a> {
     size: SizeType,
+    has_array_rule: bool,
     format: Option<String>,
     rules: &'a HashMap<&'a str, &'a [FieldRule]>,
     timezone: &'a std::result::Result<TimeZone, String>,
@@ -54,6 +55,9 @@ pub(crate) fn validator(
     for (name, field_rules) in rules {
         let context = Context {
             size: size_context(field_rules),
+            has_array_rule: field_rules
+                .iter()
+                .any(|rule| rule.as_named() == Some("array")),
             format: date_format(field_rules),
             rules: &by_name,
             timezone: &application_timezone,
@@ -200,7 +204,7 @@ fn translate(rule: &FieldRule, context: &Context<'_>) -> std::result::Result<Rul
                 locale: context.settings.locale().to_owned(),
             }));
         }
-        FieldRule::In(values) => return Ok(Rule::one_of(values.clone())),
+        FieldRule::In(values) => return Ok(choices(values.clone(), context)),
         FieldRule::Named(_) => {}
     }
 
@@ -276,7 +280,7 @@ fn translate(rule: &FieldRule, context: &Context<'_>) -> std::result::Result<Rul
         "gte" => Rule::gte(field(&parameters)?),
         "hex_color" => Rule::hex_color(),
         "image" => upload(FileCheck::Image, context),
-        "in" => Rule::one_of(parameters),
+        "in" => choices(parameters, context),
         "integer" => Rule::custom(Integer),
         "ip" => Rule::ip(),
         "ipv4" => Rule::ipv4(),
@@ -344,6 +348,14 @@ fn recaptcha(parameters: &[String], context: &Context<'_>) -> Rule {
             not_configured: recaptcha_translation(settings.locale(), "not-configured"),
         },
     })
+}
+
+fn choices(values: Vec<String>, context: &Context<'_>) -> Rule {
+    if context.has_array_rule {
+        return Rule::custom(Choices(values));
+    }
+
+    Rule::one_of(values)
 }
 
 fn sized(size: Size, context: &Context<'_>) -> Rule {

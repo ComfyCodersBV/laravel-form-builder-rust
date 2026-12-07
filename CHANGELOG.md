@@ -4,7 +4,8 @@ All notable changes to `tranquil-tools-form-builder` will be documented in this 
 
 ## 0.4.0 - 2026-12-07
 * The `date` rule accepts a time after the date, as Laravel's `date` rule does: `2026-12-07 14:30`, `2026-12-07T14:30`, `2026-12-07 14:30:00`, an ISO date time with seconds, a fraction and a `Z` or `+01:00` offset, and a zone name such as `Europe/Amsterdam`. The day must be a real calendar day, so `2026-02-30` fails. A text without a date, such as `14:30`, `now` or `tomorrow`, fails, as in Laravel. Before this the rule only accepted `Y-m-d`, so a date time field needed `date_format` or `DateBounds` instead.
-* The parity fixture covers the `date` rule with times and zones, and `after` and `after_or_equal` on date times.
+* `in` on a field with an `array` rule checks every entry of a posted list or map, as Laravel does: each entry must be in the list, compared as text, and a nested list fails. Before this a list always failed `in`, so a multiple select or checkboxes field could not use `in`. Without an `array` rule a list still fails, as in Laravel.
+* The parity fixture covers the `date` rule with times and zones, `after` and `after_or_equal` on date times, and `in` on lists, maps, nested lists and numbers, with and without an `array` rule.
 
 ## 0.3.1 - 2026-12-07
 * `marked_dates` passed a date whose `Y-m-d` part is not a real day, such as `2026-02-30`, `2026-02-30 10:00` or `2026-13-01`, unchanged to the renderer, while `disabled_dates` and the min and max date rules refuse such a date. A marked date or range end that is not a real calendar day is now a definition error, as PHP 1.28.1 does.

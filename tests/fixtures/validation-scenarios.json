@@ -1930,6 +1930,63 @@
             "day": "2026-12-07 25:00",
             "starts_at": "2026-12-07 14:30 Europe/Amsterdam",
             "ends_at": "2026-12-07 13:00"
+        },
+        {
+            "sizes": [
+                "small",
+                "large"
+            ],
+            "counts": [
+                1,
+                "2",
+                2
+            ],
+            "size": "medium"
+        },
+        {
+            "sizes": [
+                "small",
+                "huge"
+            ],
+            "counts": [
+                3
+            ],
+            "size": [
+                "small"
+            ]
+        },
+        {
+            "sizes": [
+                [
+                    "small"
+                ]
+            ],
+            "counts": [
+                true
+            ],
+            "size": "huge"
+        },
+        {
+            "sizes": {
+                "first": "small",
+                "second": "medium"
+            },
+            "counts": {
+                "a": 1
+            }
+        },
+        {
+            "sizes": "small",
+            "counts": []
+        },
+        {
+            "sizes": [
+                "small",
+                null
+            ],
+            "counts": [
+                1.5
+            ]
         }
     ]
 }

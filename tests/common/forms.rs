@@ -41,6 +41,9 @@ pub fn rules() -> FormConfig {
         Text::make("day").rules(["nullable", "date"]),
         Text::make("starts_at").rules(["nullable", "date", "after:2026-12-07 12:00"]),
         Text::make("ends_at").rules(["nullable", "date", "after_or_equal:starts_at"]),
+        Text::make("sizes").rules(["nullable", "array", "in:small,medium,large"]),
+        Text::make("counts").rules(["nullable", "array", "in:1,2"]),
+        Text::make("size").rules(["nullable", "in:small,medium,large"]),
     ])
 }
 

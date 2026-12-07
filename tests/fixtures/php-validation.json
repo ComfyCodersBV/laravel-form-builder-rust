@@ -4838,6 +4838,20 @@
                 "nullable",
                 "date",
                 "after_or_equal:starts_at"
+            ],
+            "sizes": [
+                "nullable",
+                "array",
+                "in:small,medium,large"
+            ],
+            "counts": [
+                "nullable",
+                "array",
+                "in:1,2"
+            ],
+            "size": [
+                "nullable",
+                "in:small,medium,large"
             ]
         },
         "attributes": {},
@@ -4892,6 +4906,75 @@
                     ],
                     "ends_at": [
                         "The ends at field must be a date after or equal to starts at."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "sizes": [
+                        "small",
+                        "large"
+                    ],
+                    "counts": [
+                        1,
+                        "2",
+                        2
+                    ],
+                    "size": "medium"
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "sizes": [
+                        "The selected sizes is invalid."
+                    ],
+                    "counts": [
+                        "The selected counts is invalid."
+                    ],
+                    "size": [
+                        "The selected size is invalid."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "sizes": [
+                        "The selected sizes is invalid."
+                    ],
+                    "size": [
+                        "The selected size is invalid."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "sizes": {
+                        "first": "small",
+                        "second": "medium"
+                    },
+                    "counts": {
+                        "a": 1
+                    }
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "sizes": [
+                        "The sizes field must be an array."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "sizes": [
+                        "The selected sizes is invalid."
+                    ],
+                    "counts": [
+                        "The selected counts is invalid."
                     ]
                 }
             }
