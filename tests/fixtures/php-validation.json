@@ -4892,6 +4892,16 @@
                     "charset": "a-z@."
                 }
             ],
+            "handle": [
+                {
+                    "charset": "a-z&&0-9/"
+                }
+            ],
+            "digits_only": [
+                {
+                    "charset": "\\d"
+                }
+            ],
             "postcode": [
                 "nullable",
                 "size:6"
@@ -5622,6 +5632,23 @@
                     ],
                     "patterns.1.upper": [
                         "The patterns.1.upper field format is invalid."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "handle": "a&1/b",
+                    "digits_only": "٣12"
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "handle": [
+                        "The handle field format is invalid."
+                    ],
+                    "digits_only": [
+                        "The digits only field format is invalid."
                     ]
                 }
             }

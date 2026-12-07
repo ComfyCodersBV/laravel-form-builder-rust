@@ -2,6 +2,7 @@ use laravel::validation::regex::Regex;
 use serde::ser::SerializeMap;
 use serde::{Serialize, Serializer};
 
+use crate::validation::pcre::rust_pattern;
 use crate::{Error, Result};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -30,8 +31,26 @@ impl Charset {
     }
 
     pub(crate) fn regex(&self) -> Option<Regex> {
-        Regex::new(&format!("^[{}]*\n?$", self.charset)).ok()
+        let pattern = rust_pattern(&format!("/^[{}]*$/u", escaped_slashes(&self.charset))).ok()?;
+
+        Regex::new(&pattern).ok()
     }
+}
+
+fn escaped_slashes(charset: &str) -> String {
+    let mut escaped = String::with_capacity(charset.len());
+    let mut previous = None;
+
+    for character in charset.chars() {
+        if character == '/' && previous != Some('\\') {
+            escaped.push('\\');
+        }
+
+        escaped.push(character);
+        previous = Some(character);
+    }
+
+    escaped
 }
 
 impl Serialize for Charset {

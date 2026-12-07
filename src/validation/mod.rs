@@ -7,7 +7,7 @@ mod expand;
 mod files;
 mod money;
 mod options;
-mod pcre;
+pub(crate) mod pcre;
 mod recaptcha;
 mod translate;
 mod types;

@@ -1046,6 +1046,8 @@ function rulesForm(): FormConfig
         Text::make('code')->uppercase()->charset('A-Z0-9'),
         Text::make('pin')->charset('a-z')->charset('0-9-')->rules(['nullable']),
         Email::make('mail')->charset('a-z@.'),
+        Text::make('handle')->charset('a-z&&0-9/'),
+        Text::make('digits_only')->charset('\\d'),
         Text::make('postcode')->rules(['nullable', 'size:6']),
         Text::make('quantity')->rules(['nullable', 'integer', 'size:12']),
         Text::make('ratio')->rules(['nullable', 'numeric', 'size:1.5']),

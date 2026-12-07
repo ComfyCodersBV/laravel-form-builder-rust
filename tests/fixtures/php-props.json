@@ -8738,6 +8738,24 @@
                 "condition": null,
                 "default": null,
                 "label": null,
+                "name": "handle",
+                "rules": [],
+                "type": "text",
+                "charset": "a-z&&0-9/"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "digits_only",
+                "rules": [],
+                "type": "text",
+                "charset": "\\d"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
                 "name": "postcode",
                 "rules": [
                     "nullable",

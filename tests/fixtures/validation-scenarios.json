@@ -2376,6 +2376,14 @@
                     "dash": 12
                 }
             ]
+        },
+        {
+            "handle": "a&1/b",
+            "digits_only": "٣12"
+        },
+        {
+            "handle": "a b",
+            "digits_only": "12a"
         }
     ]
 }

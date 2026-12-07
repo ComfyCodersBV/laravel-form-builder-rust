@@ -58,6 +58,8 @@ pub fn rules() -> FormConfig {
             .rules(["nullable"]),
     ])
     .field(Email::make("mail").charset("a-z@."))
+    .field(Text::make("handle").charset("a-z&&0-9/"))
+    .field(Text::make("digits_only").charset("\\d"))
     .field(Text::make("postcode").rules(["nullable", "size:6"]))
     .field(Text::make("quantity").rules(["nullable", "integer", "size:12"]))
     .field(Text::make("ratio").rules(["nullable", "numeric", "size:1.5"]))

@@ -34,7 +34,7 @@ pub(crate) fn pattern_rule(matching: Matching, delimited: &str) -> Result<Rule, 
     })
 }
 
-fn rust_pattern(delimited: &str) -> Result<String, String> {
+pub(crate) fn rust_pattern(delimited: &str) -> Result<String, String> {
     let (body, modifiers) = split_delimiters(delimited)?;
     let modifiers = Modifiers::parse(modifiers)?;
     let translated = Translator::new(&modifiers).translate(body)?;
