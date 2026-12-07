@@ -119,6 +119,15 @@ impl Field<kind::Select> {
         self.attribute("clearable", clearable)
     }
 
+    pub fn unique_in_repeater(mut self, unique: bool) -> Self {
+        if unique {
+            return self.attribute("uniqueInRepeater", true);
+        }
+
+        self.state.attributes.shift_remove("uniqueInRepeater");
+        self
+    }
+
     pub fn multiple(self, multiple: bool) -> Self {
         if !multiple {
             return self;

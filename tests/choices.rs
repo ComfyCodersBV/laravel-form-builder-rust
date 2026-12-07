@@ -296,3 +296,33 @@ fn a_keyed_grouped_option_row_without_a_value_sends_its_key() {
         r#"[{"id":"7","name":"Gold","group":"Metals"}]"#
     );
 }
+
+#[test]
+fn a_select_unique_in_its_repeater_sends_the_flag() {
+    let schema = select_schema(
+        Select::make("tags")
+            .multiple(true)
+            .option_groups(json!({ "Fruit": { "1": "Apple" } }))
+            .unique_in_repeater(true),
+    );
+
+    assert_eq!(schema["uniqueInRepeater"], json!(true));
+    assert_eq!(schema["multiple"], json!(true));
+    assert_eq!(
+        schema["options"],
+        json!([{ "id": "1", "name": "Apple", "group": "Fruit" }])
+    );
+}
+
+#[test]
+fn a_select_without_unique_in_repeater_leaves_the_flag_out() {
+    let plain = select_schema(Select::make("tags"));
+    let removed = select_schema(
+        Select::make("tags")
+            .unique_in_repeater(true)
+            .unique_in_repeater(false),
+    );
+
+    assert!(plain.get("uniqueInRepeater").is_none());
+    assert!(removed.get("uniqueInRepeater").is_none());
+}

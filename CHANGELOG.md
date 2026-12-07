@@ -2,6 +2,9 @@
 
 All notable changes to `tranquil-tools-form-builder` will be documented in this file.
 
+## 0.3.0 - 2026-12-07
+* `Select::unique_in_repeater(true)` sends `uniqueInRepeater: true`, so the renderer hides an option from a select in a repeater row once another row chose it in the same field, as PHP 1.28.0 does. It adds no rule: add `distinct` to refuse a value chosen twice. `unique_in_repeater(false)` removes the flag.
+
 ## 0.2.1 - 2026-12-07
 * A field with the same condition as its section, step or repeater, or whose condition chain repeats the condition of an enclosing section, no longer gets the same `exclude_unless` rule twice in `get_rules`. A child rule that repeats an enclosing `exclude_unless` is dropped, the rest keeps its order, as PHP 1.27.2 does. Rules without duplicates are unchanged.
 * `enable_time(false)` removes `enableTime` from the schema, the same as `range(false)` and `touch_picker(false)`. Before this it left an earlier `enable_time(true)` in place, so `DateTime::make("at").enable_time(false)` still showed a time picker, as PHP 1.27.3 fixes too.
