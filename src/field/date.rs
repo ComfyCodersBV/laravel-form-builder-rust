@@ -61,12 +61,13 @@ impl<K: DatePicker> Field<K> {
         self
     }
 
-    pub fn enable_time(self, enable: bool) -> Self {
-        if !enable {
-            return self;
+    pub fn enable_time(mut self, enable: bool) -> Self {
+        if enable {
+            return self.attribute("enableTime", true);
         }
 
-        self.attribute("enableTime", true)
+        self.state.attributes.shift_remove("enableTime");
+        self
     }
 
     pub fn touch_picker(mut self, touch: bool) -> Self {
