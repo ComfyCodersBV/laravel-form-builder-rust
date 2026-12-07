@@ -9257,6 +9257,28 @@
                             "regex:/^[[:alpha:]]+$/"
                         ],
                         "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "range_dash",
+                        "rules": [
+                            "nullable",
+                            "regex:/^[a-z-\\d]+$/"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "leading_bracket",
+                        "rules": [
+                            "nullable",
+                            "regex:/^[]-a]+$/"
+                        ],
+                        "type": "text"
                     }
                 ]
             }

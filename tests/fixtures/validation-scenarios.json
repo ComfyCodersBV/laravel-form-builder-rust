@@ -2327,7 +2327,9 @@
                     "letters": "é٣",
                     "not_letters": "12",
                     "dashes": "Z-",
-                    "ascii_alpha": "abc"
+                    "ascii_alpha": "abc",
+                    "range_dash": "a-1",
+                    "leading_bracket": "^]"
                 },
                 {
                     "slug": "My Post",
@@ -2363,7 +2365,9 @@
                     "letters": "a!",
                     "not_letters": "é",
                     "dashes": "b",
-                    "ascii_alpha": "é"
+                    "ascii_alpha": "é",
+                    "range_dash": "A",
+                    "leading_bracket": "-"
                 },
                 {
                     "slug": 2026,

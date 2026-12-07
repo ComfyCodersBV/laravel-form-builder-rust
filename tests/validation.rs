@@ -184,6 +184,7 @@ async fn a_pattern_that_pcre_or_the_regex_crate_cannot_read_fails_validation() {
         ("regex:/a{70000}/", "more than 65535"),
         ("regex:/\\u00e9/", "\\u"),
         ("regex:/[[:punct:]]/u", "[:punct:]"),
+        ("regex:/[[:lower:]]/iu", "[:lower:]"),
     ] {
         let form = FormConfig::make([Text::make("slug").rules([rule])]);
 

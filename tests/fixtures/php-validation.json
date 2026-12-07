@@ -5081,6 +5081,14 @@
             "patterns.*.ascii_alpha": [
                 "nullable",
                 "regex:/^[[:alpha:]]+$/"
+            ],
+            "patterns.*.range_dash": [
+                "nullable",
+                "regex:/^[a-z-\\d]+$/"
+            ],
+            "patterns.*.leading_bracket": [
+                "nullable",
+                "regex:/^[]-a]+$/"
             ]
         },
         "attributes": {},
@@ -5660,6 +5668,12 @@
                     ],
                     "patterns.1.ascii_alpha": [
                         "The patterns.1.ascii_alpha field format is invalid."
+                    ],
+                    "patterns.1.range_dash": [
+                        "The patterns.1.range_dash field format is invalid."
+                    ],
+                    "patterns.1.leading_bracket": [
+                        "The patterns.1.leading_bracket field format is invalid."
                     ]
                 }
             },

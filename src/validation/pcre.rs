@@ -21,6 +21,7 @@ enum ClassItem {
     Literal,
     Set,
     RangeDash,
+    RangeEnd,
 }
 
 #[derive(Clone, Copy)]
@@ -293,12 +294,13 @@ impl<'a> Translator<'a> {
             index += 1;
         }
 
+        let mut previous = ClassItem::Start;
+
         if characters.get(index) == Some(&']') {
             self.output.push_str(r"\]");
             index += 1;
+            previous = ClassItem::Literal;
         }
-
-        let mut previous = ClassItem::Start;
 
         while let Some(&character) = characters.get(index) {
             let before_end = characters.get(index + 1) == Some(&']');
@@ -318,10 +320,10 @@ impl<'a> Translator<'a> {
                     }
 
                     index = self.escape_in_class(characters, index + 1)?;
-                    previous = if is_set {
-                        ClassItem::Set
-                    } else {
-                        ClassItem::Literal
+                    previous = match (is_set, previous) {
+                        (true, _) => ClassItem::Set,
+                        (false, ClassItem::RangeDash) => ClassItem::RangeEnd,
+                        (false, _) => ClassItem::Literal,
                     };
                     continue;
                 }
@@ -358,7 +360,10 @@ impl<'a> Translator<'a> {
                 other => self.output.push(other),
             }
 
-            previous = ClassItem::Literal;
+            previous = match previous {
+                ClassItem::RangeDash => ClassItem::RangeEnd,
+                _ => ClassItem::Literal,
+            };
             index += 1;
         }
 
@@ -380,6 +385,11 @@ impl<'a> Translator<'a> {
         };
         let members = match name {
             "alpha" => r"\p{L}",
+            "lower" | "upper" if self.modifiers.caseless => {
+                return Err(format!(
+                    "uses the class [:{name}:] with the i and u modifiers, which PCRE does not fold and the regex crate does"
+                ));
+            }
             "lower" => r"\p{Ll}",
             "upper" => r"\p{Lu}",
             "alnum" => r"\p{L}\p{N}",
