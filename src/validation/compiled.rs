@@ -1,32 +1,28 @@
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
 
-use laravel::validation::regex::Regex;
+use laravel::validation::Rule;
 
-const MAX_PATTERNS: usize = 256;
+const MAX_RULES: usize = 256;
 
-type Compiled = Result<Regex, String>;
+type Compiled = Result<Rule, String>;
 
-static PATTERNS: LazyLock<Mutex<HashMap<String, Compiled>>> =
+static RULES: LazyLock<Mutex<HashMap<String, Compiled>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 
 pub(crate) fn compiled(key: String, compile: impl FnOnce() -> Compiled) -> Compiled {
-    if let Some(found) = PATTERNS
-        .lock()
-        .ok()
-        .and_then(|patterns| patterns.get(&key).cloned())
-    {
+    if let Some(found) = RULES.lock().ok().and_then(|rules| rules.get(&key).cloned()) {
         return found;
     }
 
     let result = compile();
 
-    if let Ok(mut patterns) = PATTERNS.lock() {
-        if patterns.len() >= MAX_PATTERNS {
-            patterns.clear();
+    if let Ok(mut rules) = RULES.lock() {
+        if rules.len() >= MAX_RULES {
+            rules.clear();
         }
 
-        patterns.insert(key, result.clone());
+        rules.insert(key, result.clone());
     }
 
     result

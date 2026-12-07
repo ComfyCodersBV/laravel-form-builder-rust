@@ -2290,6 +2290,92 @@
         },
         {
             "homepage": "example.com"
+        },
+        {
+            "patterns": [
+                {
+                    "slug": "my-post-1",
+                    "reference": "ref-2026",
+                    "title": "Plain title",
+                    "word": "café",
+                    "ascii_word": "cafe_1",
+                    "pair": "a,c",
+                    "digits": "123",
+                    "spaced": "abc 12",
+                    "bracket": "[a[",
+                    "amp": "a&b&&",
+                    "quoted": "1+1",
+                    "lines": "a\nb",
+                    "anchored": "ba",
+                    "commented": "ab",
+                    "year": "2026",
+                    "upto": "aa",
+                    "braces": "a{x}",
+                    "boundary": "a cat sat",
+                    "posix": "abc",
+                    "dot": "日本語",
+                    "vertical": "a\u000bb",
+                    "horizontal": "a b",
+                    "nonword": "abc_",
+                    "end": "a",
+                    "inline": "ABC",
+                    "hex": "é",
+                    "nondigit": "٣",
+                    "dash": "1-2",
+                    "dollar": "$$",
+                    "upper": "ÄB"
+                },
+                {
+                    "slug": "My Post",
+                    "reference": "REF-٢٠٢٦",
+                    "title": "<b>bold</b>",
+                    "word": "café!",
+                    "ascii_word": "café",
+                    "pair": "a,b",
+                    "digits": "1234",
+                    "spaced": "abc12x",
+                    "bracket": "b",
+                    "amp": "c",
+                    "quoted": "11",
+                    "lines": "b\na x",
+                    "anchored": "ab",
+                    "commented": "a(?#note)b",
+                    "year": "20266",
+                    "upto": "aaa",
+                    "braces": "ax",
+                    "boundary": "concatenate",
+                    "posix": "ab1",
+                    "dot": "abcd",
+                    "vertical": "avb",
+                    "horizontal": "a\nb",
+                    "nonword": "ab1",
+                    "end": "ab",
+                    "inline": "abd",
+                    "hex": "e",
+                    "nondigit": "3",
+                    "dash": "1+2",
+                    "dollar": "$a",
+                    "upper": "Äb"
+                },
+                {
+                    "slug": 2026,
+                    "reference": 12.5,
+                    "title": 1.0,
+                    "word": true,
+                    "ascii_word": [
+                        "a"
+                    ],
+                    "pair": {
+                        "a": "a,c"
+                    },
+                    "digits": 99,
+                    "spaced": "x 1",
+                    "year": 2026,
+                    "upto": false,
+                    "nonword": "é",
+                    "dash": 12
+                }
+            ]
         }
     ]
 }

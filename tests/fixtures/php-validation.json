@@ -4932,6 +4932,129 @@
             "sites.*.feed": [
                 "nullable",
                 "url:https,ftp"
+            ],
+            "patterns": [
+                "array"
+            ],
+            "patterns.*.slug": [
+                "nullable",
+                "regex:/^[a-z0-9-]+$/"
+            ],
+            "patterns.*.reference": [
+                "nullable",
+                "regex:/^REF-\\d{4}$/i"
+            ],
+            "patterns.*.title": [
+                "nullable",
+                "not_regex:/<[^>]*>/"
+            ],
+            "patterns.*.word": [
+                "nullable",
+                "regex:~^\\w+$~u"
+            ],
+            "patterns.*.ascii_word": [
+                "nullable",
+                "regex:/^\\w+$/"
+            ],
+            "patterns.*.pair": [
+                "nullable",
+                "regex:/^(a|b),(c|d)$/"
+            ],
+            "patterns.*.digits": [
+                "nullable",
+                "regex:{^\\d{2,3}$}"
+            ],
+            "patterns.*.spaced": [
+                "nullable",
+                "regex:/^ [a-z]+ # letters\n \\s? \\d+ $/x"
+            ],
+            "patterns.*.bracket": [
+                "nullable",
+                "regex:/^[[a]+$/"
+            ],
+            "patterns.*.amp": [
+                "nullable",
+                "regex:/^[a&&b]+$/"
+            ],
+            "patterns.*.quoted": [
+                "nullable",
+                "regex:/^\\Q1+1\\E$/"
+            ],
+            "patterns.*.lines": [
+                "nullable",
+                "regex:/^b$/m"
+            ],
+            "patterns.*.anchored": [
+                "nullable",
+                "regex:/b/A"
+            ],
+            "patterns.*.commented": [
+                "nullable",
+                "regex:/^a(?#note)b$/"
+            ],
+            "patterns.*.year": [
+                "nullable",
+                "regex:/^(?'year'\\d{4})$/"
+            ],
+            "patterns.*.upto": [
+                "nullable",
+                "regex:/^a{,2}$/"
+            ],
+            "patterns.*.braces": [
+                "nullable",
+                "regex:/^a{x}$/"
+            ],
+            "patterns.*.boundary": [
+                "nullable",
+                "regex:/\\bcat\\b/"
+            ],
+            "patterns.*.posix": [
+                "nullable",
+                "regex:/^[[:alpha:]]+$/"
+            ],
+            "patterns.*.dot": [
+                "nullable",
+                "regex:/^.{3}$/u"
+            ],
+            "patterns.*.vertical": [
+                "nullable",
+                "regex:/^a\\vb$/"
+            ],
+            "patterns.*.horizontal": [
+                "nullable",
+                "regex:/^a\\hb$/u"
+            ],
+            "patterns.*.nonword": [
+                "nullable",
+                "regex:/^[^\\W\\d]+$/"
+            ],
+            "patterns.*.end": [
+                "nullable",
+                "regex:/^a\\Z/"
+            ],
+            "patterns.*.inline": [
+                "nullable",
+                "regex:/^(?i)abc$/"
+            ],
+            "patterns.*.hex": [
+                "nullable",
+                "regex:/^\\x{e9}$/u"
+            ],
+            "patterns.*.nondigit": [
+                "nullable",
+                "regex:/^\\D+$/"
+            ],
+            "patterns.*.dash": [
+                "nullable",
+                "regex:/^[\\d-]+$/"
+            ],
+            "patterns.*.dollar": [
+                "nullable",
+                "regex:/^[$]+$/"
+            ],
+            "patterns.*.upper": [
+                "nullable",
+                "regex:/^\\p{Lu}+$/u"
             ]
         },
         "attributes": {},
@@ -5389,6 +5512,116 @@
                 "errors": {
                     "homepage": [
                         "The homepage field must be a valid URL."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "patterns.1.slug": [
+                        "The patterns.1.slug field format is invalid."
+                    ],
+                    "patterns.1.reference": [
+                        "The patterns.1.reference field format is invalid."
+                    ],
+                    "patterns.2.reference": [
+                        "The patterns.2.reference field format is invalid."
+                    ],
+                    "patterns.1.title": [
+                        "The patterns.1.title field format is invalid."
+                    ],
+                    "patterns.1.word": [
+                        "The patterns.1.word field format is invalid."
+                    ],
+                    "patterns.2.word": [
+                        "The patterns.2.word field format is invalid."
+                    ],
+                    "patterns.1.ascii_word": [
+                        "The patterns.1.ascii_word field format is invalid."
+                    ],
+                    "patterns.2.ascii_word": [
+                        "The patterns.2.ascii_word field format is invalid."
+                    ],
+                    "patterns.1.pair": [
+                        "The patterns.1.pair field format is invalid."
+                    ],
+                    "patterns.2.pair": [
+                        "The patterns.2.pair field format is invalid."
+                    ],
+                    "patterns.1.digits": [
+                        "The patterns.1.digits field format is invalid."
+                    ],
+                    "patterns.1.spaced": [
+                        "The patterns.1.spaced field format is invalid."
+                    ],
+                    "patterns.1.bracket": [
+                        "The patterns.1.bracket field format is invalid."
+                    ],
+                    "patterns.1.amp": [
+                        "The patterns.1.amp field format is invalid."
+                    ],
+                    "patterns.1.quoted": [
+                        "The patterns.1.quoted field format is invalid."
+                    ],
+                    "patterns.1.anchored": [
+                        "The patterns.1.anchored field format is invalid."
+                    ],
+                    "patterns.1.commented": [
+                        "The patterns.1.commented field format is invalid."
+                    ],
+                    "patterns.1.year": [
+                        "The patterns.1.year field format is invalid."
+                    ],
+                    "patterns.1.upto": [
+                        "The patterns.1.upto field format is invalid."
+                    ],
+                    "patterns.2.upto": [
+                        "The patterns.2.upto field format is invalid."
+                    ],
+                    "patterns.1.braces": [
+                        "The patterns.1.braces field format is invalid."
+                    ],
+                    "patterns.1.boundary": [
+                        "The patterns.1.boundary field format is invalid."
+                    ],
+                    "patterns.1.posix": [
+                        "The patterns.1.posix field format is invalid."
+                    ],
+                    "patterns.1.dot": [
+                        "The patterns.1.dot field format is invalid."
+                    ],
+                    "patterns.1.vertical": [
+                        "The patterns.1.vertical field format is invalid."
+                    ],
+                    "patterns.1.horizontal": [
+                        "The patterns.1.horizontal field format is invalid."
+                    ],
+                    "patterns.1.nonword": [
+                        "The patterns.1.nonword field format is invalid."
+                    ],
+                    "patterns.2.nonword": [
+                        "The patterns.2.nonword field format is invalid."
+                    ],
+                    "patterns.1.end": [
+                        "The patterns.1.end field format is invalid."
+                    ],
+                    "patterns.1.inline": [
+                        "The patterns.1.inline field format is invalid."
+                    ],
+                    "patterns.1.hex": [
+                        "The patterns.1.hex field format is invalid."
+                    ],
+                    "patterns.1.nondigit": [
+                        "The patterns.1.nondigit field format is invalid."
+                    ],
+                    "patterns.1.dash": [
+                        "The patterns.1.dash field format is invalid."
+                    ],
+                    "patterns.1.dollar": [
+                        "The patterns.1.dollar field format is invalid."
+                    ],
+                    "patterns.1.upper": [
+                        "The patterns.1.upper field format is invalid."
                     ]
                 }
             }

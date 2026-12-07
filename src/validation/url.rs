@@ -14,9 +14,10 @@ pub(crate) fn url_rule(protocols: &[String]) -> Result<Rule, String> {
         [] => PROTOCOLS.to_owned(),
         protocols => protocols.join("|"),
     };
-    let pattern = compiled(format!("url:{protocols}"), || compile(&protocols))?;
 
-    Ok(Rule::from(pattern).message(MESSAGE))
+    compiled(format!("url:{protocols}"), || {
+        compile(&protocols).map(|pattern| Rule::from(pattern).message(MESSAGE))
+    })
 }
 
 fn compile(protocols: &str) -> Result<Regex, String> {

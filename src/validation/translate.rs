@@ -12,6 +12,7 @@ use super::dates::{Availability, Bounds, CalendarDate, Comparison, DateCompariso
 use super::files::{FileCheck, UploadRule};
 use super::money::MoneyRange;
 use super::options::{Choices, Dependent, Disabled};
+use super::pcre::{Matching, pattern_rule};
 use super::recaptcha::{Recaptcha, RecaptchaMessages};
 use super::types::{Boolean, Integer, Limit, List, Numeric, Size, SizeRule, SizeType};
 use super::url::url_rule;
@@ -331,9 +332,11 @@ fn translate(rule: &FieldRule, context: &Context<'_>) -> std::result::Result<Rul
         "missing" => Rule::missing(),
         "multiple_of" => Rule::multiple_of(number(&parameters)?),
         "not_in" => Rule::not_one_of(parameters),
+        "not_regex" => pattern_rule(Matching::NotRegex, &pattern(&parameters)?)?,
         "numeric" => Rule::custom(Numeric),
         "present" => Rule::present(),
         "recaptcha" => recaptcha(&parameters, context),
+        "regex" => pattern_rule(Matching::Regex, &pattern(&parameters)?)?,
         "prohibited" => Rule::prohibited(),
         "required" => Rule::required(),
         "required_with" => Rule::required_with(fields(parameters)?),
@@ -456,6 +459,13 @@ fn listed(parameters: Vec<String>) -> std::result::Result<Vec<String>, String> {
     }
 
     Ok(parameters)
+}
+
+fn pattern(parameters: &[String]) -> std::result::Result<String, String> {
+    match parameters {
+        [pattern] => Ok(pattern.clone()),
+        _ => Err("needs a pattern between delimiters, such as /^[a-z]+$/".to_owned()),
+    }
 }
 
 fn field(parameters: &[String]) -> std::result::Result<String, String> {

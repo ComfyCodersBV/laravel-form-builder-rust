@@ -7,6 +7,7 @@ mod expand;
 mod files;
 mod money;
 mod options;
+mod pcre;
 mod recaptcha;
 mod translate;
 mod types;

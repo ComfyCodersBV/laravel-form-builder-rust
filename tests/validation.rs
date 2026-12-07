@@ -152,16 +152,44 @@ async fn labels_name_the_field_in_messages_when_used_as_attributes() {
 
 #[laravel::test]
 async fn a_rule_without_a_laravel_rust_counterpart_fails_validation() {
-    let form = FormConfig::make([Text::make("slug").rules(["regex:/^[a-z]+$/"])]);
+    let form = FormConfig::make([Text::make("site").rules(["active_url"])]);
 
     let Err(ValidationError::Failed(error)) = form
-        .validate_input(&input(json!({ "slug": "x" })), &FormSettings::default())
+        .validate_input(&input(json!({ "site": "x" })), &FormSettings::default())
         .await
     else {
         panic!("an unsupported rule passed");
     };
 
-    assert!(error.to_string().contains("regex"), "{error}");
+    assert!(error.to_string().contains("active_url"), "{error}");
+}
+
+#[laravel::test]
+async fn a_pattern_that_pcre_or_the_regex_crate_cannot_read_fails_validation() {
+    for (rule, problem) in [
+        ("regex", "needs a pattern"),
+        ("regex:", "needs a pattern"),
+        ("regex:abc", "needs a delimiter"),
+        ("regex:/abc", "no ending delimiter"),
+        ("regex:{a{2}", "no ending delimiter"),
+        ("regex:/a/e", "unknown modifier \"e\""),
+        ("regex:/a++/", "possessive quantifier"),
+        ("not_regex:/a{2}+/", "possessive quantifier"),
+        ("regex:/a(?=b)/", "regex crate does not read"),
+        ("regex:/(a)\\1/", "regex crate does not read"),
+        ("regex:/[a/", "regex crate does not read"),
+    ] {
+        let form = FormConfig::make([Text::make("slug").rules([rule])]);
+
+        let Err(ValidationError::Failed(error)) = form
+            .validate_input(&input(json!({ "slug": "x" })), &FormSettings::default())
+            .await
+        else {
+            panic!("{rule} passed");
+        };
+
+        assert!(error.to_string().contains(problem), "{rule}: {error}");
+    }
 }
 
 fn newsletter_form() -> FormConfig {

@@ -8855,6 +8855,348 @@
                         "type": "text"
                     }
                 ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "patterns",
+                "rules": [
+                    "array"
+                ],
+                "type": "repeater",
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "slug",
+                        "rules": [
+                            "nullable",
+                            "regex:/^[a-z0-9-]+$/"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "reference",
+                        "rules": [
+                            "nullable",
+                            "regex:/^REF-\\d{4}$/i"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "title",
+                        "rules": [
+                            "nullable",
+                            "not_regex:/<[^>]*>/"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "word",
+                        "rules": [
+                            "nullable",
+                            "regex:~^\\w+$~u"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "ascii_word",
+                        "rules": [
+                            "nullable",
+                            "regex:/^\\w+$/"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "pair",
+                        "rules": [
+                            "nullable",
+                            "regex:/^(a|b),(c|d)$/"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "digits",
+                        "rules": [
+                            "nullable",
+                            "regex:{^\\d{2,3}$}"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "spaced",
+                        "rules": [
+                            "nullable",
+                            "regex:/^ [a-z]+ # letters\n \\s? \\d+ $/x"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "bracket",
+                        "rules": [
+                            "nullable",
+                            "regex:/^[[a]+$/"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "amp",
+                        "rules": [
+                            "nullable",
+                            "regex:/^[a&&b]+$/"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "quoted",
+                        "rules": [
+                            "nullable",
+                            "regex:/^\\Q1+1\\E$/"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "lines",
+                        "rules": [
+                            "nullable",
+                            "regex:/^b$/m"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "anchored",
+                        "rules": [
+                            "nullable",
+                            "regex:/b/A"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "commented",
+                        "rules": [
+                            "nullable",
+                            "regex:/^a(?#note)b$/"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "year",
+                        "rules": [
+                            "nullable",
+                            "regex:/^(?'year'\\d{4})$/"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "upto",
+                        "rules": [
+                            "nullable",
+                            "regex:/^a{,2}$/"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "braces",
+                        "rules": [
+                            "nullable",
+                            "regex:/^a{x}$/"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "boundary",
+                        "rules": [
+                            "nullable",
+                            "regex:/\\bcat\\b/"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "posix",
+                        "rules": [
+                            "nullable",
+                            "regex:/^[[:alpha:]]+$/"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "dot",
+                        "rules": [
+                            "nullable",
+                            "regex:/^.{3}$/u"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "vertical",
+                        "rules": [
+                            "nullable",
+                            "regex:/^a\\vb$/"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "horizontal",
+                        "rules": [
+                            "nullable",
+                            "regex:/^a\\hb$/u"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "nonword",
+                        "rules": [
+                            "nullable",
+                            "regex:/^[^\\W\\d]+$/"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "end",
+                        "rules": [
+                            "nullable",
+                            "regex:/^a\\Z/"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "inline",
+                        "rules": [
+                            "nullable",
+                            "regex:/^(?i)abc$/"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "hex",
+                        "rules": [
+                            "nullable",
+                            "regex:/^\\x{e9}$/u"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "nondigit",
+                        "rules": [
+                            "nullable",
+                            "regex:/^\\D+$/"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "dash",
+                        "rules": [
+                            "nullable",
+                            "regex:/^[\\d-]+$/"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "dollar",
+                        "rules": [
+                            "nullable",
+                            "regex:/^[$]+$/"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "upper",
+                        "rules": [
+                            "nullable",
+                            "regex:/^\\p{Lu}+$/u"
+                        ],
+                        "type": "text"
+                    }
+                ]
             }
         ],
         "formClass": [],
