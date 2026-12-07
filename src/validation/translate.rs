@@ -340,6 +340,10 @@ fn translate(rule: &FieldRule, context: &Context<'_>) -> std::result::Result<Rul
         "required_without" => Rule::required_without(fields(parameters)?),
         "required_without_all" => Rule::required_without_all(fields(parameters)?),
         "same" => Rule::same(field(&parameters)?),
+        "size" => {
+            let [exact] = limits::<1>(&parameters)?;
+            sized(Size::Exact(size, exact), context)
+        }
         "starts_with" => Rule::starts_with(parameters),
         "string" => Rule::string(),
         "timezone" => Rule::timezone(),

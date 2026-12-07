@@ -8738,6 +8738,53 @@
                 "condition": null,
                 "default": null,
                 "label": null,
+                "name": "postcode",
+                "rules": [
+                    "nullable",
+                    "size:6"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "quantity",
+                "rules": [
+                    "nullable",
+                    "integer",
+                    "size:12"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "ratio",
+                "rules": [
+                    "nullable",
+                    "numeric",
+                    "size:1.5"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "pair",
+                "rules": [
+                    "nullable",
+                    "array",
+                    "size:2"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
                 "name": "barrels",
                 "rules": [
                     "array"

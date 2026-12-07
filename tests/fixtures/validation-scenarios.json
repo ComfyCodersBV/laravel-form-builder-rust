@@ -2067,6 +2067,44 @@
             "code": "",
             "pin": "",
             "mail": "ada!"
+        },
+        {
+            "postcode": "1234AB",
+            "quantity": 12,
+            "ratio": "1.50",
+            "pair": [
+                "a",
+                "b"
+            ]
+        },
+        {
+            "postcode": "1234 AB",
+            "quantity": "12.0",
+            "ratio": 1.5,
+            "pair": [
+                "a"
+            ]
+        },
+        {
+            "postcode": 123456,
+            "quantity": 13,
+            "ratio": "abc",
+            "pair": {
+                "a": 1,
+                "b": 2
+            }
+        },
+        {
+            "postcode": "ÄÖÜßéè",
+            "quantity": " 12 ",
+            "ratio": true,
+            "pair": []
+        },
+        {
+            "postcode": null,
+            "quantity": null,
+            "ratio": "1.5e0",
+            "pair": null
         }
     ]
 }

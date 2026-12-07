@@ -58,6 +58,10 @@ pub fn rules() -> FormConfig {
             .rules(["nullable"]),
     ])
     .field(Email::make("mail").charset("a-z@."))
+    .field(Text::make("postcode").rules(["nullable", "size:6"]))
+    .field(Text::make("quantity").rules(["nullable", "integer", "size:12"]))
+    .field(Text::make("ratio").rules(["nullable", "numeric", "size:1.5"]))
+    .field(Text::make("pair").rules(["nullable", "array", "size:2"]))
     .field(Repeater::make("barrels").fields([
         Text::make("kind"),
         Text::make("weight").rules(["required_if:barrels.*.kind,full"]),

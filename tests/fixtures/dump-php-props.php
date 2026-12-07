@@ -1046,6 +1046,10 @@ function rulesForm(): FormConfig
         Text::make('code')->uppercase()->charset('A-Z0-9'),
         Text::make('pin')->charset('a-z')->charset('0-9-')->rules(['nullable']),
         Email::make('mail')->charset('a-z@.'),
+        Text::make('postcode')->rules(['nullable', 'size:6']),
+        Text::make('quantity')->rules(['nullable', 'integer', 'size:12']),
+        Text::make('ratio')->rules(['nullable', 'numeric', 'size:1.5']),
+        Text::make('pair')->rules(['nullable', 'array', 'size:2']),
         Repeater::make('barrels')->fields([
             Text::make('kind'),
             Text::make('weight')->rules(['required_if:barrels.*.kind,full']),

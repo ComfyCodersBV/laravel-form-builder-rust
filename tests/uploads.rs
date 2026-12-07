@@ -50,6 +50,7 @@ impl FormDefinition for AlbumForm {
                     .field(File::make("scan").rules(["nullable", "image"])),
             )
             .field(Repeater::make("receipts").field(File::make("copy").rules(["nullable", "file"])))
+            .field(File::make("stamp").rules(["nullable", "size:1"]))
     }
 }
 
@@ -332,6 +333,27 @@ async fn a_files_field_with_sparse_or_unordered_keys_leaves_no_empty_value(app: 
         .assert_exact_json(json!({
             "values": {},
             "files": { "covers.1": "b.png", "covers.0": "a.png" },
+        }));
+}
+
+#[laravel::test(app = app)]
+async fn a_file_with_a_size_rule_must_be_exactly_that_many_kilobytes(app: Application) {
+    let kilobyte = [PNG, &[0u8; 1024 - PNG.len()]].concat();
+
+    app.post("/albums")
+        .header("Accept", "application/json")
+        .attach("stamp", Attachment::from_data(kilobyte, "stamp.png"))
+        .await
+        .assert_ok();
+
+    app.post("/albums")
+        .header("Accept", "application/json")
+        .attach("stamp", Attachment::from_data(PNG, "stamp.png"))
+        .await
+        .assert_status(422)
+        .assert_exact_json(json!({
+            "message": "The stamp field must be 1 kilobytes.",
+            "errors": { "stamp": ["The stamp field must be 1 kilobytes."] },
         }));
 }
 

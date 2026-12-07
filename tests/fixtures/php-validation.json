@@ -4892,6 +4892,25 @@
                     "charset": "a-z@."
                 }
             ],
+            "postcode": [
+                "nullable",
+                "size:6"
+            ],
+            "quantity": [
+                "nullable",
+                "integer",
+                "size:12"
+            ],
+            "ratio": [
+                "nullable",
+                "numeric",
+                "size:1.5"
+            ],
+            "pair": [
+                "nullable",
+                "array",
+                "size:2"
+            ],
             "barrels": [
                 "array"
             ],
@@ -5134,6 +5153,63 @@
                     "mail": [
                         "The mail field format is invalid."
                     ]
+                }
+            },
+            {
+                "values": {
+                    "postcode": "1234AB",
+                    "quantity": 12,
+                    "ratio": "1.50",
+                    "pair": [
+                        "a",
+                        "b"
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "postcode": [
+                        "The postcode field must be 6 characters."
+                    ],
+                    "quantity": [
+                        "The quantity field must be an integer."
+                    ],
+                    "pair": [
+                        "The pair field must contain 2 items."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "quantity": [
+                        "The quantity field must be 12."
+                    ],
+                    "ratio": [
+                        "The ratio field must be a number.",
+                        "The ratio field must be 1.5."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "ratio": [
+                        "The ratio field must be a number.",
+                        "The ratio field must be 1.5."
+                    ],
+                    "pair": [
+                        "The pair field must contain 2 items."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "postcode": null,
+                    "quantity": null,
+                    "ratio": "1.5e0",
+                    "pair": null
                 }
             }
         ]
