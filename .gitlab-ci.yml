@@ -4,7 +4,7 @@ stages:
   - release
 
 variables:
-  PHP_FORM_BUILDER_VERSION: "1.27.3"
+  PHP_FORM_BUILDER_VERSION: "1.28.0"
   CARGO_HOME: "$CI_PROJECT_DIR/.cargo"
   CARGO_TERM_COLOR: "always"
   CARGO_INCREMENTAL: "0"
