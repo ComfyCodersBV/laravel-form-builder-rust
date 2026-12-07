@@ -2,6 +2,9 @@
 
 All notable changes to `tranquil-tools-form-builder` will be documented in this file.
 
+## 0.3.1 - 2026-12-07
+* `marked_dates` passed a date whose `Y-m-d` part is not a real day, such as `2026-02-30`, `2026-02-30 10:00` or `2026-13-01`, unchanged to the renderer, while `disabled_dates` and the min and max date rules refuse such a date. A marked date or range end that is not a real calendar day is now a definition error, as PHP 1.28.1 does.
+
 ## 0.3.0 - 2026-12-07
 * `Select::unique_in_repeater(true)` sends `uniqueInRepeater: true`, so the renderer hides an option from a select in a repeater row once another row chose it in the same field, as PHP 1.28.0 does. It adds no rule: add `distinct` to refuse a value chosen twice. `unique_in_repeater(false)` removes the flag.
 * The parity fixture comes from PHP 1.28.0 and covers a select unique in its repeater and one whose flag is removed again.

@@ -451,6 +451,20 @@ fn a_date_that_cannot_be_read_is_a_definition_error() {
     }
 }
 
+#[test]
+fn a_marked_date_that_is_not_a_real_day_is_a_definition_error() {
+    for field in [
+        Date::make("on").marked_dates(["2026-02-30"]),
+        Date::make("on").marked_dates(["2026-02-30 10:00"]),
+        Date::make("on").marked_dates(["2026-13-01"]),
+        Date::make("on").marked_dates([MarkedDate::between("2026-02-01", "2026-02-30")]),
+    ] {
+        let result = FormConfig::make([field]).props(&FormSettings::default(), "");
+
+        assert!(matches!(result, Err(Error::Definition(_))));
+    }
+}
+
 #[laravel::test]
 async fn a_time_must_be_written_as_hours_and_minutes() {
     let form = FormConfig::make([Time::make("at")]);
