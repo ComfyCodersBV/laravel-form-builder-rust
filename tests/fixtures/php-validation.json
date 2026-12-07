@@ -5065,6 +5065,22 @@
             "patterns.*.upper": [
                 "nullable",
                 "regex:/^\\p{Lu}+$/u"
+            ],
+            "patterns.*.letters": [
+                "nullable",
+                "regex:/^[[:alpha:][:digit:]]+$/u"
+            ],
+            "patterns.*.not_letters": [
+                "nullable",
+                "regex:/^[[:^alpha:]]+$/u"
+            ],
+            "patterns.*.dashes": [
+                "nullable",
+                "regex:/^[--a]+$/"
+            ],
+            "patterns.*.ascii_alpha": [
+                "nullable",
+                "regex:/^[[:alpha:]]+$/"
             ]
         },
         "attributes": {},
@@ -5632,6 +5648,18 @@
                     ],
                     "patterns.1.upper": [
                         "The patterns.1.upper field format is invalid."
+                    ],
+                    "patterns.1.letters": [
+                        "The patterns.1.letters field format is invalid."
+                    ],
+                    "patterns.1.not_letters": [
+                        "The patterns.1.not_letters field format is invalid."
+                    ],
+                    "patterns.1.dashes": [
+                        "The patterns.1.dashes field format is invalid."
+                    ],
+                    "patterns.1.ascii_alpha": [
+                        "The patterns.1.ascii_alpha field format is invalid."
                     ]
                 }
             },

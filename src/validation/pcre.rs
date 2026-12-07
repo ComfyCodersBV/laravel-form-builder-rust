@@ -11,6 +11,18 @@ const HORIZONTAL_SPACE: &str =
     r"\t\x20\xA0\x{1680}\x{180E}\x{2000}-\x{200A}\x{202F}\x{205F}\x{3000}";
 const VERTICAL_SPACE: &str = r"\n\x0B\x0C\r\x{85}\x{2028}\x{2029}";
 
+const MAX_REPETITION: u32 = 65535;
+const UNICODE_ESCAPE: &str = "uses \\u or \\U, which PCRE refuses";
+const RANGE_WITH_CLASS: &str = "puts a class such as \\d in a range, which PCRE refuses";
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ClassItem {
+    Start,
+    Literal,
+    Set,
+    RangeDash,
+}
+
 #[derive(Clone, Copy)]
 pub(crate) enum Matching {
     Regex,
@@ -186,7 +198,7 @@ impl<'a> Translator<'a> {
 
         match character {
             '\\' => return self.escape_outside_class(characters, index + 1),
-            '[' => return Ok(self.class(characters, index + 1)),
+            '[' => return self.class(characters, index + 1),
             '$' if self.modifiers.dollar_end_only => self.output.push('$'),
             '$' => self.output.push_str(r"(?:$|\n\z)"),
             '#' if self.modifiers.extended => {
@@ -211,7 +223,7 @@ impl<'a> Translator<'a> {
                 self.output.push(character);
                 self.after_quantifier = true;
             }
-            '{' => match counted_repetition(characters, index) {
+            '{' => match counted_repetition(characters, index)? {
                 Some((repetition, end)) => {
                     self.output.push_str(&repetition);
                     self.after_quantifier = true;
@@ -261,6 +273,7 @@ impl<'a> Translator<'a> {
                 return Ok(end);
             }
             '<' | '>' => self.output.push(escaped),
+            'u' | 'U' => return Err(UNICODE_ESCAPE.to_owned()),
             'x' | 'p' | 'P' => return Ok(self.braced_escape(characters, index)),
             other if !other.is_ascii() => self.output.push(other),
             other => {
@@ -272,7 +285,7 @@ impl<'a> Translator<'a> {
         Ok(index + 1)
     }
 
-    fn class(&mut self, characters: &[char], mut index: usize) -> usize {
+    fn class(&mut self, characters: &[char], mut index: usize) -> Result<usize, String> {
         self.output.push('[');
 
         if characters.get(index) == Some(&'^') {
@@ -285,37 +298,58 @@ impl<'a> Translator<'a> {
             index += 1;
         }
 
-        let mut after_dash = false;
+        let mut previous = ClassItem::Start;
 
         while let Some(&character) = characters.get(index) {
-            let was_after_dash = after_dash;
-
-            after_dash = false;
+            let before_end = characters.get(index + 1) == Some(&']');
 
             match character {
                 ']' => {
                     self.output.push(']');
-                    return index + 1;
+                    return Ok(index + 1);
                 }
                 '\\' => {
-                    index = self.escape_in_class(characters, index + 1);
+                    let is_set = characters
+                        .get(index + 1)
+                        .is_some_and(|escaped| "dDwWsShHvV".contains(*escaped));
+
+                    if is_set && previous == ClassItem::RangeDash {
+                        return Err(RANGE_WITH_CLASS.to_owned());
+                    }
+
+                    index = self.escape_in_class(characters, index + 1)?;
+                    previous = if is_set {
+                        ClassItem::Set
+                    } else {
+                        ClassItem::Literal
+                    };
                     continue;
                 }
                 '[' => match posix_class(characters, index) {
                     Some(end) => {
-                        self.output.extend(&characters[index..end]);
+                        if previous == ClassItem::RangeDash {
+                            return Err(RANGE_WITH_CLASS.to_owned());
+                        }
+
+                        self.posix(&characters[index..end])?;
                         index = end;
+                        previous = ClassItem::Set;
                         continue;
                     }
                     None => self.output.push_str(r"\["),
                 },
+                '-' if previous == ClassItem::Set && !before_end => {
+                    return Err(RANGE_WITH_CLASS.to_owned());
+                }
+                '-' if matches!(previous, ClassItem::Literal) && !before_end => {
+                    self.output.push('-');
+                    previous = ClassItem::RangeDash;
+                    index += 1;
+                    continue;
+                }
+                '-' => self.output.push_str(r"\-"),
                 '&' => self.output.push_str(r"\&"),
                 '~' => self.output.push_str(r"\~"),
-                '-' if was_after_dash => self.output.push_str(r"\-"),
-                '-' => {
-                    self.output.push('-');
-                    after_dash = true;
-                }
                 '#' if self.modifiers.extended => self.output.push_str(r"\#"),
                 other if other.is_whitespace() && self.modifiers.extended => {
                     self.output
@@ -324,16 +358,61 @@ impl<'a> Translator<'a> {
                 other => self.output.push(other),
             }
 
+            previous = ClassItem::Literal;
             index += 1;
         }
 
-        index
+        Ok(index)
     }
 
-    fn escape_in_class(&mut self, characters: &[char], index: usize) -> usize {
+    fn posix(&mut self, class: &[char]) -> Result<(), String> {
+        let text: String = class.iter().collect();
+
+        if !self.modifiers.utf {
+            self.output.push_str(&text);
+            return Ok(());
+        }
+
+        let inner = &text[2..text.len() - 2];
+        let (negated, name) = match inner.strip_prefix('^') {
+            Some(name) => (true, name),
+            None => (false, inner),
+        };
+        let members = match name {
+            "alpha" => r"\p{L}",
+            "lower" => r"\p{Ll}",
+            "upper" => r"\p{Lu}",
+            "alnum" => r"\p{L}\p{N}",
+            "digit" => r"\p{Nd}",
+            "space" => r"\s",
+            "word" => r"\w",
+            "blank" => HORIZONTAL_SPACE,
+            "cntrl" => r"\p{Cc}",
+            "ascii" | "xdigit" => {
+                self.output.push_str(&text);
+                return Ok(());
+            }
+            other => {
+                return Err(format!(
+                    "uses the class [:{other}:] with the u modifier, which the port does not read"
+                ));
+            }
+        };
+
+        if negated {
+            self.output.push_str(&format!("[^{members}]"));
+            return Ok(());
+        }
+
+        self.output.push_str(members);
+
+        Ok(())
+    }
+
+    fn escape_in_class(&mut self, characters: &[char], index: usize) -> Result<usize, String> {
         let Some(&escaped) = characters.get(index) else {
             self.output.push('\\');
-            return index;
+            return Ok(index);
         };
         let utf = self.modifiers.utf;
 
@@ -359,10 +438,11 @@ impl<'a> Translator<'a> {
                         .push_str(&format!(r"\x{{{:X}}}", u32::from(character)));
                 }
 
-                return end;
+                return Ok(end);
             }
             '<' | '>' => self.output.push(escaped),
-            'x' | 'p' | 'P' => return self.braced_escape(characters, index),
+            'u' | 'U' => return Err(UNICODE_ESCAPE.to_owned()),
+            'x' | 'p' | 'P' => return Ok(self.braced_escape(characters, index)),
             other if !other.is_ascii() => self.output.push(other),
             other => {
                 self.output.push('\\');
@@ -370,7 +450,7 @@ impl<'a> Translator<'a> {
             }
         }
 
-        index + 1
+        Ok(index + 1)
     }
 
     fn braced_escape(&mut self, characters: &[char], index: usize) -> usize {
@@ -450,33 +530,53 @@ fn posix_class(characters: &[char], index: usize) -> Option<usize> {
         .then_some(index + 1 + after_name + 2)
 }
 
-fn counted_repetition(characters: &[char], index: usize) -> Option<(String, usize)> {
-    let close = characters[index..]
+fn counted_repetition(
+    characters: &[char],
+    index: usize,
+) -> Result<Option<(String, usize)>, String> {
+    let Some(close) = characters[index..]
         .iter()
         .position(|character| *character == '}')
-        .map(|offset| index + offset)?;
+        .map(|offset| index + offset)
+    else {
+        return Ok(None);
+    };
     let inside: String = characters[index + 1..close].iter().collect();
-    let bound = |text: &str| -> Option<Option<u32>> {
+    let mut too_large = false;
+    let mut bound = |text: &str| -> Option<Option<u32>> {
         let text = text.trim_matches(PCRE_SPACE);
 
         if text.is_empty() {
             return Some(None);
         }
 
-        text.bytes()
-            .all(|byte| byte.is_ascii_digit())
-            .then(|| text.parse().ok())?
-            .map(Some)
+        if !text.bytes().all(|byte| byte.is_ascii_digit()) {
+            return None;
+        }
+
+        match text.parse::<u32>() {
+            Ok(count) if count <= MAX_REPETITION => Some(Some(count)),
+            _ => {
+                too_large = true;
+                Some(Some(0))
+            }
+        }
     };
     let repetition = match inside.split_once(',') {
-        None => format!("{{{}}}", bound(&inside)??),
-        Some((min, max)) => match (bound(min)?, bound(max)?) {
-            (None, None) => return None,
-            (Some(min), None) => format!("{{{min},}}"),
-            (None, Some(max)) => format!("{{0,{max}}}"),
-            (Some(min), Some(max)) => format!("{{{min},{max}}}"),
+        None => bound(&inside).flatten().map(|count| format!("{{{count}}}")),
+        Some((min, max)) => match (bound(min), bound(max)) {
+            (Some(Some(min)), Some(None)) => Some(format!("{{{min},}}")),
+            (Some(None), Some(Some(max))) => Some(format!("{{0,{max}}}")),
+            (Some(Some(min)), Some(Some(max))) => Some(format!("{{{min},{max}}}")),
+            _ => None,
         },
     };
 
-    Some((repetition, close + 1))
+    if too_large {
+        return Err(format!(
+            "repeats more than {MAX_REPETITION} times, which PCRE refuses"
+        ));
+    }
+
+    Ok(repetition.map(|repetition| (repetition, close + 1)))
 }

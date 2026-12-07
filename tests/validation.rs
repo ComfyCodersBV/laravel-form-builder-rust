@@ -178,6 +178,12 @@ async fn a_pattern_that_pcre_or_the_regex_crate_cannot_read_fails_validation() {
         ("regex:/a(?=b)/", "regex crate does not read"),
         ("regex:/(a)\\1/", "regex crate does not read"),
         ("regex:/[a/", "regex crate does not read"),
+        ("regex:/[\\w-z]/", "in a range"),
+        ("regex:/[a-\\d]/", "in a range"),
+        ("regex:/[[:alpha:]-z]/u", "in a range"),
+        ("regex:/a{70000}/", "more than 65535"),
+        ("regex:/\\u00e9/", "\\u"),
+        ("regex:/[[:punct:]]/u", "[:punct:]"),
     ] {
         let form = FormConfig::make([Text::make("slug").rules([rule])]);
 

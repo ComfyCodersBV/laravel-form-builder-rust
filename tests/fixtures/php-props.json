@@ -9213,6 +9213,50 @@
                             "regex:/^\\p{Lu}+$/u"
                         ],
                         "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "letters",
+                        "rules": [
+                            "nullable",
+                            "regex:/^[[:alpha:][:digit:]]+$/u"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "not_letters",
+                        "rules": [
+                            "nullable",
+                            "regex:/^[[:^alpha:]]+$/u"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "dashes",
+                        "rules": [
+                            "nullable",
+                            "regex:/^[--a]+$/"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "ascii_alpha",
+                        "rules": [
+                            "nullable",
+                            "regex:/^[[:alpha:]]+$/"
+                        ],
+                        "type": "text"
                     }
                 ]
             }

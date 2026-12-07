@@ -2323,7 +2323,11 @@
                     "nondigit": "٣",
                     "dash": "1-2",
                     "dollar": "$$",
-                    "upper": "ÄB"
+                    "upper": "ÄB",
+                    "letters": "é٣",
+                    "not_letters": "12",
+                    "dashes": "Z-",
+                    "ascii_alpha": "abc"
                 },
                 {
                     "slug": "My Post",
@@ -2355,7 +2359,11 @@
                     "nondigit": "3",
                     "dash": "1+2",
                     "dollar": "$a",
-                    "upper": "Äb"
+                    "upper": "Äb",
+                    "letters": "a!",
+                    "not_letters": "é",
+                    "dashes": "b",
+                    "ascii_alpha": "é"
                 },
                 {
                     "slug": 2026,

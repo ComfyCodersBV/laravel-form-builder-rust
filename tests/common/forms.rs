@@ -104,6 +104,10 @@ pub fn rules() -> FormConfig {
         Text::make("dash").rules(["nullable", "regex:/^[\\d-]+$/"]),
         Text::make("dollar").rules(["nullable", "regex:/^[$]+$/"]),
         Text::make("upper").rules(["nullable", "regex:/^\\p{Lu}+$/u"]),
+        Text::make("letters").rules(["nullable", "regex:/^[[:alpha:][:digit:]]+$/u"]),
+        Text::make("not_letters").rules(["nullable", "regex:/^[[:^alpha:]]+$/u"]),
+        Text::make("dashes").rules(["nullable", "regex:/^[--a]+$/"]),
+        Text::make("ascii_alpha").rules(["nullable", "regex:/^[[:alpha:]]+$/"]),
     ]))
 }
 
