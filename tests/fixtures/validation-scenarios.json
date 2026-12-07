@@ -2105,6 +2105,191 @@
             "quantity": null,
             "ratio": "1.5e0",
             "pair": null
+        },
+        {
+            "homepage": "https://example.com",
+            "sites": [
+                {
+                    "address": "https://example.com",
+                    "feed": "https://example.com"
+                },
+                {
+                    "address": "HTTP://EXAMPLE.COM/path?query=1#top",
+                    "feed": "HTTP://EXAMPLE.COM/path?query=1#top"
+                },
+                {
+                    "address": "https://user:secret@example.com:8080/",
+                    "feed": "https://user:secret@example.com:8080/"
+                },
+                {
+                    "address": "https://münchen.de/straße",
+                    "feed": "https://münchen.de/straße"
+                },
+                {
+                    "address": "https://xn--mnchen-3ya.de",
+                    "feed": "https://xn--mnchen-3ya.de"
+                },
+                {
+                    "address": "http://localhost",
+                    "feed": "http://localhost"
+                },
+                {
+                    "address": "http://127.0.0.1:8000",
+                    "feed": "http://127.0.0.1:8000"
+                },
+                {
+                    "address": "http://[::1]/",
+                    "feed": "http://[::1]/"
+                },
+                {
+                    "address": "http://[2001:db8::ff00:42:8329]",
+                    "feed": "http://[2001:db8::ff00:42:8329]"
+                },
+                {
+                    "address": "http://[::ffff:192.0.2.1]",
+                    "feed": "http://[::ffff:192.0.2.1]"
+                },
+                {
+                    "address": "mailto://ada@example.com",
+                    "feed": "mailto://ada@example.com"
+                },
+                {
+                    "address": "https://example.com.",
+                    "feed": "https://example.com."
+                },
+                {
+                    "address": "https://example.com\n",
+                    "feed": "https://example.com\n"
+                },
+                {
+                    "address": "https://example.com/a%20b",
+                    "feed": "https://example.com/a%20b"
+                },
+                {
+                    "address": "ftp://files.example.com/a.txt",
+                    "feed": "ftp://files.example.com/a.txt"
+                },
+                {
+                    "address": "https://example.com/?a[]=1&b=(x)",
+                    "feed": "https://example.com/?a[]=1&b=(x)"
+                },
+                {
+                    "address": "https://ex_ample.com",
+                    "feed": "https://ex_ample.com"
+                },
+                {
+                    "address": "https://a.b.c.d.example.co.uk",
+                    "feed": "https://a.b.c.d.example.co.uk"
+                },
+                {
+                    "address": "https://日本.jp",
+                    "feed": "https://日本.jp"
+                },
+                {
+                    "address": "https://example.com/日本",
+                    "feed": "https://example.com/日本"
+                },
+                {
+                    "address": "example.com",
+                    "feed": "example.com"
+                },
+                {
+                    "address": "https//example.com",
+                    "feed": "https//example.com"
+                },
+                {
+                    "address": "https://",
+                    "feed": "https://"
+                },
+                {
+                    "address": "https://exa mple.com",
+                    "feed": "https://exa mple.com"
+                },
+                {
+                    "address": "https://example.com/a b",
+                    "feed": "https://example.com/a b"
+                },
+                {
+                    "address": "https://example.com/<script>",
+                    "feed": "https://example.com/<script>"
+                },
+                {
+                    "address": "unknown://example.com",
+                    "feed": "unknown://example.com"
+                },
+                {
+                    "address": "http://[::1",
+                    "feed": "http://[::1"
+                },
+                {
+                    "address": "http://[12345::1]",
+                    "feed": "http://[12345::1]"
+                },
+                {
+                    "address": "https://example.com/\nx",
+                    "feed": "https://example.com/\nx"
+                },
+                {
+                    "address": "https://example.com/%zz",
+                    "feed": "https://example.com/%zz"
+                },
+                {
+                    "address": "https://example.com:port",
+                    "feed": "https://example.com:port"
+                },
+                {
+                    "address": "https://-.com",
+                    "feed": "https://-.com"
+                },
+                {
+                    "address": "http://999.1.1.1",
+                    "feed": "http://999.1.1.1"
+                },
+                {
+                    "address": "https://example.com/\\path",
+                    "feed": "https://example.com/\\path"
+                },
+                {
+                    "address": "https://example.com#a#b",
+                    "feed": "https://example.com#a#b"
+                },
+                {
+                    "address": "javascript://alert(1)",
+                    "feed": "javascript://alert(1)"
+                },
+                {
+                    "address": "http://user@:80",
+                    "feed": "http://user@:80"
+                },
+                {
+                    "address": "https:// example.com",
+                    "feed": "https:// example.com"
+                },
+                {
+                    "address": "https://example.com/ x",
+                    "feed": "https://example.com/ x"
+                }
+            ]
+        },
+        {
+            "homepage": null,
+            "sites": [
+                {
+                    "address": 12345,
+                    "feed": true
+                },
+                {
+                    "address": [
+                        "https://example.com"
+                    ],
+                    "feed": {
+                        "a": "https://example.com"
+                    }
+                }
+            ]
+        },
+        {
+            "homepage": "example.com"
         }
     ]
 }

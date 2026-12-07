@@ -4911,12 +4911,27 @@
                 "array",
                 "size:2"
             ],
+            "homepage": [
+                "sometimes",
+                "url"
+            ],
             "barrels": [
                 "array"
             ],
             "barrels.*.kind": [],
             "barrels.*.weight": [
                 "required_if:barrels.*.kind,full"
+            ],
+            "sites": [
+                "array"
+            ],
+            "sites.*.address": [
+                "nullable",
+                "url"
+            ],
+            "sites.*.feed": [
+                "nullable",
+                "url:https,ftp"
             ]
         },
         "attributes": {},
@@ -5210,6 +5225,171 @@
                     "quantity": null,
                     "ratio": "1.5e0",
                     "pair": null
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "sites.20.address": [
+                        "The sites.20.address field must be a valid URL."
+                    ],
+                    "sites.21.address": [
+                        "The sites.21.address field must be a valid URL."
+                    ],
+                    "sites.22.address": [
+                        "The sites.22.address field must be a valid URL."
+                    ],
+                    "sites.23.address": [
+                        "The sites.23.address field must be a valid URL."
+                    ],
+                    "sites.24.address": [
+                        "The sites.24.address field must be a valid URL."
+                    ],
+                    "sites.25.address": [
+                        "The sites.25.address field must be a valid URL."
+                    ],
+                    "sites.26.address": [
+                        "The sites.26.address field must be a valid URL."
+                    ],
+                    "sites.27.address": [
+                        "The sites.27.address field must be a valid URL."
+                    ],
+                    "sites.28.address": [
+                        "The sites.28.address field must be a valid URL."
+                    ],
+                    "sites.29.address": [
+                        "The sites.29.address field must be a valid URL."
+                    ],
+                    "sites.30.address": [
+                        "The sites.30.address field must be a valid URL."
+                    ],
+                    "sites.31.address": [
+                        "The sites.31.address field must be a valid URL."
+                    ],
+                    "sites.34.address": [
+                        "The sites.34.address field must be a valid URL."
+                    ],
+                    "sites.35.address": [
+                        "The sites.35.address field must be a valid URL."
+                    ],
+                    "sites.36.address": [
+                        "The sites.36.address field must be a valid URL."
+                    ],
+                    "sites.37.address": [
+                        "The sites.37.address field must be a valid URL."
+                    ],
+                    "sites.38.address": [
+                        "The sites.38.address field must be a valid URL."
+                    ],
+                    "sites.39.address": [
+                        "The sites.39.address field must be a valid URL."
+                    ],
+                    "sites.1.feed": [
+                        "The sites.1.feed field must be a valid URL."
+                    ],
+                    "sites.5.feed": [
+                        "The sites.5.feed field must be a valid URL."
+                    ],
+                    "sites.6.feed": [
+                        "The sites.6.feed field must be a valid URL."
+                    ],
+                    "sites.7.feed": [
+                        "The sites.7.feed field must be a valid URL."
+                    ],
+                    "sites.8.feed": [
+                        "The sites.8.feed field must be a valid URL."
+                    ],
+                    "sites.9.feed": [
+                        "The sites.9.feed field must be a valid URL."
+                    ],
+                    "sites.10.feed": [
+                        "The sites.10.feed field must be a valid URL."
+                    ],
+                    "sites.20.feed": [
+                        "The sites.20.feed field must be a valid URL."
+                    ],
+                    "sites.21.feed": [
+                        "The sites.21.feed field must be a valid URL."
+                    ],
+                    "sites.22.feed": [
+                        "The sites.22.feed field must be a valid URL."
+                    ],
+                    "sites.23.feed": [
+                        "The sites.23.feed field must be a valid URL."
+                    ],
+                    "sites.24.feed": [
+                        "The sites.24.feed field must be a valid URL."
+                    ],
+                    "sites.25.feed": [
+                        "The sites.25.feed field must be a valid URL."
+                    ],
+                    "sites.26.feed": [
+                        "The sites.26.feed field must be a valid URL."
+                    ],
+                    "sites.27.feed": [
+                        "The sites.27.feed field must be a valid URL."
+                    ],
+                    "sites.28.feed": [
+                        "The sites.28.feed field must be a valid URL."
+                    ],
+                    "sites.29.feed": [
+                        "The sites.29.feed field must be a valid URL."
+                    ],
+                    "sites.30.feed": [
+                        "The sites.30.feed field must be a valid URL."
+                    ],
+                    "sites.31.feed": [
+                        "The sites.31.feed field must be a valid URL."
+                    ],
+                    "sites.33.feed": [
+                        "The sites.33.feed field must be a valid URL."
+                    ],
+                    "sites.34.feed": [
+                        "The sites.34.feed field must be a valid URL."
+                    ],
+                    "sites.35.feed": [
+                        "The sites.35.feed field must be a valid URL."
+                    ],
+                    "sites.36.feed": [
+                        "The sites.36.feed field must be a valid URL."
+                    ],
+                    "sites.37.feed": [
+                        "The sites.37.feed field must be a valid URL."
+                    ],
+                    "sites.38.feed": [
+                        "The sites.38.feed field must be a valid URL."
+                    ],
+                    "sites.39.feed": [
+                        "The sites.39.feed field must be a valid URL."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "homepage": [
+                        "The homepage field must be a valid URL."
+                    ],
+                    "sites.0.address": [
+                        "The sites.0.address field must be a valid URL."
+                    ],
+                    "sites.1.address": [
+                        "The sites.1.address field must be a valid URL."
+                    ],
+                    "sites.0.feed": [
+                        "The sites.0.feed field must be a valid URL."
+                    ],
+                    "sites.1.feed": [
+                        "The sites.1.feed field must be a valid URL."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "homepage": [
+                        "The homepage field must be a valid URL."
+                    ]
                 }
             }
         ]

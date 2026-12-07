@@ -14,6 +14,7 @@ use super::money::MoneyRange;
 use super::options::{Choices, Dependent, Disabled};
 use super::recaptcha::{Recaptcha, RecaptchaMessages};
 use super::types::{Boolean, Integer, Limit, List, Numeric, Size, SizeRule, SizeType};
+use super::url::url_rule;
 use crate::data;
 use crate::moment::{check_format, timezone};
 use crate::naming::snake_case;
@@ -349,6 +350,7 @@ fn translate(rule: &FieldRule, context: &Context<'_>) -> std::result::Result<Rul
         "timezone" => Rule::timezone(),
         "ulid" => Rule::ulid(),
         "uppercase" => Rule::uppercase(),
+        "url" => url_rule(&parameters)?,
         "uuid" => Rule::uuid(None),
         _ => return Err("has no Laravel Rust counterpart yet".to_owned()),
     };

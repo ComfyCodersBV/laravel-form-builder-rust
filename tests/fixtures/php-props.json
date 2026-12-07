@@ -8785,6 +8785,17 @@
                 "condition": null,
                 "default": null,
                 "label": null,
+                "name": "homepage",
+                "rules": [
+                    "sometimes",
+                    "url"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
                 "name": "barrels",
                 "rules": [
                     "array"
@@ -8806,6 +8817,40 @@
                         "name": "weight",
                         "rules": [
                             "required_if:barrels.*.kind,full"
+                        ],
+                        "type": "text"
+                    }
+                ]
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "sites",
+                "rules": [
+                    "array"
+                ],
+                "type": "repeater",
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "address",
+                        "rules": [
+                            "nullable",
+                            "url"
+                        ],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "feed",
+                        "rules": [
+                            "nullable",
+                            "url:https,ftp"
                         ],
                         "type": "text"
                     }

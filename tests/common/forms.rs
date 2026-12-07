@@ -62,9 +62,14 @@ pub fn rules() -> FormConfig {
     .field(Text::make("quantity").rules(["nullable", "integer", "size:12"]))
     .field(Text::make("ratio").rules(["nullable", "numeric", "size:1.5"]))
     .field(Text::make("pair").rules(["nullable", "array", "size:2"]))
+    .field(Text::make("homepage").rules(["sometimes", "url"]))
     .field(Repeater::make("barrels").fields([
         Text::make("kind"),
         Text::make("weight").rules(["required_if:barrels.*.kind,full"]),
+    ]))
+    .field(Repeater::make("sites").fields([
+        Text::make("address").rules(["nullable", "url"]),
+        Text::make("feed").rules(["nullable", "url:https,ftp"]),
     ]))
 }
 

@@ -1,4 +1,5 @@
 mod charset;
+mod compiled;
 mod conditional;
 mod dates;
 mod exclusion;
@@ -9,6 +10,7 @@ mod options;
 mod recaptcha;
 mod translate;
 mod types;
+mod url;
 
 use std::collections::{HashMap, HashSet};
 use std::net::IpAddr;
