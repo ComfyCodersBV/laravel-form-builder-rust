@@ -476,7 +476,7 @@ function selectsForm(): FormConfig
             ->clearable()
             ->searchable()
             ->required(),
-        Select::make('size')->options(['S', 'M', 'L'])->multiple()->multiple(false)->clearable(false),
+        Select::make('size')->options(['S', 'M', 'L'])->multiple()->multiple(false)->clearable(false)->uniqueInRepeater()->uniqueInRepeater(false),
         Select::make('renter_id')
             ->options([12 => 'Anna', 3 => 'Bram', 'x' => 'Cor'])
             ->optionLabel('full_name')
@@ -867,7 +867,7 @@ function repeaterForm(): FormConfig
                 Tags::make('labels')->label('Labels'),
                 Text::make('code')->uppercase()->rules(['nullable', 'string']),
                 Text::make('note'),
-                Select::make('country')->options(['nl' => 'Netherlands', 'be' => 'Belgium']),
+                Select::make('country')->options(['nl' => 'Netherlands', 'be' => 'Belgium'])->uniqueInRepeater(),
                 Select::make('city')->optionsFor('country', [
                     'nl' => ['ams' => 'Amsterdam'],
                     'be' => ['bru' => 'Brussels'],

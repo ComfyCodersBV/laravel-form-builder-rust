@@ -413,7 +413,9 @@ pub fn selects() -> FormConfig {
             .options(["S", "M", "L"])
             .multiple(true)
             .multiple(false)
-            .clearable(false),
+            .clearable(false)
+            .unique_in_repeater(true)
+            .unique_in_repeater(false),
         Select::make("renter_id")
             .options(json!({ "12": "Anna", "3": "Bram", "x": "Cor" }))
             .option_label("full_name")
@@ -1016,6 +1018,7 @@ pub fn repeater() -> FormConfig {
                     Text::make("note").into(),
                     Select::make("country")
                         .options(json!({ "nl": "Netherlands", "be": "Belgium" }))
+                        .unique_in_repeater(true)
                         .into(),
                     Select::make("city")
                         .options_for(

@@ -296,3 +296,16 @@ fn a_keyed_grouped_option_row_without_a_value_sends_its_key() {
         r#"[{"id":"7","name":"Gold","group":"Metals"}]"#
     );
 }
+
+#[test]
+fn unique_in_repeater_sends_the_flag_until_it_is_turned_off() {
+    let set = select_schema(Select::make("tags").unique_in_repeater(true));
+    let removed = select_schema(
+        Select::make("tags")
+            .unique_in_repeater(true)
+            .unique_in_repeater(false),
+    );
+
+    assert_eq!(set["uniqueInRepeater"], json!(true));
+    assert!(removed.get("uniqueInRepeater").is_none());
+}
