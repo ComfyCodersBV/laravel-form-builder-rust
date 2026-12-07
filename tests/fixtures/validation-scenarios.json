@@ -2067,6 +2067,365 @@
             "code": "",
             "pin": "",
             "mail": "ada!"
+        },
+        {
+            "postcode": "1234AB",
+            "quantity": 12,
+            "ratio": "1.50",
+            "pair": [
+                "a",
+                "b"
+            ]
+        },
+        {
+            "postcode": "1234 AB",
+            "quantity": "12.0",
+            "ratio": 1.5,
+            "pair": [
+                "a"
+            ]
+        },
+        {
+            "postcode": 123456,
+            "quantity": 13,
+            "ratio": "abc",
+            "pair": {
+                "a": 1,
+                "b": 2
+            }
+        },
+        {
+            "postcode": "ÄÖÜßéè",
+            "quantity": " 12 ",
+            "ratio": true,
+            "pair": []
+        },
+        {
+            "postcode": null,
+            "quantity": null,
+            "ratio": "1.5e0",
+            "pair": null
+        },
+        {
+            "homepage": "https://example.com",
+            "sites": [
+                {
+                    "address": "https://example.com",
+                    "feed": "https://example.com"
+                },
+                {
+                    "address": "HTTP://EXAMPLE.COM/path?query=1#top",
+                    "feed": "HTTP://EXAMPLE.COM/path?query=1#top"
+                },
+                {
+                    "address": "https://user:secret@example.com:8080/",
+                    "feed": "https://user:secret@example.com:8080/"
+                },
+                {
+                    "address": "https://münchen.de/straße",
+                    "feed": "https://münchen.de/straße"
+                },
+                {
+                    "address": "https://xn--mnchen-3ya.de",
+                    "feed": "https://xn--mnchen-3ya.de"
+                },
+                {
+                    "address": "http://localhost",
+                    "feed": "http://localhost"
+                },
+                {
+                    "address": "http://127.0.0.1:8000",
+                    "feed": "http://127.0.0.1:8000"
+                },
+                {
+                    "address": "http://[::1]/",
+                    "feed": "http://[::1]/"
+                },
+                {
+                    "address": "http://[2001:db8::ff00:42:8329]",
+                    "feed": "http://[2001:db8::ff00:42:8329]"
+                },
+                {
+                    "address": "http://[::ffff:192.0.2.1]",
+                    "feed": "http://[::ffff:192.0.2.1]"
+                },
+                {
+                    "address": "mailto://ada@example.com",
+                    "feed": "mailto://ada@example.com"
+                },
+                {
+                    "address": "https://example.com.",
+                    "feed": "https://example.com."
+                },
+                {
+                    "address": "https://example.com\n",
+                    "feed": "https://example.com\n"
+                },
+                {
+                    "address": "https://example.com/a%20b",
+                    "feed": "https://example.com/a%20b"
+                },
+                {
+                    "address": "ftp://files.example.com/a.txt",
+                    "feed": "ftp://files.example.com/a.txt"
+                },
+                {
+                    "address": "https://example.com/?a[]=1&b=(x)",
+                    "feed": "https://example.com/?a[]=1&b=(x)"
+                },
+                {
+                    "address": "https://ex_ample.com",
+                    "feed": "https://ex_ample.com"
+                },
+                {
+                    "address": "https://a.b.c.d.example.co.uk",
+                    "feed": "https://a.b.c.d.example.co.uk"
+                },
+                {
+                    "address": "https://日本.jp",
+                    "feed": "https://日本.jp"
+                },
+                {
+                    "address": "https://example.com/日本",
+                    "feed": "https://example.com/日本"
+                },
+                {
+                    "address": "example.com",
+                    "feed": "example.com"
+                },
+                {
+                    "address": "https//example.com",
+                    "feed": "https//example.com"
+                },
+                {
+                    "address": "https://",
+                    "feed": "https://"
+                },
+                {
+                    "address": "https://exa mple.com",
+                    "feed": "https://exa mple.com"
+                },
+                {
+                    "address": "https://example.com/a b",
+                    "feed": "https://example.com/a b"
+                },
+                {
+                    "address": "https://example.com/<script>",
+                    "feed": "https://example.com/<script>"
+                },
+                {
+                    "address": "unknown://example.com",
+                    "feed": "unknown://example.com"
+                },
+                {
+                    "address": "http://[::1",
+                    "feed": "http://[::1"
+                },
+                {
+                    "address": "http://[12345::1]",
+                    "feed": "http://[12345::1]"
+                },
+                {
+                    "address": "https://example.com/\nx",
+                    "feed": "https://example.com/\nx"
+                },
+                {
+                    "address": "https://example.com/%zz",
+                    "feed": "https://example.com/%zz"
+                },
+                {
+                    "address": "https://example.com:port",
+                    "feed": "https://example.com:port"
+                },
+                {
+                    "address": "https://-.com",
+                    "feed": "https://-.com"
+                },
+                {
+                    "address": "http://999.1.1.1",
+                    "feed": "http://999.1.1.1"
+                },
+                {
+                    "address": "https://example.com/\\path",
+                    "feed": "https://example.com/\\path"
+                },
+                {
+                    "address": "https://example.com#a#b",
+                    "feed": "https://example.com#a#b"
+                },
+                {
+                    "address": "javascript://alert(1)",
+                    "feed": "javascript://alert(1)"
+                },
+                {
+                    "address": "http://user@:80",
+                    "feed": "http://user@:80"
+                },
+                {
+                    "address": "https:// example.com",
+                    "feed": "https:// example.com"
+                },
+                {
+                    "address": "https://example.com/ x",
+                    "feed": "https://example.com/ x"
+                }
+            ]
+        },
+        {
+            "homepage": null,
+            "sites": [
+                {
+                    "address": 12345,
+                    "feed": true
+                },
+                {
+                    "address": [
+                        "https://example.com"
+                    ],
+                    "feed": {
+                        "a": "https://example.com"
+                    }
+                }
+            ]
+        },
+        {
+            "homepage": "example.com"
+        },
+        {
+            "patterns": [
+                {
+                    "slug": "my-post-1",
+                    "reference": "ref-2026",
+                    "title": "Plain title",
+                    "word": "café",
+                    "ascii_word": "cafe_1",
+                    "pair": "a,c",
+                    "digits": "123",
+                    "spaced": "abc 12",
+                    "bracket": "[a[",
+                    "amp": "a&b&&",
+                    "quoted": "1+1",
+                    "lines": "a\nb",
+                    "anchored": "ba",
+                    "commented": "ab",
+                    "year": "2026",
+                    "upto": "aa",
+                    "braces": "a{x}",
+                    "boundary": "a cat sat",
+                    "posix": "abc",
+                    "dot": "日本語",
+                    "vertical": "a\u000bb",
+                    "horizontal": "a b",
+                    "nonword": "abc_",
+                    "end": "a",
+                    "inline": "ABC",
+                    "hex": "é",
+                    "nondigit": "٣",
+                    "dash": "1-2",
+                    "dollar": "$$",
+                    "upper": "ÄB",
+                    "letters": "é٣",
+                    "not_letters": "12",
+                    "dashes": "Z-",
+                    "ascii_alpha": "abc",
+                    "range_dash": "a-1",
+                    "leading_bracket": "^]"
+                },
+                {
+                    "slug": "My Post",
+                    "reference": "REF-٢٠٢٦",
+                    "title": "<b>bold</b>",
+                    "word": "café!",
+                    "ascii_word": "café",
+                    "pair": "a,b",
+                    "digits": "1234",
+                    "spaced": "abc12x",
+                    "bracket": "b",
+                    "amp": "c",
+                    "quoted": "11",
+                    "lines": "b\na x",
+                    "anchored": "ab",
+                    "commented": "a(?#note)b",
+                    "year": "20266",
+                    "upto": "aaa",
+                    "braces": "ax",
+                    "boundary": "concatenate",
+                    "posix": "ab1",
+                    "dot": "abcd",
+                    "vertical": "avb",
+                    "horizontal": "a\nb",
+                    "nonword": "ab1",
+                    "end": "ab",
+                    "inline": "abd",
+                    "hex": "e",
+                    "nondigit": "3",
+                    "dash": "1+2",
+                    "dollar": "$a",
+                    "upper": "Äb",
+                    "letters": "a!",
+                    "not_letters": "é",
+                    "dashes": "b",
+                    "ascii_alpha": "é",
+                    "range_dash": "A",
+                    "leading_bracket": "-"
+                },
+                {
+                    "slug": 2026,
+                    "reference": 12.5,
+                    "title": 1.0,
+                    "word": true,
+                    "ascii_word": [
+                        "a"
+                    ],
+                    "pair": {
+                        "a": "a,c"
+                    },
+                    "digits": 99,
+                    "spaced": "x 1",
+                    "year": 2026,
+                    "upto": false,
+                    "nonword": "é",
+                    "dash": 12
+                }
+            ]
+        },
+        {
+            "handle": "a&1/b",
+            "digits_only": "٣12"
+        },
+        {
+            "handle": "a b",
+            "digits_only": "12a"
+        },
+        {
+            "day": "2026-12-07 UTC 14:30",
+            "starts_at": "2026-12-07 CET 12:30",
+            "ends_at": "2026-12-07 utc 11:00"
+        },
+        {
+            "day": "2026-12-07 14:30 cet",
+            "starts_at": "2026-12-07 Europe/london 13:30",
+            "ends_at": "2026-12-07 13:30 +01:00"
+        },
+        {
+            "day": "2026-12-07 14:30 europe/amsterdam",
+            "starts_at": "2026-12-07 14:30 GMT+0100",
+            "ends_at": "2026-12-07 14:30 UTC+2"
+        },
+        {
+            "day": "2026-12-07 14:30 Europe/Kyiv",
+            "starts_at": "2026-12-07 +2 13:00",
+            "ends_at": "2026-12-07 13:30 Etc/GMT+2"
+        },
+        {
+            "day": "2026-12-07 14:30 Cest",
+            "starts_at": "2026-12-07 13:30 EUROPE/LONDON",
+            "ends_at": "2026-12-07 12:30 cest"
+        },
+        {
+            "day": "2026-12-07 14:30 a",
+            "starts_at": "2026-12-07T13:00 Z",
+            "ends_at": "2026-12-07 PST 05:00"
         }
     ]
 }

@@ -77,6 +77,7 @@ impl FieldRule {
         }
 
         match self.as_named().and_then(|rule| rule.split_once(':')) {
+            Some(("regex" | "not_regex", pattern)) => vec![pattern.to_owned()],
             Some((_, parameters)) => csv_parameters(parameters),
             None => Vec::new(),
         }

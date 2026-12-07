@@ -4892,12 +4892,203 @@
                     "charset": "a-z@."
                 }
             ],
+            "handle": [
+                {
+                    "charset": "a-z&&0-9/"
+                }
+            ],
+            "digits_only": [
+                {
+                    "charset": "\\d"
+                }
+            ],
+            "postcode": [
+                "nullable",
+                "size:6"
+            ],
+            "quantity": [
+                "nullable",
+                "integer",
+                "size:12"
+            ],
+            "ratio": [
+                "nullable",
+                "numeric",
+                "size:1.5"
+            ],
+            "pair": [
+                "nullable",
+                "array",
+                "size:2"
+            ],
+            "homepage": [
+                "sometimes",
+                "url"
+            ],
             "barrels": [
                 "array"
             ],
             "barrels.*.kind": [],
             "barrels.*.weight": [
                 "required_if:barrels.*.kind,full"
+            ],
+            "sites": [
+                "array"
+            ],
+            "sites.*.address": [
+                "nullable",
+                "url"
+            ],
+            "sites.*.feed": [
+                "nullable",
+                "url:https,ftp"
+            ],
+            "patterns": [
+                "array"
+            ],
+            "patterns.*.slug": [
+                "nullable",
+                "regex:/^[a-z0-9-]+$/"
+            ],
+            "patterns.*.reference": [
+                "nullable",
+                "regex:/^REF-\\d{4}$/i"
+            ],
+            "patterns.*.title": [
+                "nullable",
+                "not_regex:/<[^>]*>/"
+            ],
+            "patterns.*.word": [
+                "nullable",
+                "regex:~^\\w+$~u"
+            ],
+            "patterns.*.ascii_word": [
+                "nullable",
+                "regex:/^\\w+$/"
+            ],
+            "patterns.*.pair": [
+                "nullable",
+                "regex:/^(a|b),(c|d)$/"
+            ],
+            "patterns.*.digits": [
+                "nullable",
+                "regex:{^\\d{2,3}$}"
+            ],
+            "patterns.*.spaced": [
+                "nullable",
+                "regex:/^ [a-z]+ # letters\n \\s? \\d+ $/x"
+            ],
+            "patterns.*.bracket": [
+                "nullable",
+                "regex:/^[[a]+$/"
+            ],
+            "patterns.*.amp": [
+                "nullable",
+                "regex:/^[a&&b]+$/"
+            ],
+            "patterns.*.quoted": [
+                "nullable",
+                "regex:/^\\Q1+1\\E$/"
+            ],
+            "patterns.*.lines": [
+                "nullable",
+                "regex:/^b$/m"
+            ],
+            "patterns.*.anchored": [
+                "nullable",
+                "regex:/b/A"
+            ],
+            "patterns.*.commented": [
+                "nullable",
+                "regex:/^a(?#note)b$/"
+            ],
+            "patterns.*.year": [
+                "nullable",
+                "regex:/^(?'year'\\d{4})$/"
+            ],
+            "patterns.*.upto": [
+                "nullable",
+                "regex:/^a{,2}$/"
+            ],
+            "patterns.*.braces": [
+                "nullable",
+                "regex:/^a{x}$/"
+            ],
+            "patterns.*.boundary": [
+                "nullable",
+                "regex:/\\bcat\\b/"
+            ],
+            "patterns.*.posix": [
+                "nullable",
+                "regex:/^[[:alpha:]]+$/"
+            ],
+            "patterns.*.dot": [
+                "nullable",
+                "regex:/^.{3}$/u"
+            ],
+            "patterns.*.vertical": [
+                "nullable",
+                "regex:/^a\\vb$/"
+            ],
+            "patterns.*.horizontal": [
+                "nullable",
+                "regex:/^a\\hb$/u"
+            ],
+            "patterns.*.nonword": [
+                "nullable",
+                "regex:/^[^\\W\\d]+$/"
+            ],
+            "patterns.*.end": [
+                "nullable",
+                "regex:/^a\\Z/"
+            ],
+            "patterns.*.inline": [
+                "nullable",
+                "regex:/^(?i)abc$/"
+            ],
+            "patterns.*.hex": [
+                "nullable",
+                "regex:/^\\x{e9}$/u"
+            ],
+            "patterns.*.nondigit": [
+                "nullable",
+                "regex:/^\\D+$/"
+            ],
+            "patterns.*.dash": [
+                "nullable",
+                "regex:/^[\\d-]+$/"
+            ],
+            "patterns.*.dollar": [
+                "nullable",
+                "regex:/^[$]+$/"
+            ],
+            "patterns.*.upper": [
+                "nullable",
+                "regex:/^\\p{Lu}+$/u"
+            ],
+            "patterns.*.letters": [
+                "nullable",
+                "regex:/^[[:alpha:][:digit:]]+$/u"
+            ],
+            "patterns.*.not_letters": [
+                "nullable",
+                "regex:/^[[:^alpha:]]+$/u"
+            ],
+            "patterns.*.dashes": [
+                "nullable",
+                "regex:/^[--a]+$/"
+            ],
+            "patterns.*.ascii_alpha": [
+                "nullable",
+                "regex:/^[[:alpha:]]+$/"
+            ],
+            "patterns.*.range_dash": [
+                "nullable",
+                "regex:/^[a-z-\\d]+$/"
+            ],
+            "patterns.*.leading_bracket": [
+                "nullable",
+                "regex:/^[]-a]+$/"
             ]
         },
         "attributes": {},
@@ -5134,6 +5325,424 @@
                     "mail": [
                         "The mail field format is invalid."
                     ]
+                }
+            },
+            {
+                "values": {
+                    "postcode": "1234AB",
+                    "quantity": 12,
+                    "ratio": "1.50",
+                    "pair": [
+                        "a",
+                        "b"
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "postcode": [
+                        "The postcode field must be 6 characters."
+                    ],
+                    "quantity": [
+                        "The quantity field must be an integer."
+                    ],
+                    "pair": [
+                        "The pair field must contain 2 items."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "quantity": [
+                        "The quantity field must be 12."
+                    ],
+                    "ratio": [
+                        "The ratio field must be a number.",
+                        "The ratio field must be 1.5."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "ratio": [
+                        "The ratio field must be a number.",
+                        "The ratio field must be 1.5."
+                    ],
+                    "pair": [
+                        "The pair field must contain 2 items."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "postcode": null,
+                    "quantity": null,
+                    "ratio": "1.5e0",
+                    "pair": null
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "sites.20.address": [
+                        "The sites.20.address field must be a valid URL."
+                    ],
+                    "sites.21.address": [
+                        "The sites.21.address field must be a valid URL."
+                    ],
+                    "sites.22.address": [
+                        "The sites.22.address field must be a valid URL."
+                    ],
+                    "sites.23.address": [
+                        "The sites.23.address field must be a valid URL."
+                    ],
+                    "sites.24.address": [
+                        "The sites.24.address field must be a valid URL."
+                    ],
+                    "sites.25.address": [
+                        "The sites.25.address field must be a valid URL."
+                    ],
+                    "sites.26.address": [
+                        "The sites.26.address field must be a valid URL."
+                    ],
+                    "sites.27.address": [
+                        "The sites.27.address field must be a valid URL."
+                    ],
+                    "sites.28.address": [
+                        "The sites.28.address field must be a valid URL."
+                    ],
+                    "sites.29.address": [
+                        "The sites.29.address field must be a valid URL."
+                    ],
+                    "sites.30.address": [
+                        "The sites.30.address field must be a valid URL."
+                    ],
+                    "sites.31.address": [
+                        "The sites.31.address field must be a valid URL."
+                    ],
+                    "sites.34.address": [
+                        "The sites.34.address field must be a valid URL."
+                    ],
+                    "sites.35.address": [
+                        "The sites.35.address field must be a valid URL."
+                    ],
+                    "sites.36.address": [
+                        "The sites.36.address field must be a valid URL."
+                    ],
+                    "sites.37.address": [
+                        "The sites.37.address field must be a valid URL."
+                    ],
+                    "sites.38.address": [
+                        "The sites.38.address field must be a valid URL."
+                    ],
+                    "sites.39.address": [
+                        "The sites.39.address field must be a valid URL."
+                    ],
+                    "sites.1.feed": [
+                        "The sites.1.feed field must be a valid URL."
+                    ],
+                    "sites.5.feed": [
+                        "The sites.5.feed field must be a valid URL."
+                    ],
+                    "sites.6.feed": [
+                        "The sites.6.feed field must be a valid URL."
+                    ],
+                    "sites.7.feed": [
+                        "The sites.7.feed field must be a valid URL."
+                    ],
+                    "sites.8.feed": [
+                        "The sites.8.feed field must be a valid URL."
+                    ],
+                    "sites.9.feed": [
+                        "The sites.9.feed field must be a valid URL."
+                    ],
+                    "sites.10.feed": [
+                        "The sites.10.feed field must be a valid URL."
+                    ],
+                    "sites.20.feed": [
+                        "The sites.20.feed field must be a valid URL."
+                    ],
+                    "sites.21.feed": [
+                        "The sites.21.feed field must be a valid URL."
+                    ],
+                    "sites.22.feed": [
+                        "The sites.22.feed field must be a valid URL."
+                    ],
+                    "sites.23.feed": [
+                        "The sites.23.feed field must be a valid URL."
+                    ],
+                    "sites.24.feed": [
+                        "The sites.24.feed field must be a valid URL."
+                    ],
+                    "sites.25.feed": [
+                        "The sites.25.feed field must be a valid URL."
+                    ],
+                    "sites.26.feed": [
+                        "The sites.26.feed field must be a valid URL."
+                    ],
+                    "sites.27.feed": [
+                        "The sites.27.feed field must be a valid URL."
+                    ],
+                    "sites.28.feed": [
+                        "The sites.28.feed field must be a valid URL."
+                    ],
+                    "sites.29.feed": [
+                        "The sites.29.feed field must be a valid URL."
+                    ],
+                    "sites.30.feed": [
+                        "The sites.30.feed field must be a valid URL."
+                    ],
+                    "sites.31.feed": [
+                        "The sites.31.feed field must be a valid URL."
+                    ],
+                    "sites.33.feed": [
+                        "The sites.33.feed field must be a valid URL."
+                    ],
+                    "sites.34.feed": [
+                        "The sites.34.feed field must be a valid URL."
+                    ],
+                    "sites.35.feed": [
+                        "The sites.35.feed field must be a valid URL."
+                    ],
+                    "sites.36.feed": [
+                        "The sites.36.feed field must be a valid URL."
+                    ],
+                    "sites.37.feed": [
+                        "The sites.37.feed field must be a valid URL."
+                    ],
+                    "sites.38.feed": [
+                        "The sites.38.feed field must be a valid URL."
+                    ],
+                    "sites.39.feed": [
+                        "The sites.39.feed field must be a valid URL."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "homepage": [
+                        "The homepage field must be a valid URL."
+                    ],
+                    "sites.0.address": [
+                        "The sites.0.address field must be a valid URL."
+                    ],
+                    "sites.1.address": [
+                        "The sites.1.address field must be a valid URL."
+                    ],
+                    "sites.0.feed": [
+                        "The sites.0.feed field must be a valid URL."
+                    ],
+                    "sites.1.feed": [
+                        "The sites.1.feed field must be a valid URL."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "homepage": [
+                        "The homepage field must be a valid URL."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "patterns.1.slug": [
+                        "The patterns.1.slug field format is invalid."
+                    ],
+                    "patterns.1.reference": [
+                        "The patterns.1.reference field format is invalid."
+                    ],
+                    "patterns.2.reference": [
+                        "The patterns.2.reference field format is invalid."
+                    ],
+                    "patterns.1.title": [
+                        "The patterns.1.title field format is invalid."
+                    ],
+                    "patterns.1.word": [
+                        "The patterns.1.word field format is invalid."
+                    ],
+                    "patterns.2.word": [
+                        "The patterns.2.word field format is invalid."
+                    ],
+                    "patterns.1.ascii_word": [
+                        "The patterns.1.ascii_word field format is invalid."
+                    ],
+                    "patterns.2.ascii_word": [
+                        "The patterns.2.ascii_word field format is invalid."
+                    ],
+                    "patterns.1.pair": [
+                        "The patterns.1.pair field format is invalid."
+                    ],
+                    "patterns.2.pair": [
+                        "The patterns.2.pair field format is invalid."
+                    ],
+                    "patterns.1.digits": [
+                        "The patterns.1.digits field format is invalid."
+                    ],
+                    "patterns.1.spaced": [
+                        "The patterns.1.spaced field format is invalid."
+                    ],
+                    "patterns.1.bracket": [
+                        "The patterns.1.bracket field format is invalid."
+                    ],
+                    "patterns.1.amp": [
+                        "The patterns.1.amp field format is invalid."
+                    ],
+                    "patterns.1.quoted": [
+                        "The patterns.1.quoted field format is invalid."
+                    ],
+                    "patterns.1.anchored": [
+                        "The patterns.1.anchored field format is invalid."
+                    ],
+                    "patterns.1.commented": [
+                        "The patterns.1.commented field format is invalid."
+                    ],
+                    "patterns.1.year": [
+                        "The patterns.1.year field format is invalid."
+                    ],
+                    "patterns.1.upto": [
+                        "The patterns.1.upto field format is invalid."
+                    ],
+                    "patterns.2.upto": [
+                        "The patterns.2.upto field format is invalid."
+                    ],
+                    "patterns.1.braces": [
+                        "The patterns.1.braces field format is invalid."
+                    ],
+                    "patterns.1.boundary": [
+                        "The patterns.1.boundary field format is invalid."
+                    ],
+                    "patterns.1.posix": [
+                        "The patterns.1.posix field format is invalid."
+                    ],
+                    "patterns.1.dot": [
+                        "The patterns.1.dot field format is invalid."
+                    ],
+                    "patterns.1.vertical": [
+                        "The patterns.1.vertical field format is invalid."
+                    ],
+                    "patterns.1.horizontal": [
+                        "The patterns.1.horizontal field format is invalid."
+                    ],
+                    "patterns.1.nonword": [
+                        "The patterns.1.nonword field format is invalid."
+                    ],
+                    "patterns.2.nonword": [
+                        "The patterns.2.nonword field format is invalid."
+                    ],
+                    "patterns.1.end": [
+                        "The patterns.1.end field format is invalid."
+                    ],
+                    "patterns.1.inline": [
+                        "The patterns.1.inline field format is invalid."
+                    ],
+                    "patterns.1.hex": [
+                        "The patterns.1.hex field format is invalid."
+                    ],
+                    "patterns.1.nondigit": [
+                        "The patterns.1.nondigit field format is invalid."
+                    ],
+                    "patterns.1.dash": [
+                        "The patterns.1.dash field format is invalid."
+                    ],
+                    "patterns.1.dollar": [
+                        "The patterns.1.dollar field format is invalid."
+                    ],
+                    "patterns.1.upper": [
+                        "The patterns.1.upper field format is invalid."
+                    ],
+                    "patterns.1.letters": [
+                        "The patterns.1.letters field format is invalid."
+                    ],
+                    "patterns.1.not_letters": [
+                        "The patterns.1.not_letters field format is invalid."
+                    ],
+                    "patterns.1.dashes": [
+                        "The patterns.1.dashes field format is invalid."
+                    ],
+                    "patterns.1.ascii_alpha": [
+                        "The patterns.1.ascii_alpha field format is invalid."
+                    ],
+                    "patterns.1.range_dash": [
+                        "The patterns.1.range_dash field format is invalid."
+                    ],
+                    "patterns.1.leading_bracket": [
+                        "The patterns.1.leading_bracket field format is invalid."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "handle": "a&1/b",
+                    "digits_only": "٣12"
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "handle": [
+                        "The handle field format is invalid."
+                    ],
+                    "digits_only": [
+                        "The digits only field format is invalid."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "starts_at": [
+                        "The starts at field must be a date after 2026-12-07 12:00."
+                    ],
+                    "ends_at": [
+                        "The ends at field must be a date after or equal to starts at."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "ends_at": [
+                        "The ends at field must be a date after or equal to starts at."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "day": [
+                        "The day field must be a valid date."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "starts_at": [
+                        "The starts at field must be a date after 2026-12-07 12:00."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "starts_at": [
+                        "The starts at field must be a valid date.",
+                        "The starts at field must be a date after 2026-12-07 12:00."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "day": "2026-12-07 14:30 a",
+                    "starts_at": "2026-12-07T13:00 Z",
+                    "ends_at": "2026-12-07 PST 05:00"
                 }
             }
         ]

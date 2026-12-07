@@ -27,6 +27,7 @@ pub(crate) enum Size {
     Min(SizeType, Limit),
     Max(SizeType, Limit),
     Between(SizeType, Limit, Limit),
+    Exact(SizeType, Limit),
 }
 
 pub(crate) struct SizeRule {
@@ -124,6 +125,7 @@ impl Size {
             Self::Min(_, min) => size >= min.value,
             Self::Max(_, max) => size <= max.value,
             Self::Between(_, min, max) => size >= min.value && size <= max.value,
+            Self::Exact(_, exact) => size == exact.value,
         }
     }
 
@@ -142,14 +144,17 @@ impl Size {
                     .with("min", min.text.clone())
                     .with("max", max.text.clone())
             }
+            Self::Exact(_, exact) => Message::new("The :attribute field must be :size kilobytes.")
+                .with("size", exact.text.clone()),
         }
     }
 
     fn size_type(&self) -> SizeType {
         match self {
-            Self::Min(size_type, _) | Self::Max(size_type, _) | Self::Between(size_type, _, _) => {
-                *size_type
-            }
+            Self::Min(size_type, _)
+            | Self::Max(size_type, _)
+            | Self::Between(size_type, _, _)
+            | Self::Exact(size_type, _) => *size_type,
         }
     }
 
@@ -174,6 +179,12 @@ impl Size {
             })
             .with("min", min.text.clone())
             .with("max", max.text.clone()),
+            Self::Exact(size_type, exact) => Message::new(match size_type {
+                SizeType::Text => "The :attribute field must be :size characters.",
+                SizeType::Numeric => "The :attribute field must be :size.",
+                SizeType::Array => "The :attribute field must contain :size items.",
+            })
+            .with("size", exact.text.clone()),
         }
     }
 }
