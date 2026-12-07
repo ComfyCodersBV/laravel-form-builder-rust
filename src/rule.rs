@@ -1,6 +1,7 @@
 use serde::ser::SerializeMap;
 use serde::{Serialize, Serializer};
 
+use crate::charset::Charset;
 use crate::date::{AvailableDate, DateBounds};
 use crate::money::MoneyBounds;
 use crate::option::{DependentOption, DisabledOption};
@@ -28,6 +29,7 @@ pub enum FieldRule {
     DisabledOption(DisabledOption),
     MoneyBounds(MoneyBounds),
     In(Vec<String>),
+    Charset(Charset),
 }
 
 impl FieldRule {
@@ -65,6 +67,7 @@ impl FieldRule {
             Self::DisabledOption(_) => "disabled_option",
             Self::MoneyBounds(_) => "money_bounds",
             Self::In(_) => "in",
+            Self::Charset(_) => "charset",
         }
     }
 
@@ -100,6 +103,7 @@ impl Serialize for FieldRule {
             Self::DependentOption(rule) => rule.serialize(serializer),
             Self::DisabledOption(rule) => rule.serialize(serializer),
             Self::MoneyBounds(rule) => rule.serialize(serializer),
+            Self::Charset(rule) => rule.serialize(serializer),
             Self::In(_) => serializer.serialize_map(Some(0))?.end(),
             _ => serializer.serialize_str(self.name()),
         }
@@ -133,6 +137,12 @@ impl From<DisabledOption> for FieldRule {
 impl From<MoneyBounds> for FieldRule {
     fn from(rule: MoneyBounds) -> Self {
         Self::MoneyBounds(rule)
+    }
+}
+
+impl From<Charset> for FieldRule {
+    fn from(rule: Charset) -> Self {
+        Self::Charset(rule)
     }
 }
 

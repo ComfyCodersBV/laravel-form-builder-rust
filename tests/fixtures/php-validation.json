@@ -4876,6 +4876,22 @@
             "reason": [
                 "required_unless:kind,null"
             ],
+            "code": [
+                {
+                    "charset": "A-Z0-9"
+                }
+            ],
+            "pin": [
+                "nullable",
+                {
+                    "charset": "0-9-"
+                }
+            ],
+            "mail": [
+                {
+                    "charset": "a-z@."
+                }
+            ],
             "barrels": [
                 "array"
             ],
@@ -5069,6 +5085,54 @@
                 "errors": {
                     "express": [
                         "The express field must be true or false."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "code": "AB12",
+                    "pin": "12-3",
+                    "mail": "ada@example.com"
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "code": [
+                        "The code field format is invalid."
+                    ],
+                    "pin": [
+                        "The pin field format is invalid."
+                    ],
+                    "mail": [
+                        "The mail field format is invalid."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "pin": [
+                        "The pin field format is invalid."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "code": [
+                        "The code field format is invalid."
+                    ],
+                    "mail": [
+                        "The mail field format is invalid."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "mail": [
+                        "The mail field format is invalid."
                     ]
                 }
             }

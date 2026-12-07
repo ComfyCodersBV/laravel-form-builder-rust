@@ -1,6 +1,7 @@
 use serde_json::Value;
 
 use super::{Field, kind};
+use crate::charset::Charset;
 use crate::rule::FieldRule;
 
 const INPUT_TYPES: [&str; 4] = ["color", "email", "password", "text"];
@@ -125,6 +126,25 @@ impl<K: TextInput> Field<K> {
             .rules
             .push(FieldRule::from(format!("min:{length}")));
         self.attribute("minlength", length)
+    }
+
+    pub fn charset(mut self, charset: impl Into<String>) -> Self {
+        let charset = charset.into();
+        let Ok(rule) = Charset::new(charset.as_str()) else {
+            let problem = format!(
+                "the charset \"{charset}\" on field \"{}\" is not the inside of a regular expression character class. Pass for example \"0-9\" or \"A-Z0-9\"",
+                self.state.name
+            );
+            self.state.problems.push(problem);
+
+            return self;
+        };
+
+        self.state
+            .rules
+            .retain(|rule| !matches!(rule, FieldRule::Charset(_)));
+        self.state.rules.push(FieldRule::Charset(rule));
+        self.attribute("charset", charset)
     }
 
     pub fn uppercase(mut self, uppercase: bool) -> Self {

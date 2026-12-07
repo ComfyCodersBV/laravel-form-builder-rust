@@ -6,6 +6,7 @@ use serde_json::{Map, Value};
 
 use laravel::time::tz::TimeZone;
 
+use super::charset::CharsetRule;
 use super::conditional::{Condition, Dependency};
 use super::dates::{Availability, Bounds, CalendarDate, Comparison, DateComparison, DateFormat};
 use super::files::{FileCheck, UploadRule};
@@ -220,6 +221,14 @@ fn translate(rule: &FieldRule, context: &Context<'_>) -> std::result::Result<Rul
             }));
         }
         FieldRule::In(values) => return Ok(choices(values.clone(), context)),
+        FieldRule::Charset(charset) => {
+            return charset
+                .regex()
+                .map(|regex| Rule::custom(CharsetRule(regex)))
+                .ok_or_else(|| {
+                    "is not the inside of a regular expression character class".to_owned()
+                });
+        }
         FieldRule::Named(_) => {}
     }
 

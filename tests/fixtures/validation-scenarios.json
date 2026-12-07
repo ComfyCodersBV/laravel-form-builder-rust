@@ -2040,6 +2040,33 @@
             "express": "true",
             "courier": "c",
             "reason": "x"
+        },
+        {
+            "code": "ab12",
+            "pin": "12-3",
+            "mail": "ada@example.com"
+        },
+        {
+            "code": "AB 12",
+            "pin": "12a",
+            "mail": "Ada@example.com"
+        },
+        {
+            "code": 1234,
+            "pin": 12.5,
+            "mail": "ada@example.com"
+        },
+        {
+            "code": true,
+            "pin": null,
+            "mail": [
+                "ada@example.com"
+            ]
+        },
+        {
+            "code": "",
+            "pin": "",
+            "mail": "ada!"
         }
     ]
 }

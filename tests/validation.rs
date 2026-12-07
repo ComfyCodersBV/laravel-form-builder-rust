@@ -266,3 +266,29 @@ async fn a_conditional_required_rule_without_a_value_is_a_definition_problem() {
         assert!(matches!(result, Err(ValidationError::Failed(_))), "{rule}");
     }
 }
+
+#[laravel::test]
+async fn a_charset_allows_one_final_line_break_as_the_php_pattern_does() {
+    let form = FormConfig::make([Text::make("pin").charset("0-9")]);
+
+    assert_eq!(
+        validate(&form, json!({ "pin": "123\n" })).await,
+        Ok(json!({ "pin": "123\n" }))
+    );
+    assert_eq!(
+        validate(&form, json!({ "pin": "123\n\n" })).await,
+        Err(json!({ "pin": ["The pin field format is invalid."] }))
+    );
+}
+
+#[test]
+fn a_charset_that_is_no_character_class_is_a_definition_problem() {
+    for charset in ["", "z-a", "a-z\\"] {
+        let form = FormConfig::make([Text::make("pin").charset(charset)]);
+
+        assert!(
+            form.get_rules(&FormSettings::default()).is_err(),
+            "{charset:?}"
+        );
+    }
+}

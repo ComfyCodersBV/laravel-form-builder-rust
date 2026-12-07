@@ -28,6 +28,7 @@ pub fn scenario(name: &str) -> Option<FormConfig> {
         "loose_rows" => loose_rows(),
         "buttons" => buttons(),
         "recaptcha" => recaptcha(),
+        "rules" => rules(),
         "get_query" => query_form("get", None),
         "get_query_opted_out" => query_form("GET", Some(false)),
         "post_query_ignored" => query_form("POST", None),
@@ -50,7 +51,13 @@ pub fn rules() -> FormConfig {
         Text::make("courier").rules(["required_if:express,true", "string"]),
         Text::make("note").rules(["required_if:kind,full,1", "nullable", "string"]),
         Text::make("reason").rules(["required_unless:kind,null"]),
+        Text::make("code").uppercase(true).charset("A-Z0-9"),
+        Text::make("pin")
+            .charset("a-z")
+            .charset("0-9-")
+            .rules(["nullable"]),
     ])
+    .field(Email::make("mail").charset("a-z@."))
     .field(Repeater::make("barrels").fields([
         Text::make("kind"),
         Text::make("weight").rules(["required_if:barrels.*.kind,full"]),

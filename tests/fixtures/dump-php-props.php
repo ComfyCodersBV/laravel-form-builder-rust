@@ -1043,6 +1043,9 @@ function rulesForm(): FormConfig
         Text::make('courier')->rules(['required_if:express,true', 'string']),
         Text::make('note')->rules(['required_if:kind,full,1', 'nullable', 'string']),
         Text::make('reason')->rules(['required_unless:kind,null']),
+        Text::make('code')->uppercase()->charset('A-Z0-9'),
+        Text::make('pin')->charset('a-z')->charset('0-9-')->rules(['nullable']),
+        Email::make('mail')->charset('a-z@.'),
         Repeater::make('barrels')->fields([
             Text::make('kind'),
             Text::make('weight')->rules(['required_if:barrels.*.kind,full']),
@@ -1143,6 +1146,7 @@ function scenarioForm(string $scenario): array
         'loose_rows' => looseRowsForm()->jsonSerialize(),
         'buttons', 'themed_buttons' => buttonsForm()->jsonSerialize(),
         'recaptcha', 'themed_recaptcha' => recaptchaForm()->jsonSerialize(),
+        'rules' => rulesForm()->jsonSerialize(),
     };
 }
 
