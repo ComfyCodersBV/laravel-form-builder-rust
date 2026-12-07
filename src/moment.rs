@@ -160,10 +160,14 @@ pub(crate) fn parse(text: &str, timezone: &TimeZone) -> Option<Timestamp> {
         Some(_) if scanner.is_done() => Clock::default(),
         Some(_) if zone.is_some() => {
             scanner.skip_spaces();
+
             scanner.clock()?
         }
         Some(_) => {
-            if !scanner.take_any(&[' ', 'T', 't']) {
+            let spaced = scanner.skip_spaces();
+            let designated = scanner.take_any(&['T', 't']);
+
+            if !spaced && !designated {
                 return None;
             }
 
@@ -458,12 +462,16 @@ impl<'a> Scanner<'a> {
         })
     }
 
-    fn skip_spaces(&mut self) {
+    fn skip_spaces(&mut self) -> bool {
+        let before = self.rest.len();
+
         self.rest = self.rest.trim_start_matches(' ');
+
+        self.rest.len() < before
     }
 
     fn starts_with_time_designator(&self) -> bool {
-        let mut characters = self.rest.chars();
+        let mut characters = self.rest.trim_start_matches(' ').chars();
 
         matches!(characters.next(), Some('T' | 't'))
             && characters
@@ -791,6 +799,14 @@ mod tests {
         );
         assert_eq!(
             at("2026-01-05 +01:00 09:00 UTC").as_deref(),
+            Some("2026-01-05T08:00:00Z")
+        );
+        assert_eq!(
+            at("2026-01-05 T09:00").as_deref(),
+            Some("2026-01-05T08:00:00Z")
+        );
+        assert_eq!(
+            at("2026-01-05  09:00").as_deref(),
             Some("2026-01-05T08:00:00Z")
         );
         assert_eq!(at("2026-01-05 09:00 cetx"), None);
