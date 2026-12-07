@@ -6,6 +6,7 @@ use serde_json::{Map, Value};
 
 use laravel::time::tz::TimeZone;
 
+use super::conditional::{Condition, Dependency};
 use super::dates::{Availability, Bounds, CalendarDate, Comparison, DateComparison, DateFormat};
 use super::files::{FileCheck, UploadRule};
 use super::money::MoneyRange;
@@ -14,6 +15,7 @@ use super::recaptcha::{Recaptcha, RecaptchaMessages};
 use super::types::{Boolean, Integer, Limit, List, Numeric, Size, SizeRule, SizeType};
 use crate::data;
 use crate::moment::{check_format, timezone};
+use crate::naming::snake_case;
 use crate::php::{numeric_string, php_float_cast};
 use crate::provider::FormSettings;
 use crate::rule::FieldRule;
@@ -26,6 +28,9 @@ struct Context<'a> {
     has_array_rule: bool,
     format: Option<String>,
     rules: &'a HashMap<&'a str, &'a [FieldRule]>,
+    input: &'a Map<String, Value>,
+    attributes: &'a [(String, String)],
+    declared: &'a HashSet<String>,
     timezone: &'a std::result::Result<TimeZone, String>,
     settings: &'a FormSettings,
     uploads: &'a Uploads,
@@ -60,6 +65,9 @@ pub(crate) fn validator(
                 .any(|rule| rule.as_named() == Some("array")),
             format: date_format(field_rules),
             rules: &by_name,
+            input,
+            attributes,
+            declared,
             timezone: &application_timezone,
             settings,
             uploads,
@@ -75,12 +83,19 @@ pub(crate) fn validator(
                 ("nullable", None) => validator = validator.nullable(name.as_str()),
                 ("sometimes", Some(_)) => {}
                 ("sometimes", None) => validator = validator.sometimes(name.as_str()),
-                _ => translated.push(translate(rule, &context).map_err(|problem| {
-                    Error::Definition(format!(
-                        "the rule \"{}\" on field \"{name}\" {problem}",
-                        rule.as_named().unwrap_or(rule.name())
-                    ))
-                })?),
+                _ => {
+                    let result = match Condition::of(rule.name()) {
+                        Some(condition) => required_when(condition, rule, &context),
+                        None => translate(rule, &context).map(Some),
+                    };
+
+                    translated.extend(result.map_err(|problem| {
+                        Error::Definition(format!(
+                            "the rule \"{}\" on field \"{name}\" {problem}",
+                            rule.as_named().unwrap_or(rule.name())
+                        ))
+                    })?);
+                }
             }
         }
 
@@ -326,6 +341,54 @@ fn translate(rule: &FieldRule, context: &Context<'_>) -> std::result::Result<Rul
     };
 
     Ok(translated)
+}
+
+fn required_when(
+    condition: Condition,
+    rule: &FieldRule,
+    context: &Context<'_>,
+) -> std::result::Result<Option<Rule>, String> {
+    let parameters = rule.parameters();
+    let other = Condition::other_field(&parameters)?;
+    let dependency = Dependency {
+        actual: data::get(context.input, other),
+        other_label: displayable_attribute(other, context),
+        other_is_boolean: context
+            .rules
+            .get(other)
+            .is_some_and(|rules| rules.iter().any(|rule| rule.as_named() == Some("boolean"))),
+    };
+
+    Ok(condition.required_rule(&parameters, &dependency))
+}
+
+fn displayable_attribute(name: &str, context: &Context<'_>) -> String {
+    let label = context
+        .attributes
+        .iter()
+        .find(|(attribute, _)| attribute == name)
+        .or_else(|| {
+            context
+                .attributes
+                .iter()
+                .find(|(attribute, _)| attribute.contains('*') && matches_pattern(attribute, name))
+        });
+
+    if let Some((_, label)) = label {
+        return label.clone();
+    }
+
+    let is_implicit = !context.declared.contains(name)
+        && context
+            .declared
+            .iter()
+            .any(|declared| declared.contains('*') && matches_pattern(declared, name));
+
+    if is_implicit {
+        return name.to_owned();
+    }
+
+    snake_case(name).replace('_', " ")
 }
 
 fn recaptcha(parameters: &[String], context: &Context<'_>) -> Rule {

@@ -4852,6 +4852,36 @@
             "size": [
                 "nullable",
                 "in:small,medium,large"
+            ],
+            "kind": [
+                "nullable"
+            ],
+            "express": [
+                "nullable",
+                "boolean"
+            ],
+            "weight": [
+                "required_unless:kind,null,empty,none",
+                "string"
+            ],
+            "courier": [
+                "required_if:express,true",
+                "string"
+            ],
+            "note": [
+                "required_if:kind,full,1",
+                "nullable",
+                "string"
+            ],
+            "reason": [
+                "required_unless:kind,null"
+            ],
+            "barrels": [
+                "array"
+            ],
+            "barrels.*.kind": [],
+            "barrels.*.weight": [
+                "required_if:barrels.*.kind,full"
             ]
         },
         "attributes": {},
@@ -4975,6 +5005,70 @@
                     ],
                     "counts": [
                         "The selected counts is invalid."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "courier": [
+                        "The courier field is required when express is true."
+                    ],
+                    "reason": [
+                        "The reason field is required unless kind is in null."
+                    ],
+                    "barrels.0.weight": [
+                        "The barrels.0.weight field is required when barrels.0.kind is full."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "weight": [
+                        "The weight field is required unless kind is in null, empty, none."
+                    ],
+                    "courier": [
+                        "The courier field is required when express is 1."
+                    ],
+                    "note": [
+                        "The note field is required when kind is full."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "note": [
+                        "The note field is required when kind is 1."
+                    ],
+                    "reason": [
+                        "The reason field is required unless kind is in null."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "kind": "1.0",
+                    "express": "0",
+                    "weight": "5",
+                    "note": "x",
+                    "reason": "x"
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "weight": [
+                        "The weight field must be a string."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "express": [
+                        "The express field must be true or false."
                     ]
                 }
             }

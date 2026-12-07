@@ -1987,6 +1987,59 @@
             "counts": [
                 1.5
             ]
+        },
+        {
+            "kind": "empty",
+            "express": true,
+            "courier": "",
+            "barrels": [
+                {
+                    "kind": "full"
+                },
+                {
+                    "kind": "empty"
+                }
+            ]
+        },
+        {
+            "kind": "full",
+            "express": "1",
+            "courier": null,
+            "weight": null,
+            "note": null,
+            "reason": "x"
+        },
+        {
+            "kind": 1,
+            "express": false,
+            "note": "",
+            "weight": "5"
+        },
+        {
+            "kind": "1.0",
+            "express": "0",
+            "note": "x",
+            "weight": "5",
+            "reason": "x"
+        },
+        {
+            "kind": [
+                "full"
+            ],
+            "weight": 7,
+            "reason": "x",
+            "barrels": [
+                {
+                    "kind": "full",
+                    "weight": "9"
+                }
+            ]
+        },
+        {
+            "kind": "none",
+            "express": "true",
+            "courier": "c",
+            "reason": "x"
         }
     ]
 }
