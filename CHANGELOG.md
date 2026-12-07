@@ -2,6 +2,12 @@
 
 All notable changes to `tranquil-tools-form-builder` will be documented in this file.
 
+## 0.2.1 - 2026-12-07
+* A field with the same condition as its section, step or repeater, or whose condition chain repeats the condition of an enclosing section, no longer gets the same `exclude_unless` rule twice in `get_rules`. A child rule that repeats an enclosing `exclude_unless` is dropped, the rest keeps its order, as PHP 1.27.2 does. Rules without duplicates are unchanged.
+* `enable_time(false)` removes `enableTime` from the schema, the same as `range(false)` and `touch_picker(false)`. Before this it left an earlier `enable_time(true)` in place, so `DateTime::make("at").enable_time(false)` still showed a time picker, as PHP 1.27.3 fixes too.
+* A translatable locale without a known name is named after its code in upper case: `xx` gives "XX" and `xx_YY` gives "XX_YY", as PHP 1.27.3 does. Before this an unknown language with a region became "Xx". Known languages keep their name.
+* The parity fixture comes from PHP 1.27.3 and covers a date time field with `enable_time(false)` and a translatable locale `xx_YY`.
+
 ## 0.2.0 - 2026-12-05
 * `min_date_from` and `max_date_from` on a date or date time field send `minDateFrom` and `maxDateFrom`, so the renderer limits the calendar to the days on or after (or on or before) the current value of another field, as PHP 1.27.0 does. A name without text is a definition error.
 * `DateBounds` with `validate_bounds` checks a bound from another field on the calendar date of that field's posted value, read from the same repeater row inside a repeater. Next to a fixed `min_date` or `max_date` the stricter bound wins and is named in the message. An empty or unreadable other field leaves the fixed bound or no limit.

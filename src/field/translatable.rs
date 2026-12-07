@@ -347,20 +347,8 @@ fn display_language(locale: &str, application_locale: &str) -> String {
         return "Western Frisian".to_owned();
     }
 
-    if let Some(name) = locale_name_translation(&application_language, &language) {
-        return name;
-    }
-
-    if language == locale {
-        return locale.to_uppercase();
-    }
-
-    let mut characters = language.chars();
-
-    characters
-        .next()
-        .map(|first| first.to_uppercase().chain(characters).collect())
-        .unwrap_or_default()
+    locale_name_translation(&application_language, &language)
+        .unwrap_or_else(|| locale.to_uppercase())
 }
 
 fn replace_placeholders(template: &str, replacements: &[(&str, &str)]) -> String {

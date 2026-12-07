@@ -605,7 +605,7 @@ async fn a_translatable_field_names_every_locale_after_its_label_and_locale() {
             "title.en": "Title (English)",
             "title.xx": "Title (XX)",
             "title.pt_BR": "Title (Portuguese)",
-            "title.xx-YY": "Title (Xx)",
+            "title.xx-YY": "Title (XX-YY)",
             "meta_description.nl": "meta description (Dutch)",
         })
     );
