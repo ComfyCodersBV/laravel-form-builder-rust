@@ -641,6 +641,7 @@
             ],
             "ends_on": [],
             "meeting_at": [],
+            "date_only_at": [],
             "plain_on": [],
             "dst_at": [
                 "date_bounds"
@@ -1030,6 +1031,7 @@
             ],
             "ends_on": [],
             "meeting_at": [],
+            "date_only_at": [],
             "plain_on": [
                 "date_bounds"
             ],
@@ -1963,6 +1965,10 @@
                 "exclude_unless:translated,true,1",
                 "nullable"
             ],
+            "summary.xx_YY": [
+                "exclude_unless:translated,true,1",
+                "nullable"
+            ],
             "slug": [
                 "nullable",
                 "array"
@@ -2011,6 +2017,7 @@
             "summary.de": "summary (German)",
             "summary.pt_BR": "summary (Portuguese)",
             "summary.xx": "summary (XX)",
+            "summary.xx_YY": "summary (XX_YY)",
             "slug.en": "Slug (English)",
             "slug.nl": "Slug (Dutch)",
             "amounts.en": "amounts (English)",
@@ -2441,6 +2448,10 @@
                 "exclude_unless:translated,true,1",
                 "nullable"
             ],
+            "summary.xx_YY": [
+                "exclude_unless:translated,true,1",
+                "nullable"
+            ],
             "slug": [
                 "nullable",
                 "array"
@@ -2498,6 +2509,7 @@
             "summary.de": "summary (Duits)",
             "summary.pt_BR": "summary (Portugees)",
             "summary.xx": "summary (XX)",
+            "summary.xx_YY": "summary (XX_YY)",
             "slug": "Slug",
             "slug.en": "Slug (Engels)",
             "slug.nl": "Slug (Nederlands)",
@@ -2855,7 +2867,6 @@
             "courier": [
                 "exclude_unless:action,rebook",
                 "exclude_unless:express,true,1",
-                "exclude_unless:express,true,1",
                 "required"
             ],
             "reason": [
@@ -2972,7 +2983,6 @@
             "database_credentials.host": [],
             "courier": [
                 "exclude_unless:action,rebook",
-                "exclude_unless:express,true,1",
                 "exclude_unless:express,true,1",
                 "required"
             ],

@@ -1929,7 +1929,6 @@
                 "name": "ends_on",
                 "rules": [],
                 "type": "date",
-                "enableTime": true,
                 "minDate": "today",
                 "minuteStep": 1,
                 "hourFrom": 0,
@@ -1944,6 +1943,14 @@
                 "rules": [],
                 "type": "date",
                 "enableTime": true
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "date_only_at",
+                "rules": [],
+                "type": "date"
             },
             {
                 "condition": null,
@@ -2249,16 +2256,13 @@
                 "name": "ends_on",
                 "rules": [],
                 "type": "date",
-                "enableTime": true,
                 "minDate": "today",
                 "minuteStep": 1,
                 "hourFrom": 0,
                 "hourTo": 3,
                 "clearable": true,
                 "format": "DD-MM-YYYY",
-                "weekStartsOn": 0,
-                "timezone": "browser",
-                "serverTimezone": "Europe/Amsterdam"
+                "weekStartsOn": 0
             },
             {
                 "condition": null,
@@ -2274,6 +2278,18 @@
                 "weekStartsOn": 0,
                 "timezone": "browser",
                 "serverTimezone": "Europe/Amsterdam"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "date_only_at",
+                "rules": [],
+                "type": "date",
+                "format": "DD-MM-YYYY",
+                "weekNumbers": true,
+                "markedDatesUrl": "/calendar/marked",
+                "weekStartsOn": 0
             },
             {
                 "condition": null,
@@ -4496,6 +4512,10 @@
                     {
                         "value": "xx",
                         "label": "XX"
+                    },
+                    {
+                        "value": "xx_YY",
+                        "label": "XX_YY"
                     }
                 ],
                 "defaultLocale": "en",
@@ -5136,6 +5156,10 @@
                     {
                         "value": "xx",
                         "label": "XX"
+                    },
+                    {
+                        "value": "xx_YY",
+                        "label": "XX_YY"
                     }
                 ],
                 "defaultLocale": "nl",

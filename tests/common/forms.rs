@@ -346,6 +346,7 @@ pub fn dates() -> FormConfig {
             .clearable(true),
     )
     .field(DateTime::make("meeting_at").label("Meeting"))
+    .field(DateTime::make("date_only_at").enable_time(false))
     .field(Date::make("plain_on").max_date("2026-10-31"))
     .field(
         DateTime::make("dst_at")
@@ -745,7 +746,7 @@ pub fn content() -> FormConfig {
         ),
         FormField::from(
             Translatable::make("summary")
-                .locales(["en", "nl", "de", "pt_BR", "xx"])
+                .locales(["en", "nl", "de", "pt_BR", "xx", "xx_YY"])
                 .required_locales(["de", "nl", "fr"])
                 .field(Textarea::make("").rows(3))
                 .stacked(true)

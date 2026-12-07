@@ -439,6 +439,7 @@ function datesForm(): FormConfig
             ->hours(-5, 3)
             ->clearable(),
         DateTime::make('meeting_at')->label('Meeting'),
+        DateTime::make('date_only_at')->enableTime(false),
         Date::make('plain_on')->maxDate('2026-10-31'),
         DateTime::make('dst_at')->timezone('Europe/Amsterdam')->minDate('2026-10-25 02:30')->validateBounds(),
         DateTime::make('dst_gap_at')->timezone('Europe/Amsterdam'),
@@ -705,7 +706,7 @@ function contentForm(): FormConfig
             ->field(Text::make()->maxLength(80)->placeholder('Title'))
             ->required(),
         Translatable::make('summary')
-            ->locales(['en', 'nl', 'de', 'pt_BR', 'xx'])
+            ->locales(['en', 'nl', 'de', 'pt_BR', 'xx', 'xx_YY'])
             ->requiredLocales(['de', 'nl', 'fr'])
             ->field(Textarea::make()->rows(3))
             ->stacked()
