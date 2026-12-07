@@ -4822,5 +4822,79 @@
                 }
             }
         ]
+    },
+    "rules": {
+        "rules": {
+            "day": [
+                "nullable",
+                "date"
+            ],
+            "starts_at": [
+                "nullable",
+                "date",
+                "after:2026-12-07 12:00"
+            ],
+            "ends_at": [
+                "nullable",
+                "date",
+                "after_or_equal:starts_at"
+            ]
+        },
+        "attributes": {},
+        "results": [
+            {
+                "values": {}
+            },
+            {
+                "values": {
+                    "day": "2026-12-07 14:30",
+                    "starts_at": "2026-12-07T14:30",
+                    "ends_at": "2026-12-07 14:30:00"
+                }
+            },
+            {
+                "values": {
+                    "day": "2026-12-07T14:30:00.5Z",
+                    "starts_at": "2026-12-07 12:01",
+                    "ends_at": "2026-12-07T12:01:00+00:00"
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "day": [
+                        "The day field must be a valid date."
+                    ],
+                    "starts_at": [
+                        "The starts at field must be a date after 2026-12-07 12:00."
+                    ],
+                    "ends_at": [
+                        "The ends at field must be a date after or equal to starts at."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "day": [
+                        "The day field must be a valid date."
+                    ],
+                    "starts_at": [
+                        "The starts at field must be a date after 2026-12-07 12:00."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "day": [
+                        "The day field must be a valid date."
+                    ],
+                    "ends_at": [
+                        "The ends at field must be a date after or equal to starts at."
+                    ]
+                }
+            }
+        ]
     }
 }

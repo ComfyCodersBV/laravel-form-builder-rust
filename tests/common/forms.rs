@@ -36,6 +36,14 @@ pub fn scenario(name: &str) -> Option<FormConfig> {
     })
 }
 
+pub fn rules() -> FormConfig {
+    FormConfig::make([
+        Text::make("day").rules(["nullable", "date"]),
+        Text::make("starts_at").rules(["nullable", "date", "after:2026-12-07 12:00"]),
+        Text::make("ends_at").rules(["nullable", "date", "after_or_equal:starts_at"]),
+    ])
+}
+
 pub fn checkout() -> FormConfig {
     FormConfig::new()
         .field(Text::make("action").rules(["required", "in:rebook,return,split"]))

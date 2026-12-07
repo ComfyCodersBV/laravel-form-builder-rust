@@ -6,7 +6,7 @@ use serde_json::{Map, Value};
 
 use laravel::time::tz::TimeZone;
 
-use super::dates::{Availability, Bounds, Comparison, DateComparison, DateFormat};
+use super::dates::{Availability, Bounds, CalendarDate, Comparison, DateComparison, DateFormat};
 use super::files::{FileCheck, UploadRule};
 use super::money::MoneyRange;
 use super::options::{Dependent, Disabled};
@@ -238,7 +238,7 @@ fn translate(rule: &FieldRule, context: &Context<'_>) -> std::result::Result<Rul
         }
         "boolean" => Rule::custom(Boolean),
         "confirmed" => Rule::confirmed(),
-        "date" => Rule::date(),
+        "date" => Rule::custom(CalendarDate),
         "date_format" => {
             if parameters.is_empty() {
                 return Err("needs a date format".to_owned());

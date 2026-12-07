@@ -1028,6 +1028,15 @@ function recaptchaAnswer(mixed $token): mixed
     };
 }
 
+function rulesForm(): FormConfig
+{
+    return FormConfig::make([
+        Text::make('day')->rules(['nullable', 'date']),
+        Text::make('starts_at')->rules(['nullable', 'date', 'after:2026-12-07 12:00']),
+        Text::make('ends_at')->rules(['nullable', 'date', 'after_or_equal:starts_at']),
+    ]);
+}
+
 function validationForm(string $scenario): FormConfig
 {
     return match ($scenario) {
@@ -1052,6 +1061,7 @@ function validationForm(string $scenario): FormConfig
         'loose_rows' => looseRowsForm(),
         'buttons', 'themed_buttons' => buttonsForm(),
         'recaptcha', 'unconfigured_recaptcha' => recaptchaForm(),
+        'rules' => rulesForm(),
     };
 }
 

@@ -120,6 +120,7 @@ fn validation_form(name: &str) -> laravel::Result<FormConfig> {
         "loose_rows" => Ok(forms::loose_rows()),
         "buttons" => Ok(forms::buttons()),
         "recaptcha" | "unconfigured_recaptcha" => Ok(forms::recaptcha()),
+        "rules" => Ok(forms::rules()),
         _ => Err(laravel::abort(404)),
     }
 }
