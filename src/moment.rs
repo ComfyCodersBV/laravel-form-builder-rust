@@ -190,6 +190,20 @@ pub(crate) fn parse(text: &str, timezone: &TimeZone) -> Option<Timestamp> {
     }
 }
 
+pub(crate) fn is_calendar_moment(text: &str) -> bool {
+    let mut scanner = Scanner::new(text.trim());
+    let Some((year, month, day)) = scanner.date() else {
+        return false;
+    };
+    let (Ok(year), Ok(month), Ok(day)) =
+        (i16::try_from(year), i8::try_from(month), i8::try_from(day))
+    else {
+        return false;
+    };
+
+    year >= 1 && Date::new(year, month, day).is_ok() && parse(text, &TimeZone::UTC).is_some()
+}
+
 pub(crate) fn local_timestamp(moment: DateTime, timezone: &TimeZone) -> Option<Timestamp> {
     timezone.to_ambiguous_timestamp(moment).later().ok()
 }
@@ -504,7 +518,9 @@ impl<'a> Scanner<'a> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Parsed, calendar_date_of, has_time, parse, readable_moment, timezone};
+    use super::{
+        Parsed, calendar_date_of, has_time, is_calendar_moment, parse, readable_moment, timezone,
+    };
 
     #[test]
     fn it_reads_calendar_dates_like_checkdate() {
@@ -548,6 +564,38 @@ mod tests {
             "2026-10-12\n",
         ] {
             assert!(readable_moment(unreadable).is_none(), "{unreadable}");
+        }
+    }
+
+    #[test]
+    fn it_reads_a_real_calendar_date_with_an_optional_time_like_the_date_rule() {
+        for date in [
+            "2026-12-07",
+            "2026-1-7",
+            "2026-12-07 14:30",
+            "2026-12-07T14:30",
+            "2026-12-07 14:30:00",
+            "2026-12-07T14:30:00.123Z",
+            "2026-12-07T14:30:00+01:00",
+            "2026-12-07 14:30 Europe/Amsterdam",
+            " 2026-12-07 ",
+        ] {
+            assert!(is_calendar_moment(date), "{date}");
+        }
+
+        for not_a_date in [
+            "2026-02-30",
+            "2026-13-01",
+            "0000-01-01",
+            "2026-12-07 25:00",
+            "2026-12-07 14:30 Mars/Nowhere",
+            "14:30",
+            "tomorrow",
+            "now",
+            "07-12-2026",
+            "",
+        ] {
+            assert!(!is_calendar_moment(not_a_date), "{not_a_date}");
         }
     }
 

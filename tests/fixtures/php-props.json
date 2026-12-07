@@ -8562,5 +8562,215 @@
         "resetOnSuccess": false,
         "submitOnChange": false,
         "validateSteps": false
+    },
+    "rules": {
+        "schemaVersion": "1.20",
+        "id": "",
+        "action": "",
+        "defaults": {},
+        "fields": [
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "day",
+                "rules": [
+                    "nullable",
+                    "date"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "starts_at",
+                "rules": [
+                    "nullable",
+                    "date",
+                    "after:2026-12-07 12:00"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "ends_at",
+                "rules": [
+                    "nullable",
+                    "date",
+                    "after_or_equal:starts_at"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "sizes",
+                "rules": [
+                    "nullable",
+                    "array",
+                    "in:small,medium,large"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "counts",
+                "rules": [
+                    "nullable",
+                    "array",
+                    "in:1,2"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "size",
+                "rules": [
+                    "nullable",
+                    "in:small,medium,large"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "kind",
+                "rules": [
+                    "nullable"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "express",
+                "rules": [
+                    "nullable",
+                    "boolean"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "weight",
+                "rules": [
+                    "required_unless:kind,null,empty,none",
+                    "string"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "courier",
+                "rules": [
+                    "required_if:express,true",
+                    "string"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "note",
+                "rules": [
+                    "required_if:kind,full,1",
+                    "nullable",
+                    "string"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "reason",
+                "rules": [
+                    "required_unless:kind,null"
+                ],
+                "type": "text"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "code",
+                "rules": [],
+                "type": "text",
+                "uppercase": true,
+                "charset": "A-Z0-9"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "pin",
+                "rules": [
+                    "nullable"
+                ],
+                "type": "text",
+                "charset": "0-9-"
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "mail",
+                "rules": [],
+                "type": "email",
+                "charset": "a-z@."
+            },
+            {
+                "condition": null,
+                "default": null,
+                "label": null,
+                "name": "barrels",
+                "rules": [
+                    "array"
+                ],
+                "type": "repeater",
+                "fields": [
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "kind",
+                        "rules": [],
+                        "type": "text"
+                    },
+                    {
+                        "condition": null,
+                        "default": null,
+                        "label": null,
+                        "name": "weight",
+                        "rules": [
+                            "required_if:barrels.*.kind,full"
+                        ],
+                        "type": "text"
+                    }
+                ]
+            }
+        ],
+        "formClass": [],
+        "method": "POST",
+        "theme": [],
+        "locale": "en",
+        "resetOnSuccess": false,
+        "submitOnChange": false,
+        "validateSteps": false
     }
 }

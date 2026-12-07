@@ -4822,5 +4822,320 @@
                 }
             }
         ]
+    },
+    "rules": {
+        "rules": {
+            "day": [
+                "nullable",
+                "date"
+            ],
+            "starts_at": [
+                "nullable",
+                "date",
+                "after:2026-12-07 12:00"
+            ],
+            "ends_at": [
+                "nullable",
+                "date",
+                "after_or_equal:starts_at"
+            ],
+            "sizes": [
+                "nullable",
+                "array",
+                "in:small,medium,large"
+            ],
+            "counts": [
+                "nullable",
+                "array",
+                "in:1,2"
+            ],
+            "size": [
+                "nullable",
+                "in:small,medium,large"
+            ],
+            "kind": [
+                "nullable"
+            ],
+            "express": [
+                "nullable",
+                "boolean"
+            ],
+            "weight": [
+                "required_unless:kind,null,empty,none",
+                "string"
+            ],
+            "courier": [
+                "required_if:express,true",
+                "string"
+            ],
+            "note": [
+                "required_if:kind,full,1",
+                "nullable",
+                "string"
+            ],
+            "reason": [
+                "required_unless:kind,null"
+            ],
+            "code": [
+                {
+                    "charset": "A-Z0-9"
+                }
+            ],
+            "pin": [
+                "nullable",
+                {
+                    "charset": "0-9-"
+                }
+            ],
+            "mail": [
+                {
+                    "charset": "a-z@."
+                }
+            ],
+            "barrels": [
+                "array"
+            ],
+            "barrels.*.kind": [],
+            "barrels.*.weight": [
+                "required_if:barrels.*.kind,full"
+            ]
+        },
+        "attributes": {},
+        "results": [
+            {
+                "values": {}
+            },
+            {
+                "values": {
+                    "day": "2026-12-07 14:30",
+                    "starts_at": "2026-12-07T14:30",
+                    "ends_at": "2026-12-07 14:30:00"
+                }
+            },
+            {
+                "values": {
+                    "day": "2026-12-07T14:30:00.5Z",
+                    "starts_at": "2026-12-07 12:01",
+                    "ends_at": "2026-12-07T12:01:00+00:00"
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "day": [
+                        "The day field must be a valid date."
+                    ],
+                    "starts_at": [
+                        "The starts at field must be a date after 2026-12-07 12:00."
+                    ],
+                    "ends_at": [
+                        "The ends at field must be a date after or equal to starts at."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "day": [
+                        "The day field must be a valid date."
+                    ],
+                    "starts_at": [
+                        "The starts at field must be a date after 2026-12-07 12:00."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "day": [
+                        "The day field must be a valid date."
+                    ],
+                    "ends_at": [
+                        "The ends at field must be a date after or equal to starts at."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "sizes": [
+                        "small",
+                        "large"
+                    ],
+                    "counts": [
+                        1,
+                        "2",
+                        2
+                    ],
+                    "size": "medium"
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "sizes": [
+                        "The selected sizes is invalid."
+                    ],
+                    "counts": [
+                        "The selected counts is invalid."
+                    ],
+                    "size": [
+                        "The selected size is invalid."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "sizes": [
+                        "The selected sizes is invalid."
+                    ],
+                    "size": [
+                        "The selected size is invalid."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "sizes": {
+                        "first": "small",
+                        "second": "medium"
+                    },
+                    "counts": {
+                        "a": 1
+                    }
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "sizes": [
+                        "The sizes field must be an array."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "sizes": [
+                        "The selected sizes is invalid."
+                    ],
+                    "counts": [
+                        "The selected counts is invalid."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "courier": [
+                        "The courier field is required when express is true."
+                    ],
+                    "reason": [
+                        "The reason field is required unless kind is in null."
+                    ],
+                    "barrels.0.weight": [
+                        "The barrels.0.weight field is required when barrels.0.kind is full."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "weight": [
+                        "The weight field is required unless kind is in null, empty, none."
+                    ],
+                    "courier": [
+                        "The courier field is required when express is 1."
+                    ],
+                    "note": [
+                        "The note field is required when kind is full."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "note": [
+                        "The note field is required when kind is 1."
+                    ],
+                    "reason": [
+                        "The reason field is required unless kind is in null."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "kind": "1.0",
+                    "express": "0",
+                    "weight": "5",
+                    "note": "x",
+                    "reason": "x"
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "weight": [
+                        "The weight field must be a string."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "express": [
+                        "The express field must be true or false."
+                    ]
+                }
+            },
+            {
+                "values": {
+                    "code": "AB12",
+                    "pin": "12-3",
+                    "mail": "ada@example.com"
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "code": [
+                        "The code field format is invalid."
+                    ],
+                    "pin": [
+                        "The pin field format is invalid."
+                    ],
+                    "mail": [
+                        "The mail field format is invalid."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "pin": [
+                        "The pin field format is invalid."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "code": [
+                        "The code field format is invalid."
+                    ],
+                    "mail": [
+                        "The mail field format is invalid."
+                    ]
+                }
+            },
+            {
+                "bag": "default",
+                "errors": {
+                    "mail": [
+                        "The mail field format is invalid."
+                    ]
+                }
+            }
+        ]
     }
 }

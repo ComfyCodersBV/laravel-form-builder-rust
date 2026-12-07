@@ -1028,6 +1028,31 @@ function recaptchaAnswer(mixed $token): mixed
     };
 }
 
+function rulesForm(): FormConfig
+{
+    return FormConfig::make([
+        Text::make('day')->rules(['nullable', 'date']),
+        Text::make('starts_at')->rules(['nullable', 'date', 'after:2026-12-07 12:00']),
+        Text::make('ends_at')->rules(['nullable', 'date', 'after_or_equal:starts_at']),
+        Text::make('sizes')->rules(['nullable', 'array', 'in:small,medium,large']),
+        Text::make('counts')->rules(['nullable', 'array', 'in:1,2']),
+        Text::make('size')->rules(['nullable', 'in:small,medium,large']),
+        Text::make('kind')->rules(['nullable']),
+        Text::make('express')->rules(['nullable', 'boolean']),
+        Text::make('weight')->rules(['required_unless:kind,null,empty,none', 'string']),
+        Text::make('courier')->rules(['required_if:express,true', 'string']),
+        Text::make('note')->rules(['required_if:kind,full,1', 'nullable', 'string']),
+        Text::make('reason')->rules(['required_unless:kind,null']),
+        Text::make('code')->uppercase()->charset('A-Z0-9'),
+        Text::make('pin')->charset('a-z')->charset('0-9-')->rules(['nullable']),
+        Email::make('mail')->charset('a-z@.'),
+        Repeater::make('barrels')->fields([
+            Text::make('kind'),
+            Text::make('weight')->rules(['required_if:barrels.*.kind,full']),
+        ]),
+    ]);
+}
+
 function validationForm(string $scenario): FormConfig
 {
     return match ($scenario) {
@@ -1052,6 +1077,7 @@ function validationForm(string $scenario): FormConfig
         'loose_rows' => looseRowsForm(),
         'buttons', 'themed_buttons' => buttonsForm(),
         'recaptcha', 'unconfigured_recaptcha' => recaptchaForm(),
+        'rules' => rulesForm(),
     };
 }
 
@@ -1120,6 +1146,7 @@ function scenarioForm(string $scenario): array
         'loose_rows' => looseRowsForm()->jsonSerialize(),
         'buttons', 'themed_buttons' => buttonsForm()->jsonSerialize(),
         'recaptcha', 'themed_recaptcha' => recaptchaForm()->jsonSerialize(),
+        'rules' => rulesForm()->jsonSerialize(),
     };
 }
 

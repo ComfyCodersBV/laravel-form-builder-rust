@@ -250,3 +250,45 @@ fn a_remove_flag_is_read_like_laravels_boolean_input() {
     assert!(!form.removal_requested("api_key", &Map::new()));
     assert!(!form.removal_requested("other", &input(json!({ "forget_key": "1" }))));
 }
+
+#[laravel::test]
+async fn a_conditional_required_rule_without_a_value_is_a_definition_problem() {
+    for rule in [
+        "required_if:kind",
+        "required_unless:kind",
+        "required_if:,full",
+    ] {
+        let form = FormConfig::make([Text::make("kind"), Text::make("weight").rules([rule])]);
+        let result = form
+            .validate_input(&input(json!({ "kind": "full" })), &FormSettings::default())
+            .await;
+
+        assert!(matches!(result, Err(ValidationError::Failed(_))), "{rule}");
+    }
+}
+
+#[laravel::test]
+async fn a_charset_allows_one_final_line_break_as_the_php_pattern_does() {
+    let form = FormConfig::make([Text::make("pin").charset("0-9")]);
+
+    assert_eq!(
+        validate(&form, json!({ "pin": "123\n" })).await,
+        Ok(json!({ "pin": "123\n" }))
+    );
+    assert_eq!(
+        validate(&form, json!({ "pin": "123\n\n" })).await,
+        Err(json!({ "pin": ["The pin field format is invalid."] }))
+    );
+}
+
+#[test]
+fn a_charset_that_is_no_character_class_is_a_definition_problem() {
+    for charset in ["", "z-a", "a-z\\"] {
+        let form = FormConfig::make([Text::make("pin").charset(charset)]);
+
+        assert!(
+            form.get_rules(&FormSettings::default()).is_err(),
+            "{charset:?}"
+        );
+    }
+}

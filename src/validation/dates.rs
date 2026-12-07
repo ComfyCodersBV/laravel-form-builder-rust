@@ -6,7 +6,7 @@ use laravel::validation::{Field, InputValue, Message, RuleError, ValidationRule}
 
 use super::options::input_at;
 use crate::date::{AvailableDate, Crossed, DateBounds, Linked, linked_date};
-use crate::moment::{Parsed, local_timestamp, parse, readable_moment};
+use crate::moment::{Parsed, is_calendar_moment, local_timestamp, parse, readable_moment};
 use crate::php::loosely_equal_strings;
 
 const UNREADABLE_DATE_MESSAGE: &str = "The :attribute field must be a valid date.";
@@ -22,6 +22,8 @@ pub(crate) struct Bounds {
     pub(crate) min_message: String,
     pub(crate) max_message: String,
 }
+
+pub(crate) struct CalendarDate;
 
 pub(crate) struct DateFormat {
     pub(crate) formats: Vec<String>,
@@ -101,6 +103,20 @@ impl ValidationRule for Bounds {
 
 fn is_blank(value: &InputValue) -> bool {
     matches!(value, InputValue::Null) || value.as_str() == Some("")
+}
+
+impl ValidationRule for CalendarDate {
+    async fn validate(&self, field: &Field<'_>) -> Result<(), RuleError> {
+        if field
+            .value
+            .and_then(InputValue::as_str)
+            .is_some_and(is_calendar_moment)
+        {
+            return Ok(());
+        }
+
+        Err(field.reject(UNREADABLE_DATE_MESSAGE))
+    }
 }
 
 impl ValidationRule for DateFormat {

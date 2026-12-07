@@ -1903,5 +1903,170 @@
         {
             "name": "Bob"
         }
+    ],
+    "rules": [
+        {},
+        {
+            "day": "2026-12-07 14:30",
+            "starts_at": "2026-12-07T14:30",
+            "ends_at": "2026-12-07 14:30:00"
+        },
+        {
+            "day": "2026-12-07T14:30:00.5Z",
+            "starts_at": "2026-12-07 12:01",
+            "ends_at": "2026-12-07T12:01:00+00:00"
+        },
+        {
+            "day": "2026-02-30",
+            "starts_at": "2026-12-07 11:59",
+            "ends_at": "2026-12-07 11:00"
+        },
+        {
+            "day": "tomorrow",
+            "starts_at": "2026-12-07T13:00:00+01:00",
+            "ends_at": "2026-12-07 13:00"
+        },
+        {
+            "day": "2026-12-07 25:00",
+            "starts_at": "2026-12-07 14:30 Europe/Amsterdam",
+            "ends_at": "2026-12-07 13:00"
+        },
+        {
+            "sizes": [
+                "small",
+                "large"
+            ],
+            "counts": [
+                1,
+                "2",
+                2
+            ],
+            "size": "medium"
+        },
+        {
+            "sizes": [
+                "small",
+                "huge"
+            ],
+            "counts": [
+                3
+            ],
+            "size": [
+                "small"
+            ]
+        },
+        {
+            "sizes": [
+                [
+                    "small"
+                ]
+            ],
+            "counts": [
+                true
+            ],
+            "size": "huge"
+        },
+        {
+            "sizes": {
+                "first": "small",
+                "second": "medium"
+            },
+            "counts": {
+                "a": 1
+            }
+        },
+        {
+            "sizes": "small",
+            "counts": []
+        },
+        {
+            "sizes": [
+                "small",
+                null
+            ],
+            "counts": [
+                1.5
+            ]
+        },
+        {
+            "kind": "empty",
+            "express": true,
+            "courier": "",
+            "barrels": [
+                {
+                    "kind": "full"
+                },
+                {
+                    "kind": "empty"
+                }
+            ]
+        },
+        {
+            "kind": "full",
+            "express": "1",
+            "courier": null,
+            "weight": null,
+            "note": null,
+            "reason": "x"
+        },
+        {
+            "kind": 1,
+            "express": false,
+            "note": "",
+            "weight": "5"
+        },
+        {
+            "kind": "1.0",
+            "express": "0",
+            "note": "x",
+            "weight": "5",
+            "reason": "x"
+        },
+        {
+            "kind": [
+                "full"
+            ],
+            "weight": 7,
+            "reason": "x",
+            "barrels": [
+                {
+                    "kind": "full",
+                    "weight": "9"
+                }
+            ]
+        },
+        {
+            "kind": "none",
+            "express": "true",
+            "courier": "c",
+            "reason": "x"
+        },
+        {
+            "code": "ab12",
+            "pin": "12-3",
+            "mail": "ada@example.com"
+        },
+        {
+            "code": "AB 12",
+            "pin": "12a",
+            "mail": "Ada@example.com"
+        },
+        {
+            "code": 1234,
+            "pin": 12.5,
+            "mail": "ada@example.com"
+        },
+        {
+            "code": true,
+            "pin": null,
+            "mail": [
+                "ada@example.com"
+            ]
+        },
+        {
+            "code": "",
+            "pin": "",
+            "mail": "ada!"
+        }
     ]
 }

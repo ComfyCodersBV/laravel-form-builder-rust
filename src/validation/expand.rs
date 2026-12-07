@@ -180,9 +180,11 @@ fn with_keys(rule: &FieldRule, keys: &[String]) -> FieldRule {
         return rule.clone();
     };
 
-    let is_exclusion = rule.name() == "exclude" || rule.name().starts_with("exclude_");
+    let is_dependent = rule.name() == "exclude"
+        || rule.name().starts_with("exclude_")
+        || matches!(rule.name(), "required_if" | "required_unless");
 
-    if !is_exclusion || !text.contains('*') {
+    if !is_dependent || !text.contains('*') {
         return rule.clone();
     }
 
