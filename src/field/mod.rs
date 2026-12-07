@@ -876,7 +876,11 @@ impl FieldState {
         rules
             .into_iter()
             .map(|(name, rules)| {
-                let combined: Vec<FieldRule> = exclusions.iter().cloned().chain(rules).collect();
+                let combined: Vec<FieldRule> = exclusions
+                    .iter()
+                    .cloned()
+                    .chain(rules.into_iter().filter(|rule| !exclusions.contains(rule)))
+                    .collect();
 
                 (
                     name,

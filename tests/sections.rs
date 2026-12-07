@@ -132,7 +132,6 @@ fn a_hidden_section_excludes_its_fields_before_their_own_conditions() {
         json!([
             "exclude_unless:action,rebook",
             "exclude_unless:express,true,1",
-            "exclude_unless:express,true,1",
             "required",
         ])
     );
