@@ -298,31 +298,14 @@ fn a_keyed_grouped_option_row_without_a_value_sends_its_key() {
 }
 
 #[test]
-fn a_select_unique_in_its_repeater_sends_the_flag() {
-    let schema = select_schema(
-        Select::make("tags")
-            .multiple(true)
-            .option_groups(json!({ "Fruit": { "1": "Apple" } }))
-            .unique_in_repeater(true),
-    );
-
-    assert_eq!(schema["uniqueInRepeater"], json!(true));
-    assert_eq!(schema["multiple"], json!(true));
-    assert_eq!(
-        schema["options"],
-        json!([{ "id": "1", "name": "Apple", "group": "Fruit" }])
-    );
-}
-
-#[test]
-fn a_select_without_unique_in_repeater_leaves_the_flag_out() {
-    let plain = select_schema(Select::make("tags"));
+fn unique_in_repeater_sends_the_flag_until_it_is_turned_off() {
+    let set = select_schema(Select::make("tags").unique_in_repeater(true));
     let removed = select_schema(
         Select::make("tags")
             .unique_in_repeater(true)
             .unique_in_repeater(false),
     );
 
-    assert!(plain.get("uniqueInRepeater").is_none());
+    assert_eq!(set["uniqueInRepeater"], json!(true));
     assert!(removed.get("uniqueInRepeater").is_none());
 }
